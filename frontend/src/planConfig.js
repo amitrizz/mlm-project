@@ -25,34 +25,35 @@ export const GENESIS_ADMIN_TRIANGLE = [
   { id: 3, label: "Admin Right Core #3", address: "0x98EE44B1D0f5e14d31B91738CaC88d4033333333" }
 ];
 
-// Sequential Packages ($25 to $1,000)
+// Sequential Packages ($25 to $1,000) — 50% Up + 50% Down of Level Depth
 export const PROTOCOL_PACKAGES = [
-  { val: 25, label: "$25 STARTER", tier: "Tier 1", roiCap: 50, hardCap3X: 75, monolineReach: "2 Up + 1 Down", maxDepth: 10 },
-  { val: 50, label: "$50 RUNNER", tier: "Tier 2", roiCap: 100, hardCap3X: 150, monolineReach: "4 Up + 2 Down", maxDepth: 15 },
-  { val: 100, label: "$100 PRO", tier: "Tier 3", roiCap: 200, hardCap3X: 300, monolineReach: "6 Up + 3 Down", maxDepth: 20 },
-  { val: 200, label: "$200 ELITE", tier: "Tier 4", roiCap: 400, hardCap3X: 600, monolineReach: "8 Up + 4 Down", maxDepth: 25 },
-  { val: 500, label: "$500 MASTER", tier: "Tier 5", roiCap: 1000, hardCap3X: 1500, monolineReach: "10 Up + 5 Down", maxDepth: 30 },
-  { val: 1000, label: "$1,000 TITAN VIP", tier: "Tier 6", roiCap: 2000, hardCap3X: 3000, monolineReach: "10 Up + 5 Down", maxDepth: 40 }
+  { val: 25, label: "$25 STARTER", tier: "Tier 1", roiCap: 50, hardCap3X: 75, monolineReach: "5 Up + 5 Down", maxDepth: 10 },
+  { val: 50, label: "$50 RUNNER", tier: "Tier 2", roiCap: 100, hardCap3X: 150, monolineReach: "7 Up + 8 Down", maxDepth: 15 },
+  { val: 100, label: "$100 PRO", tier: "Tier 3", roiCap: 200, hardCap3X: 300, monolineReach: "10 Up + 10 Down", maxDepth: 20 },
+  { val: 200, label: "$200 ELITE", tier: "Tier 4", roiCap: 400, hardCap3X: 600, monolineReach: "12 Up + 13 Down", maxDepth: 25 },
+  { val: 500, label: "$500 MASTER", tier: "Tier 5", roiCap: 1000, hardCap3X: 1500, monolineReach: "15 Up + 15 Down", maxDepth: 30 },
+  { val: 1000, label: "$1,000 TITAN VIP", tier: "Tier 6", roiCap: 2000, hardCap3X: 3000, monolineReach: "20 Up + 20 Down", maxDepth: 40 }
 ];
 
-// Package-Wise Globaline Reach Tiers (According to Package)
+// Package-Wise Globaline Reach Tiers (50% Up + 50% Down According to Package)
 export const GLOBALINE_PACKAGE_TIERS = [
-  { pkg: 25, label: "$25 Package", up: 2, down: 1, total: 3, reach: "2 Up + 1 Down" },
-  { pkg: 50, label: "$50 Package", up: 4, down: 2, total: 6, reach: "4 Up + 2 Down" },
-  { pkg: 100, label: "$100 Package", up: 6, down: 3, total: 9, reach: "6 Up + 3 Down" },
-  { pkg: 200, label: "$200 Package", up: 8, down: 4, total: 12, reach: "8 Up + 4 Down" },
-  { pkg: 500, label: "$500 Package", up: 10, down: 5, total: 15, reach: "10 Up + 5 Down" },
-  { pkg: 1000, label: "$1,000 Package", up: 10, down: 5, total: 15, reach: "10 Up + 5 Down (Max)" }
+  { pkg: 25, label: "$25 Package", up: 5, down: 5, total: 10, reach: "5 Up + 5 Down" },
+  { pkg: 50, label: "$50 Package", up: 7, down: 8, total: 15, reach: "7 Up + 8 Down" },
+  { pkg: 100, label: "$100 Package", up: 10, down: 10, total: 20, reach: "10 Up + 10 Down" },
+  { pkg: 200, label: "$200 Package", up: 12, down: 13, total: 25, reach: "12 Up + 13 Down" },
+  { pkg: 500, label: "$500 Package", up: 15, down: 15, total: 30, reach: "15 Up + 15 Down" },
+  { pkg: 1000, label: "$1,000 Package", up: 20, down: 20, total: 40, reach: "20 Up + 20 Down (Max)" }
 ];
 
 export const getGlobalineReach = (pkgUSD) => {
   const pkg = Number(pkgUSD || 0);
   if (pkg < 25) return { up: 0, down: 0, total: 0, reach: "0 Up + 0 Down (Inactive)" };
-  if (pkg < 50) return { up: 2, down: 1, total: 3, reach: "2 Up + 1 Down" };
-  if (pkg < 100) return { up: 4, down: 2, total: 6, reach: "4 Up + 2 Down" };
-  if (pkg < 200) return { up: 6, down: 3, total: 9, reach: "6 Up + 3 Down" };
-  if (pkg < 500) return { up: 8, down: 4, total: 12, reach: "8 Up + 4 Down" };
-  return { up: 10, down: 5, total: 15, reach: "10 Up + 5 Down" };
+  if (pkg < 50) return { up: 5, down: 5, total: 10, reach: "5 Up + 5 Down" };
+  if (pkg < 100) return { up: 7, down: 8, total: 15, reach: "7 Up + 8 Down" };
+  if (pkg < 200) return { up: 10, down: 10, total: 20, reach: "10 Up + 10 Down" };
+  if (pkg < 500) return { up: 12, down: 13, total: 25, reach: "12 Up + 13 Down" };
+  if (pkg < 1000) return { up: 15, down: 15, total: 30, reach: "15 Up + 15 Down" };
+  return { up: 20, down: 20, total: 40, reach: "20 Up + 20 Down" };
 };
 
 // Package Depth Matrix Table
@@ -103,9 +104,9 @@ export const COMMUNITY_POOLS = [
     name: "Globaline Single Line Pool",
     splitPct: 25,
     netPct: 19.25,
-    description: "Global queue (Globaline). System-wide yield from 10 active Uplines + 5 active Downlines (15 wallets) on every upgrade/withdrawal.",
-    reachUpline: 10,
-    reachDownline: 5,
+    description: "Global queue (Globaline). 50% Up + 50% Down of package depth: up to 20 active Uplines + 20 active Downlines (40 wallets max).",
+    reachUpline: 20,
+    reachDownline: 20,
     ratePerWalletPct: 1.0
   },
   {

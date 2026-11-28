@@ -101,7 +101,7 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
                 <div className="pool-overview-card glass-panel">
                   <span className="p-share gold-gradient-text">25% (19.25% Net)</span>
                   <h4>3. Globaline Single Line Pool</h4>
-                  <p>Global queue. System-wide yield from 10 active Uplines + 5 active Downlines on upgrades & withdrawals.</p>
+                  <p>Global queue. 50% Up + 50% Down of package levels: up to 20 Uplines + 20 Downlines (40 Wallets Max).</p>
                 </div>
                 <div className="pool-overview-card glass-panel">
                   <span className="p-share gold-gradient-text">10% (7.7% Net)</span>
@@ -153,22 +153,22 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
             <div className="slide-card">
               <div className="slide-badge">POOL 03</div>
               <h2 className="slide-title">GLOBALINE SINGLE LINE POOL (25% | 19.25% NET)</h2>
-              <p className="slide-desc">10 Active Uplines + 5 Active Downlines with Dynamic Compression (According to Package):</p>
+              <p className="slide-desc">50% Up + 50% Down of Package Levels with Dynamic Compression (According to Package):</p>
               <div className="monoline-diagram glass-panel">
                 <div className="mono-row upline">
-                  <span className="mono-tag cyan">10 ACTIVE UPLINES (SYSTEM-WIDE YIELD)</span>
-                  <p>Yield from active members who joined before you on upgrades and withdrawals (unlocked according to package up to 10 Up).</p>
+                  <span className="mono-tag cyan">UP TO 20 ACTIVE UPLINES (50% UP)</span>
+                  <p>Yield from active members who joined before you on upgrades and withdrawals (5 Up at $25 up to 20 Up at $1,000).</p>
                 </div>
                 <div className="mono-center-node gold-gradient-text">
                   ★ YOUR POSITION (CHRONOLOGICAL GLOBAL ID) ★
                 </div>
                 <div className="mono-row downline">
-                  <span className="mono-tag gold">5 ACTIVE DOWNLINES (SYSTEM-WIDE YIELD)</span>
-                  <p>Yield from active members joining after you globally (unlocked according to package up to 5 Down).</p>
+                  <span className="mono-tag gold">UP TO 20 ACTIVE DOWNLINES (50% DOWN)</span>
+                  <p>Yield from active members joining after you globally (5 Down at $25 up to 20 Down at $1,000).</p>
                 </div>
               </div>
               <div className="slide-callout-box glass-panel">
-                <strong>Package Scaling:</strong> $25 (2 Up/1 Down), $50 (4 Up/2 Down), $100 (6 Up/3 Down), $200 (8 Up/4 Down), $500+ (10 Up/5 Down Max) with Dynamic Compression skipping inactive IDs!
+                <strong>Package Scaling (50% Up/Down):</strong> $25 (5 Up/5 Down), $50 (7 Up/8 Down), $100 (10 Up/10 Down), $200 (12 Up/13 Down), $500 (15 Up/15 Down), $1,000 (20 Up/20 Down Max)!
               </div>
             </div>
           )}

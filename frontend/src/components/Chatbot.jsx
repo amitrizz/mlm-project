@@ -25,7 +25,7 @@ const PRESETS = [
     q: "What is Globaline Single Line Pool (25% | 19.25% Net)?",
     answers: [
       "Every member is positioned chronologically in a global single line (Monoline ID #1, #2, #3...).",
-      "You earn system-wide yield from 10 active Uplines above you and 5 active Downlines below you (15 wallets total) on every upgrade and withdrawal.",
+      "You earn system-wide yield with a 50% Up + 50% Down reach based on package levels: $25 = 5 Up + 5 Down (10), $50 = 7 Up + 8 Down (15), $100 = 10 Up + 10 Down (20), $200 = 12 Up + 13 Down (25), $500 = 15 Up + 15 Down (30), and $1,000 = 20 Up + 20 Down (40 Wallets Max).",
       "Dynamic Compression: Inactive or retired accounts are automatically skipped so you always earn from active wallets!",
     ]
   },
@@ -124,11 +124,11 @@ export default function Chatbot() {
       const lower = query.toLowerCase();
 
       if (lower.includes("package") || lower.includes("tier") || lower.includes("deposit") || lower.includes("25") || lower.includes("1000")) {
-        botResponse = "TurboVault Global Protocol offers 6 packages: $25, $50, $100, $200, $500, and $1,000 USDT. Each package unlocks up to 10 Up + 5 Down Globaline reach, 10–40 Matrix levels, 200% (2X) ROI Cap, and 300% (3X) Hard-Cap.";
+        botResponse = "TurboVault Global Protocol offers 6 packages: $25, $50, $100, $200, $500, and $1,000 USDT. Each package unlocks 50% Up + 50% Down Globaline reach (from 5 Up+5 Down at $25 up to 20 Up+20 Down at $1,000), 10–40 Matrix levels, 200% (2X) ROI Cap, and 300% (3X) Hard-Cap.";
       } else if (lower.includes("roi") || lower.includes("quantum") || lower.includes("passive") || lower.includes("3%")) {
         botResponse = "Daily Growth ROI Pool (30% of Balance Pools | 23.10% Net) pays 3% daily for the first 10 days, then 1% daily up to a 200% (2X) cap. Sponsoring 1 new direct resets the 3% daily rate for another 10 days! ROI withdrawals are always unlocked at 40% Cash / 60% Smart Compounding.";
       } else if (lower.includes("monoline") || lower.includes("single leg") || lower.includes("nexus") || lower.includes("15")) {
-        botResponse = "Globaline Single Line Pool (25% of Balance Pools | 19.25% Net) pays system-wide yield from up to 10 active Uplines above you and 5 active Downlines below you (15 wallets total) on every upgrade and withdrawal.";
+        botResponse = "Globaline Single Line Pool (25% of Balance Pools | 19.25% Net) pays system-wide yield with 50% Up + 50% Down reach based on package levels: $25 (5 Up+5 Down), $50 (7 Up+8 Down), $100 (10 Up+10 Down), $200 (12 Up+13 Down), $500 (15 Up+15 Down), and $1,000 (20 Up+20 Down Max).";
       } else if (lower.includes("velocity") || lower.includes("level") || lower.includes("unilevel") || lower.includes("generation") || lower.includes("13%") || lower.includes("matrix")) {
         botResponse = "Every deposit pays a 13% Fixed Direct Reward (Level 1), plus the 30% Velocity Matrix Level Pool across Levels 2–40: L2 pays 10%, L3 pays 5%, L4–L10 pay 2% each (14%), L11–L25 pay 2% each (30%), and L26–L40 pay 2.73% each (41%).";
       } else if (lower.includes("ghost") || lower.includes("10-minute") || lower.includes("timer")) {

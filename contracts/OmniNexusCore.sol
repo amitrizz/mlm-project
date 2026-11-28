@@ -309,32 +309,34 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
     /**
      * @dev Pool 3: Globaline Single Line Pool (25% of 77% Balance)
-     * 10 active wallets above and 5 active wallets below (Total = 15 wallets sharing 25% Pool)
+     * Up to 20 active wallets above and 20 active wallets below (50% Up / 50% Down of package levels)
      */
     function getGlobalineReach(uint256 _pkgUSD) public pure returns (uint256 maxUp, uint256 maxDown) {
         if (_pkgUSD < PKG_50) {
-            return (2, 1);  // $25 = 2 Up + 1 Down (3 Wallets)
+            return (5, 5);   // $25 (10 Levels) = 5 Up + 5 Down
         } else if (_pkgUSD < PKG_100) {
-            return (4, 2);  // $50 = 4 Up + 2 Down (6 Wallets)
+            return (7, 8);   // $50 (15 Levels) = 7 Up + 8 Down
         } else if (_pkgUSD < PKG_200) {
-            return (6, 3);  // $100 = 6 Up + 3 Down (9 Wallets)
+            return (10, 10); // $100 (20 Levels) = 10 Up + 10 Down
         } else if (_pkgUSD < PKG_500) {
-            return (8, 4);  // $200 = 8 Up + 4 Down (12 Wallets)
+            return (12, 13); // $200 (25 Levels) = 12 Up + 13 Down
+        } else if (_pkgUSD < PKG_1000) {
+            return (15, 15); // $500 (30 Levels) = 15 Up + 15 Down
         } else {
-            return (10, 5); // $500+ = 10 Up + 5 Down (15 Wallets Max)
+            return (20, 20); // $1,000 (40 Levels) = 20 Up + 20 Down (Max)
         }
     }
 
     function _distributeGlobalineGrid(address _user, uint256 _poolBase) internal {
         uint256 globalinePool = (_poolBase * 25) / 100;
-        uint256 perWallet = globalinePool / 15;
+        uint256 perWallet = globalinePool / 40;
         uint256 userIdx = users[_user].globalIndex; // 1-based
         uint256 uplineCount = 0;
         uint256 downlineCount = 0;
 
-        // 10 Active Uplines (qualified according to package)
+        // Up to 20 Active Uplines (qualified according to package)
         if (userIdx > 1) {
-            for (uint256 i = userIdx - 1; i >= 1 && uplineCount < 10; i--) {
+            for (uint256 i = userIdx - 1; i >= 1 && uplineCount < 20; i--) {
                 address up = monolineUsers[i - 1];
                 if (users[up].activePackageUSD > 0 && !users[up].isHardCapped) {
                     (uint256 maxUp, ) = getGlobalineReach(users[up].activePackageUSD);
@@ -349,13 +351,13 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
                 }
             }
         }
-        if (uplineCount < 10) {
-            uint256 breakage = (10 - uplineCount) * perWallet;
+        if (uplineCount < 20) {
+            uint256 breakage = (20 - uplineCount) * perWallet;
             _creditEarnings(adminApex1, breakage, false);
         }
 
-        // 5 Active Downlines (qualified according to package)
-        for (uint256 i = userIdx + 1; i <= monolineUsers.length && downlineCount < 5; i++) {
+        // Up to 20 Active Downlines (qualified according to package)
+        for (uint256 i = userIdx + 1; i <= monolineUsers.length && downlineCount < 20; i++) {
             address down = monolineUsers[i - 1];
             if (users[down].activePackageUSD > 0 && !users[down].isHardCapped) {
                 (, uint256 maxDown) = getGlobalineReach(users[down].activePackageUSD);
@@ -369,8 +371,8 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
                 downlineCount++;
             }
         }
-        if (downlineCount < 5) {
-            uint256 breakage = (5 - downlineCount) * perWallet;
+        if (downlineCount < 20) {
+            uint256 breakage = (20 - downlineCount) * perWallet;
             _creditEarnings(adminLeft2, breakage, false);
         }
     }

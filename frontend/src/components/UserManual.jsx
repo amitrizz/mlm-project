@@ -32,7 +32,7 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
     },
     {
       q: "What is the Globaline Single Line Pool (25% | 19.25% Net) with Dynamic Compression?",
-      a: "Every user enters a global single line queue. You earn system-wide yield from 10 active wallets above you and 5 active wallets below you (Total 15 wallets) on upgrades and withdrawals. Non-active or retired IDs are automatically skipped through Dynamic Compression."
+      a: "Every user enters a global single line queue with a 50% Up / 50% Down reach based on package levels: $25 = 5 Up + 5 Down (10), $50 = 7 Up + 8 Down (15), $100 = 10 Up + 10 Down (20), $200 = 12 Up + 13 Down (25), $500 = 15 Up + 15 Down (30), and $1,000 = 20 Up + 20 Down (40 Wallets Max)."
     },
     {
       q: "How does the Velocity Matrix Level Pool (30% | 23.10% Net, Up to 40 Levels) work?",
@@ -193,9 +193,9 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
               <div className="sdb-badge gold">POOL 03</div>
               <span className="sdb-share gold-gradient-text">25% POOL (19.25% NET)</span>
             </div>
-            <h3>Globaline Single Line Pool (10 Up + 5 Down)</h3>
+            <h3>Globaline Single Line Pool (50% Up + 50% Down)</h3>
             <p>
-              System-wide yield from your <strong>10 Active Uplines and 5 Active Downlines</strong> on every upgrade and withdrawal (unlocked according to package with Dynamic Compression).
+              System-wide yield from up to <strong>20 Active Uplines and 20 Active Downlines</strong> (50% Up + 50% Down of package levels, from 5 Up/5 Down at $25 up to 20 Up/20 Down at $1,000).
             </p>
           </div>
 

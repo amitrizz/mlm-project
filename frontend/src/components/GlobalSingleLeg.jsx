@@ -34,9 +34,9 @@ export default function GlobalSingleLeg({
     setTimeout(() => setCopiedAddr(null), 2500);
   };
 
-  // Build 10 Active Uplines dynamically from on-chain state
+  // Build up to 20 Active Uplines dynamically from on-chain state
   const uplineList = [];
-  for (let lvl = 1; lvl <= 10; lvl++) {
+  for (let lvl = 1; lvl <= 20; lvl++) {
     const targetIdx = userIndex - lvl;
     const isUnlocked = isRegistered && (lvl <= userReach.up);
     if (targetIdx >= 1) {
@@ -63,11 +63,11 @@ export default function GlobalSingleLeg({
     }
   }
 
-  // Build 5 Active Downlines dynamically from on-chain state
+  // Build up to 20 Active Downlines dynamically from on-chain state
   const downlineList = [];
-  for (let lvl = 1; lvl <= 5; lvl++) {
+  for (let lvl = 1; lvl <= 20; lvl++) {
     const targetIdx = userIndex + lvl;
-    const isOccupied = totalUsers > 0 ? (targetIdx <= totalUsers) : (lvl <= 5);
+    const isOccupied = totalUsers > 0 ? (targetIdx <= totalUsers) : (lvl <= 20);
     const isUnlocked = isRegistered && (lvl <= userReach.down);
     const onChain = onChainUsers.find(u => u.index === targetIdx);
     const pkg = activePkg || 50;
@@ -95,7 +95,7 @@ export default function GlobalSingleLeg({
           <div className="sh-title-box">
             <span className="sh-pill gold-gradient-text">POOL 03 (25% OF 77% · 19.25% NET)</span>
             <h2>GLOBALINE SINGLE LINE POOL</h2>
-            <p>10 Active Uplines + 5 Active Downlines with Dynamic Compression. Reach unlocks according to package ($25 = 2 Up/1 Down up to $500+ = 10 Up/5 Down).</p>
+            <p>50% Up + 50% Down of Package Levels with Dynamic Compression ($25 = 5 Up/5 Down, $50 = 7 Up/8 Down, up to $1,000 = 20 Up/20 Down).</p>
           </div>
           <div className="sh-stats-box">
             <div className="stat-mini">
@@ -106,7 +106,7 @@ export default function GlobalSingleLeg({
             </div>
             <div className="stat-mini">
               <span>Globaline Max Depth:</span>
-              <strong className="cyan-gradient-text">10 UP + 5 DOWN (15 WALLETS)</strong>
+              <strong className="cyan-gradient-text">20 UP + 20 DOWN (40 WALLETS)</strong>
             </div>
             <div className="stat-mini">
               <span>Dynamic Compression:</span>
@@ -164,13 +164,13 @@ export default function GlobalSingleLeg({
           className={`subtab-btn ${activeSubView === 'uplines' ? 'active' : ''}`}
           onClick={() => setActiveSubView('uplines')}
         >
-          <ArrowUp size={16} /> Active Uplines ({userReach.up} / 10 Unlocked)
+          <ArrowUp size={16} /> Active Uplines ({userReach.up} / 20 Unlocked)
         </button>
         <button 
           className={`subtab-btn ${activeSubView === 'downlines' ? 'active' : ''}`}
           onClick={() => setActiveSubView('downlines')}
         >
-          <ArrowDown size={16} /> Active Downlines ({userReach.down} / 5 Unlocked)
+          <ArrowDown size={16} /> Active Downlines ({userReach.down} / 20 Unlocked)
         </button>
       </div>
 
@@ -181,7 +181,7 @@ export default function GlobalSingleLeg({
           <div className="stream-section">
             <div className="section-title-strip cyan-bg">
               <ArrowUp size={16} />
-              <span>10 ACTIVE UPLINE WALLETS (SYSTEM-WIDE YIELD) · {userReach.up}/10 QUALIFIED</span>
+              <span>20 ACTIVE UPLINE WALLETS (SYSTEM-WIDE YIELD) · {userReach.up}/20 QUALIFIED</span>
             </div>
             <div className="table-responsive">
               <table className="altruva-table">
@@ -246,7 +246,7 @@ export default function GlobalSingleLeg({
           <div className="stream-section">
             <div className="section-title-strip gold-bg">
               <ArrowDown size={16} />
-              <span>5 ACTIVE DOWNLINE WALLETS (SYSTEM-WIDE YIELD) · {userReach.down}/5 QUALIFIED</span>
+              <span>20 ACTIVE DOWNLINE WALLETS (SYSTEM-WIDE YIELD) · {userReach.down}/20 QUALIFIED</span>
             </div>
             <div className="table-responsive">
               <table className="altruva-table">
