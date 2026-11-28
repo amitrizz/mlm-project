@@ -43,13 +43,13 @@ export default function LeadershipPool({
       <div className="stream-header-card glass-panel">
         <div className="sh-top">
           <div className="sh-title-box">
-            <span className="sh-pill gold-gradient-text">POOLS 04 & 05 (15% OF 77% POOL BASE)</span>
-            <h2>CASHBACK & JACKPOT VAULT</h2>
-            <p>72-Hour Cashback Bonus (10%) & 24-Hour Automated Jackpot & Coupon Vault (5%).</p>
+            <span className="sh-pill gold-gradient-text">POOLS 04 & 05 (15% OF 77% · 11.55% NET)</span>
+            <h2>CASHBACK & 1-IN-5 COUPON VAULT</h2>
+            <p>3-Direct Fast Cashback (10% / 7.70% Net) & 24-Hour Jackpot + 1-in-5 Coupon Vault (5% / 3.85% Net).</p>
           </div>
           <div className="sh-stats-box">
             <div className="stat-mini">
-              <span>Jackpot & Coupon Vault (5%):</span>
+              <span>Jackpot & 1-in-5 Coupon Vault (5%):</span>
               <strong className="gold-gradient-text">${Number(liveJackpot).toLocaleString()} USDT</strong>
             </div>
             <div className="stat-mini">
@@ -80,7 +80,7 @@ export default function LeadershipPool({
           <div className="rc-header">
             <div className="rc-badge-title">
               <span className="rank-roman">POOL 05</span>
-              <h3>JACKPOT & COUPON VAULT</h3>
+              <h3>JACKPOT & 1-IN-5 COUPON VAULT</h3>
             </div>
             <div className="pool-pct-pill gold-gradient-text">5% COUNTDOWN POOL</div>
           </div>

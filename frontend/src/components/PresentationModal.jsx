@@ -89,29 +89,29 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
               <p className="slide-desc">Every dollar entering the protocol is split live with zero funds held in contract ledger:</p>
               <div className="pools-overview-grid">
                 <div className="pool-overview-card glass-panel">
-                  <span className="p-share cyan-gradient-text">30%</span>
-                  <h4>1. ROI Pool (200% Cap)</h4>
-                  <p>Global passive pool. 200% Cap. First 10 days 3% daily, then 1% daily. 1 direct resets 3% for 10 days!</p>
+                  <span className="p-share cyan-gradient-text">30% (23.1% Net)</span>
+                  <h4>1. Daily Growth ROI Pool</h4>
+                  <p>Passive income up to 200% (2X) Cap. 10 days 3% daily, then 1% daily. 1 direct resets 3% for 10 days!</p>
                 </div>
                 <div className="pool-overview-card glass-panel">
-                  <span className="p-share cyan-gradient-text">30%</span>
-                  <h4>2. Matrix Level Pool</h4>
-                  <p>Up to 40-level generation matrix (on top of 13% Direct Reward): L1: 10%, L2: 5%, L3: 4%, L4: 3%, L5-L6: 2%, L7-L40: 1%.</p>
+                  <span className="p-share cyan-gradient-text">30% (23.1% Net)</span>
+                  <h4>2. Velocity Matrix Level Pool</h4>
+                  <p>40-level generation payout (on top of 13% Direct): L2: 10%, L3: 5%, L4-L25: 2%, L26-L40: 2.73%.</p>
                 </div>
                 <div className="pool-overview-card glass-panel">
-                  <span className="p-share gold-gradient-text">25%</span>
-                  <h4>3. Globaline Daily Pool</h4>
-                  <p>Global single leg. 15 active wallets above and 10 active wallets below @ 1% each with dynamic compression.</p>
+                  <span className="p-share gold-gradient-text">25% (19.25% Net)</span>
+                  <h4>3. Globaline Single Line Pool</h4>
+                  <p>Global queue. System-wide yield from 10 active Uplines + 5 active Downlines on upgrades & withdrawals.</p>
                 </div>
                 <div className="pool-overview-card glass-panel">
-                  <span className="p-share gold-gradient-text">10%</span>
-                  <h4>4. Cashback (72-Hr Bonus)</h4>
-                  <p>Sponsor 3 directs in 72 hours for 100% package refund! Unclaimed transfers to Community Airdrop.</p>
+                  <span className="p-share gold-gradient-text">10% (7.7% Net)</span>
+                  <h4>4. 3-Direct Fast Cashback</h4>
+                  <p>Sponsor 3 directs in 72 hours for 100% joining fee refund! Unclaimed transfers to Community Airdrop.</p>
                 </div>
                 <div className="pool-overview-card glass-panel wide">
-                  <span className="p-share green-txt">5%</span>
-                  <h4>5. Jackpot & Coupon Vault</h4>
-                  <p>24-hour countdown pool: 70% shared among last 50 paid users and 30% among top 3 direct sponsors.</p>
+                  <span className="p-share green-txt">5% (3.85% Net)</span>
+                  <h4>5. Jackpot & 1-in-5 Coupon Vault</h4>
+                  <p>24-hour Jackpot (70% last 50 users + 30% top 3 sponsors) & 1-in-5 Winning Coupon Draw.</p>
                 </div>
               </div>
             </div>
@@ -148,37 +148,37 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
             </div>
           )}
 
-          {/* SLIDE 5: GLOBALINE DAILY POOL */}
+          {/* SLIDE 5: GLOBALINE SINGLE LINE POOL */}
           {currentSlide === 5 && (
             <div className="slide-card">
               <div className="slide-badge">POOL 03</div>
-              <h2 className="slide-title">GLOBALINE DAILY POOL (25%)</h2>
-              <p className="slide-desc">15 Active Uplines + 10 Active Downlines with Dynamic Compression (According to Package):</p>
+              <h2 className="slide-title">GLOBALINE SINGLE LINE POOL (25% | 19.25% NET)</h2>
+              <p className="slide-desc">10 Active Uplines + 5 Active Downlines with Dynamic Compression (According to Package):</p>
               <div className="monoline-diagram glass-panel">
                 <div className="mono-row upline">
-                  <span className="mono-tag cyan">15 ACTIVE UPLINES (1% EACH = 15%)</span>
-                  <p>1% dividend from active members who joined before you on activations and auto-reinvestments (unlocked according to package up to 15 Up).</p>
+                  <span className="mono-tag cyan">10 ACTIVE UPLINES (SYSTEM-WIDE YIELD)</span>
+                  <p>Yield from active members who joined before you on upgrades and withdrawals (unlocked according to package up to 10 Up).</p>
                 </div>
                 <div className="mono-center-node gold-gradient-text">
                   ★ YOUR POSITION (CHRONOLOGICAL GLOBAL ID) ★
                 </div>
                 <div className="mono-row downline">
-                  <span className="mono-tag gold">10 ACTIVE DOWNLINES (1% EACH = 10%)</span>
-                  <p>1% dividend from active members joining after you globally (unlocked according to package up to 10 Down).</p>
+                  <span className="mono-tag gold">5 ACTIVE DOWNLINES (SYSTEM-WIDE YIELD)</span>
+                  <p>Yield from active members joining after you globally (unlocked according to package up to 5 Down).</p>
                 </div>
               </div>
               <div className="slide-callout-box glass-panel">
-                <strong>Package Scaling:</strong> $25 (3 Up/2 Down), $50 (6 Up/4 Down), $100 (9 Up/6 Down), $200 (12 Up/8 Down), $500+ (15 Up/10 Down Max) with Dynamic Compression skipping inactive IDs!
+                <strong>Package Scaling:</strong> $25 (2 Up/1 Down), $50 (4 Up/2 Down), $100 (6 Up/3 Down), $200 (8 Up/4 Down), $500+ (10 Up/5 Down Max) with Dynamic Compression skipping inactive IDs!
               </div>
             </div>
           )}
 
-          {/* SLIDE 6: MATRIX LEVEL POOL */}
+          {/* SLIDE 6: VELOCITY MATRIX LEVEL POOL */}
           {currentSlide === 6 && (
             <div className="slide-card">
               <div className="slide-badge">POOL 02</div>
-              <h2 className="slide-title">MATRIX LEVEL POOL (30%) + 13% DIRECT REWARD</h2>
-              <p className="slide-desc">13% One-Time Fixed Direct Reward + 30% Matrix Level Pool up to 40 Levels:</p>
+              <h2 className="slide-title">VELOCITY MATRIX LEVEL POOL (30%) + 13% DIRECT REWARD</h2>
+              <p className="slide-desc">13% Fixed Direct Reward + 30% Matrix Level Pool across Levels 2–40 (100% Matrix Split):</p>
               <div className="table-responsive">
                 <table className="altruva-table manual-tbl">
                   <thead>
@@ -190,34 +190,34 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
                   </thead>
                   <tbody>
                     <tr className="unlocked-row">
-                      <td><strong>Direct Sponsor + Level 1</strong></td>
-                      <td className="gold-gradient-text"><strong>13% Direct + 10% L1</strong></td>
-                      <td>0 Directs (ROI open, working locked until 3)</td>
+                      <td><strong>Level 1 (Direct Sponsor)</strong></td>
+                      <td className="gold-gradient-text"><strong>13% FIXED DIRECT</strong></td>
+                      <td>0 Directs (Always open)</td>
                     </tr>
                     <tr>
                       <td><strong>Level 2</strong></td>
-                      <td className="cyan-txt">5%</td>
+                      <td className="cyan-txt">10.0% of Matrix Pool</td>
                       <td>1 Direct Sponsor required</td>
                     </tr>
                     <tr>
                       <td><strong>Level 3</strong></td>
-                      <td className="cyan-txt">4%</td>
+                      <td className="cyan-txt">5.0% of Matrix Pool</td>
                       <td>1 Direct Sponsor required</td>
                     </tr>
                     <tr>
-                      <td><strong>Level 4</strong></td>
-                      <td>3%</td>
-                      <td>2 Direct Sponsors required</td>
+                      <td><strong>Levels 4 to 10 (7 Levels)</strong></td>
+                      <td>2.0% each (14.0% Total)</td>
+                      <td>2–3 Direct Sponsors required</td>
                     </tr>
                     <tr>
-                      <td><strong>Levels 5 & 6</strong></td>
-                      <td>2% each (4% Total)</td>
-                      <td>2 Direct Sponsors required</td>
+                      <td><strong>Levels 11 to 25 (15 Levels)</strong></td>
+                      <td>2.0% each (30.0% Total)</td>
+                      <td>3 Directs + Package Depth ($100–$500)</td>
                     </tr>
                     <tr>
-                      <td><strong>Levels 7 to 40</strong></td>
-                      <td>1% each (Depth by Package)</td>
-                      <td>3 Direct Sponsors required</td>
+                      <td><strong>Levels 26 to 40 (15 Levels)</strong></td>
+                      <td>2.73% each (41.0% Total)</td>
+                      <td>3 Directs + $500/$1,000 Package</td>
                     </tr>
                   </tbody>
                 </table>

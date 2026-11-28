@@ -7,7 +7,7 @@ const PRESETS = [
     q: "What is TurboVault Global Protocol?",
     answers: [
       "TurboVault Global Protocol (v4.4 — The Royal VIP Edition) is a 100% decentralized, peer-to-peer (P2P) mathematical protocol on BNB Chain (BSC) operating purely in USDT (BEP-20) with gas paid in BNB. No funds are retained in the contract ledger.",
-      "The protocol features 6 entry packages ($25, $50, $100, $200, $500, $1,000) with a 10% Admin Cut, 13% Fixed Direct Reward, and 77% Balance Pools split into: 30% ROI Pool (200% Cap), 30% Matrix Level Pool, 25% Globaline Daily Pool, 10% Cashback (72-Hr Bonus), and 5% Jackpot & Coupon Vault.",
+      "The protocol features 6 entry packages ($25, $50, $100, $200, $500, $1,000) with a 10% Admin Cut, 13% Fixed Direct Reward, and 77% Balance Pools split into: 30% Daily Growth ROI Pool (23.10% net), 30% Velocity Matrix Level Pool (23.10% net), 25% Globaline Single Line Pool (19.25% net), 10% 3-Direct Fast Cashback (7.70% net), and 5% Jackpot & 1-in-5 Coupon Vault (3.85% net).",
       "Built with immutable smart contract logic and zero protocol retention, guaranteeing 100% transparent on-chain mathematical liquidity.",
       "Enjoy unlimited multiple IDs from single or multiple wallets, dynamic compression, a 300% Hard-Cap Re-Birth Loop, and instant viral FOMO triggers."
     ]
@@ -22,17 +22,17 @@ const PRESETS = [
     ]
   },
   {
-    q: "What is Globaline Daily Pool (25% Pool)?",
+    q: "What is Globaline Single Line Pool (25% | 19.25% Net)?",
     answers: [
-      "Every member is positioned chronologically in a global single leg (Monoline ID #1, #2, #3...).",
-      "You earn a 1% commission on package activations and auto-reinvestments from 15 active wallets above you and 10 active wallets below you (25 wallets total = 25% yield).",
+      "Every member is positioned chronologically in a global single line (Monoline ID #1, #2, #3...).",
+      "You earn system-wide yield from 10 active Uplines above you and 5 active Downlines below you (15 wallets total) on every upgrade and withdrawal.",
       "Dynamic Compression: Inactive or retired accounts are automatically skipped so you always earn from active wallets!",
     ]
   },
   {
-    q: "How does Matrix Level Pool (30% Pool) + 13% Direct Reward pay out?",
+    q: "How does Velocity Matrix Level Pool (30% | 23.10% Net) + 13% Direct Reward pay out?",
     answers: [
-      "Every deposit pays a 13% One-Time Fixed Direct Reward directly to your sponsor, plus the 30% Matrix Level Pool across up to 40 levels: L1 pays 10%, L2 pays 5%, L3 pays 4%, L4 pays 3%, L5-L6 pay 2%, and L7-L40 pay 1% each.",
+      "Every deposit pays a 13% Fixed Direct Reward (Level 1), plus the 30% Velocity Matrix Level Pool across Levels 2–40: L2 pays 10.0%, L3 pays 5.0%, L4–L10 pay 2.0% each (14%), L11–L25 pay 2.0% each (30%), and L26–L40 pay 2.73% each (41%).",
       "Unlock Rules: Level 1 is unlocked with 0 directs; Levels 2–3 require 1 active direct; Levels 4–6 require 2 active directs; Levels 7–40 require 3 active directs.",
       "Direct reward of 13% is credited instantly on every activation and upgrade.",
       "Working ledger withdrawal unlocks once you achieve at least 3 active direct referrals."
@@ -124,13 +124,13 @@ export default function Chatbot() {
       const lower = query.toLowerCase();
 
       if (lower.includes("package") || lower.includes("tier") || lower.includes("deposit") || lower.includes("25") || lower.includes("1000")) {
-        botResponse = "TurboVault Global Protocol offers 6 packages: $25, $50, $100, $200, $500, and $1,000 USDT. Each package unlocks up to 15 Up + 10 Down monoline reach, 200% (2X) ROI Cap, and 300% (3X) Hard-Cap.";
+        botResponse = "TurboVault Global Protocol offers 6 packages: $25, $50, $100, $200, $500, and $1,000 USDT. Each package unlocks up to 10 Up + 5 Down Globaline reach, 10–40 Matrix levels, 200% (2X) ROI Cap, and 300% (3X) Hard-Cap.";
       } else if (lower.includes("roi") || lower.includes("quantum") || lower.includes("passive") || lower.includes("3%")) {
-        botResponse = "ROI Pool (30% of Balance Pools) pays 3% daily for the first 10 days, then 1% daily up to a 200% (2X) cap. Sponsoring 1 new direct resets the 3% daily rate for another 10 days! ROI withdrawals are always unlocked at 40% Cash / 60% Re-invest.";
+        botResponse = "Daily Growth ROI Pool (30% of Balance Pools | 23.10% Net) pays 3% daily for the first 10 days, then 1% daily up to a 200% (2X) cap. Sponsoring 1 new direct resets the 3% daily rate for another 10 days! ROI withdrawals are always unlocked at 40% Cash / 60% Smart Compounding.";
       } else if (lower.includes("monoline") || lower.includes("single leg") || lower.includes("nexus") || lower.includes("15")) {
-        botResponse = "Globaline Daily Pool (25% of Balance Pools) pays 1% each from up to 15 active wallets above you and 10 active wallets below you (25% total). Dynamic compression automatically skips non-active IDs.";
+        botResponse = "Globaline Single Line Pool (25% of Balance Pools | 19.25% Net) pays system-wide yield from up to 10 active Uplines above you and 5 active Downlines below you (15 wallets total) on every upgrade and withdrawal.";
       } else if (lower.includes("velocity") || lower.includes("level") || lower.includes("unilevel") || lower.includes("generation") || lower.includes("13%") || lower.includes("matrix")) {
-        botResponse = "Every deposit pays a 13% Fixed Direct Reward, plus the 30% Matrix Level Pool up to 40 levels: L1 pays 10% (0 directs), L2 pays 5% (1 direct), L3 pays 4% (1 direct), L4 pays 3% (2 directs), L5-L6 pay 2% each (2 directs), and L7-L40 pay 1% each (3 directs).";
+        botResponse = "Every deposit pays a 13% Fixed Direct Reward (Level 1), plus the 30% Velocity Matrix Level Pool across Levels 2–40: L2 pays 10%, L3 pays 5%, L4–L10 pay 2% each (14%), L11–L25 pay 2% each (30%), and L26–L40 pay 2.73% each (41%).";
       } else if (lower.includes("ghost") || lower.includes("10-minute") || lower.includes("timer")) {
         botResponse = "The 10-Minute Ghost Position temporarily reserves your slot in the Global Monoline with a 09:59 reverse countdown timer as soon as you connect your wallet. Activate before the timer hits 00:00 or your position and incoming queue volume are permanently deleted!";
       } else if (lower.includes("cashback") || lower.includes("72h") || lower.includes("72 hour") || lower.includes("refund")) {

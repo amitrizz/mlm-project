@@ -24,19 +24,19 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
     },
     {
       q: "How does the Live Split work across 10% Admin, 13% Direct, and 77% Balance Pools?",
-      a: "Every package activation ($25 to $1,000) splits instantly on-chain: 10% Hidden Admin Cut to Master Admin Wallet, 90% Community Distribution (13% One-Time Fixed Direct Reward + 77% Balance Pools treated as 100%: 30% ROI Pool, 30% Matrix Level Pool, 25% Globaline Daily Pool, 10% Cashback 72-Hr Bonus, and 5% Jackpot & Coupon Vault)."
+      a: "Every package activation ($25 to $1,000) splits on-chain: 10% Hidden Admin Cut to Master Admin Wallet, 90% Community Distribution (13% Instant Fixed Direct Reward + 77% Balance Pools: 30% Daily Growth ROI Pool [23.10% net], 30% Velocity Matrix Level Pool [23.10% net], 25% Globaline Single Line Pool [19.25% net], 10% 3-Direct Fast Cashback [7.70% net], and 5% Jackpot & 1-in-5 Coupon Vault [3.85% net])."
     },
     {
-      q: "How does the 30% ROI Pool (200% Cap) operate?",
-      a: "It is a global passive pool with a 200% Cap. You earn 3% daily for the first 10 days, followed by 1% daily. Sponsoring 1 new direct referral immediately resets the 3% daily rate for another 10 days! ROI withdrawals are always unlocked with a 40% cash / 60% auto-reinvestment compounding ratio."
+      q: "How does the Daily Growth ROI Pool (30% | 23.10% Net) operate?",
+      a: "Passive income up to 200% (2X) Cap. You earn 3% daily for the first 10 days, followed by 1% daily. Sponsoring 1 new direct referral immediately resets the 3% daily rate for another 10 days! ROI withdrawals are always unlocked with a 40% cash / 60% Smart Compounding ratio."
     },
     {
-      q: "What is the Globaline Daily Pool (25% Pool) with Dynamic Compression?",
-      a: "Every user enters a global single leg. You earn 1% commission each from the 15 active wallets above you and 10 active wallets below you (Total 25 wallets @ 1% = 25%). Non-active or retired IDs are automatically skipped through Dynamic Compression so you only earn from active participants."
+      q: "What is the Globaline Single Line Pool (25% | 19.25% Net) with Dynamic Compression?",
+      a: "Every user enters a global single line queue. You earn system-wide yield from 10 active wallets above you and 5 active wallets below you (Total 15 wallets) on upgrades and withdrawals. Non-active or retired IDs are automatically skipped through Dynamic Compression."
     },
     {
-      q: "How does the Package-Wise Depth Matrix work in Matrix Level Pool (30%, Up to 40 Levels)?",
-      a: "On top of the 13% Fixed Direct Reward, your active package tier unlocks generation depth: $25 = 10 Levels, $50 = 15 Levels, $100 = 20 Levels, $200 = 25 Levels, $500 = 30 Levels, and $1,000 = 40 Levels Deep! L1 pays 10%, L2 pays 5%, L3 pays 4%, L4 pays 3%, L5-L6 pay 2%, and L7-L40 pay 1% each."
+      q: "How does the Velocity Matrix Level Pool (30% | 23.10% Net, Up to 40 Levels) work?",
+      a: "On top of the 13% Fixed Direct Reward (Level 1), the 30% Matrix Pool splits 100% across Levels 2–40: L2: 10.0%, L3: 5.0%, L4–L10: 2.0% each (14%), L11–L25: 2.0% each (30%), and L26–L40: 2.73% each (41%). Package tier unlocks depth from 10 levels ($25) up to 40 levels ($1,000)."
     },
     {
       q: "What is the Royal Throne Leaderboard and Photo-Upload Hub?",
@@ -147,15 +147,15 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
           <div className="stream-detail-box glass-panel">
             <div className="sdb-top">
               <div className="sdb-badge">POOL 01</div>
-              <span className="sdb-share cyan-gradient-text">30% POOL</span>
+              <span className="sdb-share cyan-gradient-text">30% POOL (23.10% NET)</span>
             </div>
-            <h3>ROI Pool (200% Cap)</h3>
+            <h3>Daily Growth ROI Pool (200% Cap)</h3>
             <p>
-              Global passive yield pool with <strong>200% Cap</strong>. Earn <strong>3% daily for the first 10 days</strong>, 
-              then <strong>1% daily</strong> thereafter. Sponsoring 1 new direct referral resets your yield back to 3% for another 10 days!
+              Passive income up to <strong>200% (2X) Cap</strong>. Earn <strong>3% daily for the first 10 days</strong>, 
+              then <strong>1% daily</strong> thereafter. Sponsoring 1 new direct referral resets your speed to 3% for 10 days!
             </p>
             <div className="sdb-highlight glass-panel">
-              <strong>Withdrawal Terms:</strong> Always unlocked with ZERO direct sponsor requirement. 40% Cash sent to wallet / 60% Auto Re-invested.
+              <strong>Withdrawal Terms:</strong> Always unlocked with ZERO direct sponsor requirement. 40% Cash Wallet + 60% Smart Compounding.
             </div>
           </div>
 
@@ -163,25 +163,27 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
           <div className="stream-detail-box glass-panel">
             <div className="sdb-top">
               <div className="sdb-badge">POOL 02</div>
-              <span className="sdb-share cyan-gradient-text">30% POOL</span>
+              <span className="sdb-share cyan-gradient-text">30% POOL (23.10% NET)</span>
             </div>
-            <h3>Matrix Level Pool (Up to 40 Levels Deep)</h3>
+            <h3>Velocity Matrix Level Pool (Up to 40 Levels Deep)</h3>
             <p>
-              Package-wise deep generation unilevel rewards (on top of your <strong>13% One-Time Fixed Direct Reward</strong>), unlocking up to 40 levels based on your active package tier:
+              Package-wise team generation payout across Levels 2–40 (on top of your <strong>13% Fixed Direct Reward</strong>):
             </p>
             <div className="unilevel-tiers-strip">
-              <span className="ut-pill gold">L1: 10%</span>
-              <span className="ut-pill">L2: 5%</span>
-              <span className="ut-pill">L3: 4%</span>
-              <span className="ut-pill">L4: 3%</span>
-              <span className="ut-pill">L5–L6: 2% each</span>
-              <span className="ut-pill">L7–L40: 1% each</span>
+              <span className="ut-pill gold">L1 (Direct): 13% Fix</span>
+              <span className="ut-pill">L2: 10.0%</span>
+              <span className="ut-pill">L3: 5.0%</span>
+              <span className="ut-pill">L4–L10: 2.0% each (14%)</span>
+              <span className="ut-pill">L11–L25: 2.0% each (30%)</span>
+              <span className="ut-pill">L26–L40: 2.73% each (41%)</span>
             </div>
             <div className="sdb-unlock-info">
-              <span><strong>0 Directs:</strong> Unlocks 13% Direct + L1 (10%)</span> · 
-              <span><strong>1 Direct:</strong> Unlocks L2–L3 (+9%)</span> · 
-              <span><strong>2 Directs:</strong> Unlocks L4–L6 (+7%)</span> · 
-              <span><strong>3 Directs:</strong> Unlocks L7–L40 (Full 30% Pool)</span>
+              <span><strong>$25:</strong> L1–L10</span> · 
+              <span><strong>$50:</strong> L1–L15</span> · 
+              <span><strong>$100:</strong> L1–L20</span> · 
+              <span><strong>$200:</strong> L1–L25</span> · 
+              <span><strong>$500:</strong> L1–L30</span> · 
+              <span><strong>$1,000:</strong> L1–L40 Full Unlock</span>
             </div>
           </div>
 
@@ -189,11 +191,11 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
           <div className="stream-detail-box glass-panel">
             <div className="sdb-top">
               <div className="sdb-badge gold">POOL 03</div>
-              <span className="sdb-share gold-gradient-text">25% POOL</span>
+              <span className="sdb-share gold-gradient-text">25% POOL (19.25% NET)</span>
             </div>
-            <h3>Globaline Daily Pool (15 Up + 10 Down)</h3>
+            <h3>Globaline Single Line Pool (10 Up + 5 Down)</h3>
             <p>
-              Advanced global queue. Earn combined 25% yield (1% each) from your <strong>15 Active Uplines and 10 Active Downlines</strong> (unlocked according to package with Dynamic Compression).
+              System-wide yield from your <strong>10 Active Uplines and 5 Active Downlines</strong> on every upgrade and withdrawal (unlocked according to package with Dynamic Compression).
             </p>
           </div>
 
@@ -201,12 +203,12 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
           <div className="stream-detail-box glass-panel">
             <div className="sdb-top">
               <div className="sdb-badge gold">POOL 04</div>
-              <span className="sdb-share gold-gradient-text">10% POOL</span>
+              <span className="sdb-share gold-gradient-text">10% POOL (7.70% NET)</span>
             </div>
-            <h3>Cashback (72-Hr Bonus)</h3>
+            <h3>3-Direct Fast Cashback (72-Hr Bonus)</h3>
             <p>
-              Sponsor <strong>3 active direct referrals within 72 hours</strong> of your activation to receive an instant 
-              <strong>100% refund of your joining package amount</strong>! Unclaimed funds automatically transfer to the Community Airdrop Pool.
+              Sponsor <strong>3 active direct referrals within 72 hours</strong> of your ID activation to receive an instant 
+              <strong>100% refund of your joining fee</strong>!
             </p>
           </div>
 
@@ -214,12 +216,12 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
           <div className="stream-detail-box glass-panel">
             <div className="sdb-top">
               <div className="sdb-badge">POOL 05</div>
-              <span className="sdb-share cyan-gradient-text">5% POOL</span>
+              <span className="sdb-share cyan-gradient-text">5% POOL (3.85% NET)</span>
             </div>
-            <h3>Jackpot & Coupon Vault (24H Countdown)</h3>
+            <h3>Jackpot & 1-in-5 Coupon Vault (24H Countdown)</h3>
             <p>
-              Automated 24-hour countdown Jackpot & Coupon Vault. <strong>70% is shared equally among the last 50 paid users</strong>, and 
-              <strong>30% is split among the top 3 direct sponsors</strong> of that round!
+              24-hour Jackpot (<strong>70% shared among the last 50 users</strong> + <strong>30% split among top 3 direct sponsors</strong>) 
+              plus a <strong>1-in-5 Winning Coupon Draw</strong>!
             </p>
           </div>
         </div>

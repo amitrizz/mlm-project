@@ -47,12 +47,10 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     uint256 public constant PKG_500  = 500 * 10**18;
     uint256 public constant PKG_1000 = 1000 * 10**18;
 
-    // Matrix Level Pool Percents (Basis Points / 10000)
-    // L1: 10%, L2: 5%, L3: 4%, L4: 3%, L5: 2%, L6: 2%, L7-L10: 1% each (Total = 3000 = 30%)
-    // Levels 11 to 40 eligible uplines participate in unilevel depth based on package
-    uint256[10] public velocityPercents = [
-        1000, 500, 400, 300, 200, 200, 100, 100, 100, 100
-    ];
+    // Velocity Matrix Level Pool (30% of 77% Balance Pool)
+    // Level 1: 13% Fixed Direct Reward (paid separately from 90% Community Base)
+    // Matrix Pool (100%): L2: 10%, L3: 5%, L4-L10: 2% each (14%), L11-L25: 2% each (30%), L26-L40: 2.73% each (41%)
+    uint256 public constant MATRIX_POOL_BPS = 3000; // 30% of 77% Pool Base
 
     // Admin Genesis Triangle (3 Fixed Apex IDs)
     address public adminApex1;
@@ -148,10 +146,18 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
         fomoRoundEndTime = block.timestamp + 24 hours;
 
-        // Hardcode Genesis Admin Triangle Chain (Top 3 IDs)
+        // Hardcode Genesis Admin Triangle Chain (Top 3 Root Admin IDs)
         _initGenesisAdmin(adminApex1, address(0));
         _initGenesisAdmin(adminLeft2, adminApex1);
         _initGenesisAdmin(adminRight3, adminApex1);
+
+        // Deploy 20 Dummy IDs under Top Admin to auto-fill Matrix Levels & keep Globaline flowing
+        address prevDummy = adminLeft2;
+        for (uint256 d = 1; d <= 20; d++) {
+            address dummyAddr = address(uint160(uint256(keccak256(abi.encodePacked("TURBOVAULT_DUMMY_NODE_", d)))));
+            _initGenesisAdmin(dummyAddr, prevDummy);
+            prevDummy = dummyAddr;
+        }
     }
 
     function _initGenesisAdmin(address _admin, address _sponsor) internal {
@@ -302,75 +308,69 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     }
 
     /**
-     * @dev Pool 3: Globaline Daily Pool (25%)
-     * 15 active wallets above and 10 active wallets below @ 1% each (Total = 25 wallets @ 1% = 25%)
-     */
-    /**
-     * @dev Package-wise Globaline Reach Calculator (According to Package)
+     * @dev Pool 3: Globaline Single Line Pool (25% of 77% Balance)
+     * 10 active wallets above and 5 active wallets below (Total = 15 wallets sharing 25% Pool)
      */
     function getGlobalineReach(uint256 _pkgUSD) public pure returns (uint256 maxUp, uint256 maxDown) {
         if (_pkgUSD < PKG_50) {
-            return (3, 2);   // $25 = 3 Up + 2 Down (5 Wallets)
+            return (2, 1);  // $25 = 2 Up + 1 Down (3 Wallets)
         } else if (_pkgUSD < PKG_100) {
-            return (6, 4);   // $50 = 6 Up + 4 Down (10 Wallets)
+            return (4, 2);  // $50 = 4 Up + 2 Down (6 Wallets)
         } else if (_pkgUSD < PKG_200) {
-            return (9, 6);   // $100 = 9 Up + 6 Down (15 Wallets)
+            return (6, 3);  // $100 = 6 Up + 3 Down (9 Wallets)
         } else if (_pkgUSD < PKG_500) {
-            return (12, 8);  // $200 = 12 Up + 8 Down (20 Wallets)
+            return (8, 4);  // $200 = 8 Up + 4 Down (12 Wallets)
         } else {
-            return (15, 10); // $500+ = 15 Up + 10 Down (25 Wallets Max)
+            return (10, 5); // $500+ = 10 Up + 5 Down (15 Wallets Max)
         }
     }
 
     function _distributeGlobalineGrid(address _user, uint256 _poolBase) internal {
-        uint256 onePercent = (_poolBase * 1) / 100;
+        uint256 globalinePool = (_poolBase * 25) / 100;
+        uint256 perWallet = globalinePool / 15;
         uint256 userIdx = users[_user].globalIndex; // 1-based
         uint256 uplineCount = 0;
         uint256 downlineCount = 0;
 
-        // 15 Active Uplines (1% each = 15%, qualified according to package)
+        // 10 Active Uplines (qualified according to package)
         if (userIdx > 1) {
-            for (uint256 i = userIdx - 1; i >= 1 && uplineCount < 15; i--) {
+            for (uint256 i = userIdx - 1; i >= 1 && uplineCount < 10; i--) {
                 address up = monolineUsers[i - 1];
                 if (users[up].activePackageUSD > 0 && !users[up].isHardCapped) {
                     (uint256 maxUp, ) = getGlobalineReach(users[up].activePackageUSD);
                     uint256 dist = userIdx - i;
                     if (dist <= maxUp) {
-                        _creditEarnings(up, onePercent, false);
-                        emit GlobalineYieldPaid(_user, up, onePercent, uplineCount + 1, true);
+                        _creditEarnings(up, perWallet, false);
+                        emit GlobalineYieldPaid(_user, up, perWallet, uplineCount + 1, true);
                     } else {
-                        // Unearned due to lower package tier routes to Genesis Apex
-                        _creditEarnings(adminApex1, onePercent, false);
+                        _creditEarnings(adminApex1, perWallet, false);
                     }
                     uplineCount++;
                 }
             }
         }
-        // Breakage for unfilled uplines routes to Genesis Apex
-        if (uplineCount < 15) {
-            uint256 breakage = (15 - uplineCount) * onePercent;
+        if (uplineCount < 10) {
+            uint256 breakage = (10 - uplineCount) * perWallet;
             _creditEarnings(adminApex1, breakage, false);
         }
 
-        // 10 Active Downlines (1% each = 10%, qualified according to package)
-        for (uint256 i = userIdx + 1; i <= monolineUsers.length && downlineCount < 10; i++) {
+        // 5 Active Downlines (qualified according to package)
+        for (uint256 i = userIdx + 1; i <= monolineUsers.length && downlineCount < 5; i++) {
             address down = monolineUsers[i - 1];
             if (users[down].activePackageUSD > 0 && !users[down].isHardCapped) {
                 (, uint256 maxDown) = getGlobalineReach(users[down].activePackageUSD);
                 uint256 dist = i - userIdx;
                 if (dist <= maxDown) {
-                    _creditEarnings(down, onePercent, false);
-                    emit GlobalineYieldPaid(_user, down, onePercent, downlineCount + 1, false);
+                    _creditEarnings(down, perWallet, false);
+                    emit GlobalineYieldPaid(_user, down, perWallet, downlineCount + 1, false);
                 } else {
-                    // Unearned due to lower package tier routes to Genesis Left/Right
-                    _creditEarnings(adminLeft2, onePercent, false);
+                    _creditEarnings(adminLeft2, perWallet, false);
                 }
                 downlineCount++;
             }
         }
-        // Breakage for unfilled downlines routes to Genesis Left/Right
-        if (downlineCount < 10) {
-            uint256 breakage = (10 - downlineCount) * onePercent;
+        if (downlineCount < 5) {
+            uint256 breakage = (5 - downlineCount) * perWallet;
             _creditEarnings(adminLeft2, breakage, false);
         }
     }
@@ -388,11 +388,12 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     }
 
     /**
-     * @dev Pool 3: Velocity Matrix Bonus (25%)
-     * Level 1: 13%, Level 2: 3%, Level 3: 2%, Levels 4-10: 1% each
-     * Package depth controls how deep generations are credited (10 to 40 levels)
+     * @dev Pool 2: Velocity Matrix Level Pool (30% of 77% Balance)
+     * Level 1: 13% Fixed Direct Reward (paid separately)
+     * Matrix Pool (100%): L2: 10%, L3: 5%, L4-L10: 2% each (14%), L11-L25: 2% each (30%), L26-L40: 2.73% each (41%)
      */
-    function _distributeVelocityBonus(address _user, uint256 _distBase) internal {
+    function _distributeVelocityBonus(address _user, uint256 _poolBase) internal {
+        uint256 matrixPool = (_poolBase * MATRIX_POOL_BPS) / 10000;
         address current = users[_user].referrer;
         
         for (uint256 level = 0; level < 40; level++) {
@@ -411,15 +412,15 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
             else if (level <= 5) eligibleDirects = (directsCount >= 2);
             else eligibleDirects = (directsCount >= 3);
 
-            if (eligibleDirects && level < userMaxDepth && !users[current].isHardCapped) {
-                uint256 percent = 0;
-                if (level < 10) {
-                    percent = velocityPercents[level];
-                } else {
-                    percent = 100; // 1% for levels 11-40
-                }
+            // Levels 2 to 40 (level indices 1 to 39) share 100% of matrixPool
+            if (level >= 1 && eligibleDirects && level < userMaxDepth && !users[current].isHardCapped) {
+                uint256 bps = 0;
+                if (level == 1) bps = 1000;       // L2: 10.0%
+                else if (level == 2) bps = 500;   // L3: 5.0%
+                else if (level <= 24) bps = 200;  // L4-L25: 2.0% each (22 levels = 44%)
+                else bps = 273;                   // L26-L40: 2.73% each (15 levels = ~41%)
 
-                uint256 comm = (_distBase * percent) / 10000;
+                uint256 comm = (matrixPool * bps) / 10000;
                 if (comm > 0) {
                     _creditEarnings(current, comm, false);
                     emit VelocityCommissionPaid(_user, current, comm, level + 1);
@@ -428,7 +429,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
             // Dynamic Infinity Override (4-10: 5%, 11-25: 7%, 26+: 10%)
             if (level == 0 && directsCount >= 4) {
-                _processDynamicOverride(current, _distBase, directsCount);
+                _processDynamicOverride(current, _poolBase, directsCount);
             }
 
             current = users[current].referrer;
