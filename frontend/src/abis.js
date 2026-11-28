@@ -28,6 +28,7 @@ export const TURBOVAULT_CORE_ABI = [
 
   // Write functions
   "function registerAndActivate(address _referrer, uint256 _packageUSD) external",
+  "function registerAndActivate(address _referrer, uint256 _packageUSD, uint8 _side) external",
   "function upgradePackage(uint256 _packageUSD) external",
   "function claimQuantumRoi() external",
   "function claim72HCashback() external",

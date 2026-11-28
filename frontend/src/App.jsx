@@ -434,9 +434,10 @@ export default function App() {
           const sp = sponsor && ethers.isAddress(sponsor) ? sponsor : ethers.ZeroAddress;
           let tx;
           try {
-            tx = await coreContract.registerAndActivate(sp, amtWei);
-          } catch(e1) {
             tx = await coreContract.registerAndActivate(sp, amtWei, 0);
+          } catch(e1) {
+            if (e1.code === 'ACTION_REJECTED' || e1.message?.includes('user rejected') || e1.message?.includes('User rejected')) throw e1;
+            tx = await coreContract.registerAndActivate(sp, amtWei);
           }
           await tx.wait();
         }
