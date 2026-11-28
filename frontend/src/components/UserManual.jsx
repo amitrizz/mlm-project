@@ -23,20 +23,20 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
       a: "TurboVault Global Protocol (v4.4 — The Royal VIP Edition) is a peer-to-peer (P2P) decentralized mathematical protocol deployed on BNB Chain (BSC). All transactions run purely in USDT (BEP-20) with gas paid in BNB. It features the Royal Crown Throne, Photo-Upload Hub, Smart Compounding loops, and up to 40 levels of matrix generation depth."
     },
     {
-      q: "How does the Live Split work across the 5 Elite Pools?",
-      a: "Every package activation ($25 to $1,000) splits instantly on-chain: 30% to Quantum Genesis ROI, 30% to Globaline Nexus Grid (10 Up + 5 Down active wallets), 25% to Velocity Matrix Bonus (up to 40 generation levels), 10% to 72H Alpha Cashback Surge, and 5% to the 24H Jackpot Reward Pool."
+      q: "How does the Live Split work across 10% Admin, 13% Direct, and 77% Balance Pools?",
+      a: "Every package activation ($25 to $1,000) splits instantly on-chain: 10% Hidden Admin Cut to Master Admin Wallet, 90% Community Distribution (13% One-Time Fixed Direct Reward + 77% Balance Pools treated as 100%: 30% ROI Pool, 30% Matrix Level Pool, 25% Globaline Daily Pool, 10% Cashback 72-Hr Bonus, and 5% Jackpot & Coupon Vault)."
     },
     {
-      q: "How does the Quantum Genesis ROI operate?",
-      a: "It is a global passive pool. You earn 3% daily for the first 10 days, followed by 1% daily. Sponsoring 1 new direct referral immediately resets the 3% daily rate for another 10 days! ROI withdrawals are always unlocked with a 40% cash / 60% auto-reinvestment compounding ratio."
+      q: "How does the 30% ROI Pool (200% Cap) operate?",
+      a: "It is a global passive pool with a 200% Cap. You earn 3% daily for the first 10 days, followed by 1% daily. Sponsoring 1 new direct referral immediately resets the 3% daily rate for another 10 days! ROI withdrawals are always unlocked with a 40% cash / 60% auto-reinvestment compounding ratio."
     },
     {
-      q: "What is the Globaline Nexus Grid (30% Pool) with Dynamic Compression?",
-      a: "Every user enters a global single leg. You earn 2% commission each from the 10 active wallets above you and 5 active wallets below you (Total 15 wallets @ 2% = 30%). Non-active or retired IDs are automatically skipped through Dynamic Compression so you only earn from active participants."
+      q: "What is the Globaline Daily Pool (25% Pool) with Dynamic Compression?",
+      a: "Every user enters a global single leg. You earn 1% commission each from the 15 active wallets above you and 10 active wallets below you (Total 25 wallets @ 1% = 25%). Non-active or retired IDs are automatically skipped through Dynamic Compression so you only earn from active participants."
     },
     {
-      q: "How does the Package-Wise Depth Matrix work in Velocity Matrix (Up to 40 Levels)?",
-      a: "Your active package tier unlocks generation depth: $25 = 10 Levels, $50 = 15 Levels, $100 = 20 Levels, $200 = 25 Levels, $500 = 30 Levels, and $1,000 = 40 Levels Deep! Level 1 pays 13% fixed (0 directs), L2-L3 pay 3% & 2% (1 direct), L4-L6 pay 1% each (2 directs), and L7-L40 pay 1% each (3 directs)."
+      q: "How does the Package-Wise Depth Matrix work in Matrix Level Pool (30%, Up to 40 Levels)?",
+      a: "On top of the 13% Fixed Direct Reward, your active package tier unlocks generation depth: $25 = 10 Levels, $50 = 15 Levels, $100 = 20 Levels, $200 = 25 Levels, $500 = 30 Levels, and $1,000 = 40 Levels Deep! L1 pays 10%, L2 pays 5%, L3 pays 4%, L4 pays 3%, L5-L6 pay 2%, and L7-L40 pay 1% each."
     },
     {
       q: "What is the Royal Throne Leaderboard and Photo-Upload Hub?",
@@ -137,9 +137,9 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
       {/* The 5 Community Pools (100% Live Split) */}
       <section className="five-streams-detail-section">
         <div className="manual-sec-header">
-          <span className="sec-pill">100% Live Split</span>
-          <h2>The 5 Community Pools Breakdown</h2>
-          <p>Every dollar entering the protocol splits instantly across 5 specialized mathematical pools:</p>
+          <span className="sec-pill">10% Admin · 13% Direct · 77% Pools</span>
+          <h2>The 5 Balance Pools Breakdown (77% Considered 100%)</h2>
+          <p>After 10% Admin Cut and 13% Fixed Direct Reward, the remaining 77% splits across 5 specialized pools:</p>
         </div>
 
         <div className="streams-cards-list">
@@ -149,9 +149,9 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
               <div className="sdb-badge">POOL 01</div>
               <span className="sdb-share cyan-gradient-text">30% POOL</span>
             </div>
-            <h3>Quantum Genesis ROI (Global Passive)</h3>
+            <h3>ROI Pool (200% Cap)</h3>
             <p>
-              Global passive yield pool. Earn <strong>3% daily for the first 10 days</strong>, 
+              Global passive yield pool with <strong>200% Cap</strong>. Earn <strong>3% daily for the first 10 days</strong>, 
               then <strong>1% daily</strong> thereafter. Sponsoring 1 new direct referral resets your yield back to 3% for another 10 days!
             </p>
             <div className="sdb-highlight glass-panel">
@@ -162,38 +162,39 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
           {/* Pool 2 */}
           <div className="stream-detail-box glass-panel">
             <div className="sdb-top">
-              <div className="sdb-badge gold">POOL 02</div>
-              <span className="sdb-share gold-gradient-text">30% POOL</span>
+              <div className="sdb-badge">POOL 02</div>
+              <span className="sdb-share cyan-gradient-text">30% POOL</span>
             </div>
-            <h3>Globaline Nexus Grid (Advanced Global Queue)</h3>
+            <h3>Matrix Level Pool (Up to 40 Levels Deep)</h3>
             <p>
-              Advanced global queue. Earn combined 30% yield from your <strong>10 Active Uplines and 5 Active Downlines</strong> (unlocked according to package with Dynamic Compression).
+              Package-wise deep generation unilevel rewards (on top of your <strong>13% One-Time Fixed Direct Reward</strong>), unlocking up to 40 levels based on your active package tier:
             </p>
+            <div className="unilevel-tiers-strip">
+              <span className="ut-pill gold">L1: 10%</span>
+              <span className="ut-pill">L2: 5%</span>
+              <span className="ut-pill">L3: 4%</span>
+              <span className="ut-pill">L4: 3%</span>
+              <span className="ut-pill">L5–L6: 2% each</span>
+              <span className="ut-pill">L7–L40: 1% each</span>
+            </div>
+            <div className="sdb-unlock-info">
+              <span><strong>0 Directs:</strong> Unlocks 13% Direct + L1 (10%)</span> · 
+              <span><strong>1 Direct:</strong> Unlocks L2–L3 (+9%)</span> · 
+              <span><strong>2 Directs:</strong> Unlocks L4–L6 (+7%)</span> · 
+              <span><strong>3 Directs:</strong> Unlocks L7–L40 (Full 30% Pool)</span>
+            </div>
           </div>
 
           {/* Pool 3 */}
           <div className="stream-detail-box glass-panel">
             <div className="sdb-top">
-              <div className="sdb-badge">POOL 03</div>
-              <span className="sdb-share cyan-gradient-text">25% POOL</span>
+              <div className="sdb-badge gold">POOL 03</div>
+              <span className="sdb-share gold-gradient-text">25% POOL</span>
             </div>
-            <h3>Velocity Matrix Bonus (Up to 40 Levels Deep)</h3>
+            <h3>Globaline Daily Pool (15 Up + 10 Down)</h3>
             <p>
-              Package-wise deep generation unilevel rewards with fixed <strong>13% direct bonus on Level 1</strong>, unlocking up to 40 levels based on your active package tier:
+              Advanced global queue. Earn combined 25% yield (1% each) from your <strong>15 Active Uplines and 10 Active Downlines</strong> (unlocked according to package with Dynamic Compression).
             </p>
-            <div className="unilevel-tiers-strip">
-              <span className="ut-pill gold">L1: 13%</span>
-              <span className="ut-pill">L2: 3%</span>
-              <span className="ut-pill">L3: 2%</span>
-              <span className="ut-pill">L4–L6: 1% each</span>
-              <span className="ut-pill">L7–L40: 1% each</span>
-            </div>
-            <div className="sdb-unlock-info">
-              <span><strong>0 Directs:</strong> Unlocks Level 1 (13%)</span> · 
-              <span><strong>1 Direct:</strong> Unlocks Levels 2–3 (18% Total)</span> · 
-              <span><strong>2 Directs:</strong> Unlocks Levels 4–6 (21% Total)</span> · 
-              <span><strong>3 Directs:</strong> Unlocks Levels 7–40 (25% Total)</span>
-            </div>
           </div>
 
           {/* Pool 4 */}
@@ -202,7 +203,7 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
               <div className="sdb-badge gold">POOL 04</div>
               <span className="sdb-share gold-gradient-text">10% POOL</span>
             </div>
-            <h3>72H Alpha Cashback Surge (Mission Refund)</h3>
+            <h3>Cashback (72-Hr Bonus)</h3>
             <p>
               Sponsor <strong>3 active direct referrals within 72 hours</strong> of your activation to receive an instant 
               <strong>100% refund of your joining package amount</strong>! Unclaimed funds automatically transfer to the Community Airdrop Pool.
@@ -215,9 +216,9 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
               <div className="sdb-badge">POOL 05</div>
               <span className="sdb-share cyan-gradient-text">5% POOL</span>
             </div>
-            <h3>Jackpot Reward (24H Countdown)</h3>
+            <h3>Jackpot & Coupon Vault (24H Countdown)</h3>
             <p>
-              Automated 24-hour countdown pool. <strong>70% is shared equally among the last 50 paid users</strong>, and 
+              Automated 24-hour countdown Jackpot & Coupon Vault. <strong>70% is shared equally among the last 50 paid users</strong>, and 
               <strong>30% is split among the top 3 direct sponsors</strong> of that round!
             </p>
           </div>

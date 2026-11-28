@@ -43,13 +43,13 @@ export default function LeadershipPool({
       <div className="stream-header-card glass-panel">
         <div className="sh-top">
           <div className="sh-title-box">
-            <span className="sh-pill gold-gradient-text">POOLS 04 & 05 (15% TOTAL LIVE SPLIT)</span>
-            <h2>CASHBACK REWARD</h2>
-            <p>72-Hour Direct Mission Refund (10%) & 24-Hour Automated Countdown Jackpot (5%).</p>
+            <span className="sh-pill gold-gradient-text">POOLS 04 & 05 (15% OF 77% POOL BASE)</span>
+            <h2>CASHBACK & JACKPOT VAULT</h2>
+            <p>72-Hour Cashback Bonus (10%) & 24-Hour Automated Jackpot & Coupon Vault (5%).</p>
           </div>
           <div className="sh-stats-box">
             <div className="stat-mini">
-              <span>FOMO Jackpot Pool (5%):</span>
+              <span>Jackpot & Coupon Vault (5%):</span>
               <strong className="gold-gradient-text">${Number(liveJackpot).toLocaleString()} USDT</strong>
             </div>
             <div className="stat-mini">
@@ -80,7 +80,7 @@ export default function LeadershipPool({
           <div className="rc-header">
             <div className="rc-badge-title">
               <span className="rank-roman">POOL 05</span>
-              <h3>JACKPOT REWARD</h3>
+              <h3>JACKPOT & COUPON VAULT</h3>
             </div>
             <div className="pool-pct-pill gold-gradient-text">5% COUNTDOWN POOL</div>
           </div>

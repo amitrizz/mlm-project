@@ -28,16 +28,19 @@ export default function BinaryAndLevels({ userData, userDirects = [], txLoading 
     let reqDirects = 3;
 
     if (lvl === 1) {
-      pct = 13;
+      pct = 10;
       reqDirects = 0;
     } else if (lvl === 2) {
-      pct = 3;
+      pct = 5;
       reqDirects = 1;
     } else if (lvl === 3) {
-      pct = 2;
+      pct = 4;
       reqDirects = 1;
+    } else if (lvl === 4) {
+      pct = 3;
+      reqDirects = 2;
     } else if (lvl <= 6) {
-      pct = 1;
+      pct = 2;
       reqDirects = 2;
     } else {
       pct = 1;
@@ -74,9 +77,9 @@ export default function BinaryAndLevels({ userData, userDirects = [], txLoading 
         <div className="stream-header-card glass-panel">
           <div className="sh-top">
             <div className="sh-title-box">
-              <span className="sh-pill gold-gradient-text">POOL 03 (25% LIVE P2P SPLIT)</span>
-              <h2>VELOCITY MATRIX BONUS (UP TO 40 LEVELS)</h2>
-              <p>Package-wise deep generation unilevel commission with fixed 13% direct reward on Level 1.</p>
+              <span className="sh-pill gold-gradient-text">POOL 02 (30% OF 77% POOL BASE)</span>
+              <h2>MATRIX LEVEL POOL (UP TO 40 LEVELS)</h2>
+              <p>Package-wise deep generation unilevel matrix (on top of your 13% One-Time Fixed Direct Reward).</p>
             </div>
             <div className="sh-stats-box">
               <div className="stat-mini">
@@ -94,17 +97,17 @@ export default function BinaryAndLevels({ userData, userDirects = [], txLoading 
           <div className="daily-rules-strip glass-panel">
             <div className="rule-badge-col">
               <span className="r-tag gold">0 DIRECTS</span>
-              <p>Level 1 (13%) is unlocked immediately for Reward withdrawal.</p>
+              <p>13% Direct Reward + Level 1 (10%) unlocked immediately.</p>
             </div>
             <div className="rule-sep">+</div>
             <div className="rule-badge-col">
               <span className="r-tag">1 DIRECT</span>
-              <p>Unlocks Levels 2 & 3 (3% + 2% = 5% Additional).</p>
+              <p>Unlocks Levels 2 & 3 (5% + 4% = 9% Additional).</p>
             </div>
             <div className="rule-sep">+</div>
             <div className="rule-badge-col">
               <span className="r-tag">2 DIRECTS</span>
-              <p>Unlocks Levels 4, 5 & 6 (1% + 1% + 1% = 3% Additional).</p>
+              <p>Unlocks Levels 4, 5 & 6 (3% + 2% + 2% = 7% Additional).</p>
             </div>
             <div className="rule-sep">+</div>
             <div className="rule-badge-col">

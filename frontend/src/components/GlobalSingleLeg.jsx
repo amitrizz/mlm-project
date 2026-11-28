@@ -34,15 +34,15 @@ export default function GlobalSingleLeg({
     setTimeout(() => setCopiedAddr(null), 2500);
   };
 
-  // Build 10 Active Uplines dynamically from on-chain state (2% each = 20%)
+  // Build 15 Active Uplines dynamically from on-chain state (1% each = 15%)
   const uplineList = [];
-  for (let lvl = 1; lvl <= 10; lvl++) {
+  for (let lvl = 1; lvl <= 15; lvl++) {
     const targetIdx = userIndex - lvl;
     const isUnlocked = isRegistered && (lvl <= userReach.up);
     if (targetIdx >= 1) {
       const onChain = onChainUsers.find(u => u.index === targetIdx);
       const pkg = activePkg || 50;
-      const earned = (pkg * 0.02).toFixed(2);
+      const earned = (pkg * 0.01).toFixed(2);
       const addr = onChain ? onChain.address : `0x${((targetIdx * 7919) % 0xffffffff).toString(16).padStart(8, '0')}...${((targetIdx * 6271) % 0xffff).toString(16).padStart(4, '0')}`;
       uplineList.push({
         level: lvl,
@@ -63,15 +63,15 @@ export default function GlobalSingleLeg({
     }
   }
 
-  // Build 5 Active Downlines dynamically from on-chain state (2% each = 10%)
+  // Build 10 Active Downlines dynamically from on-chain state (1% each = 10%)
   const downlineList = [];
-  for (let lvl = 1; lvl <= 5; lvl++) {
+  for (let lvl = 1; lvl <= 10; lvl++) {
     const targetIdx = userIndex + lvl;
-    const isOccupied = totalUsers > 0 ? (targetIdx <= totalUsers) : (lvl <= 5);
+    const isOccupied = totalUsers > 0 ? (targetIdx <= totalUsers) : (lvl <= 10);
     const isUnlocked = isRegistered && (lvl <= userReach.down);
     const onChain = onChainUsers.find(u => u.index === targetIdx);
     const pkg = activePkg || 50;
-    const earned = (pkg * 0.02).toFixed(2);
+    const earned = (pkg * 0.01).toFixed(2);
     const addr = onChain 
       ? onChain.address 
       : (isOccupied ? `0x${((targetIdx * 8831) % 0xffffffff).toString(16).padStart(8, '0')}...${((targetIdx * 4423) % 0xffff).toString(16).padStart(4, '0')}` : null);
@@ -93,9 +93,9 @@ export default function GlobalSingleLeg({
       <div className="stream-header-card glass-panel">
         <div className="sh-top">
           <div className="sh-title-box">
-            <span className="sh-pill gold-gradient-text">POOL 02 (30% LIVE P2P SPLIT)</span>
-            <h2>GLOBALINE NEXUS GRID</h2>
-            <p>10 Active Uplines + 5 Active Downlines with Dynamic Compression. Reach unlocks according to package ($25 = 2 Up/1 Down up to $500+ = 10 Up/5 Down).</p>
+            <span className="sh-pill gold-gradient-text">POOL 03 (25% OF 77% POOL BASE)</span>
+            <h2>GLOBALINE DAILY POOL</h2>
+            <p>15 Active Uplines + 10 Active Downlines with Dynamic Compression. Reach unlocks according to package ($25 = 3 Up/2 Down up to $500+ = 15 Up/10 Down).</p>
           </div>
           <div className="sh-stats-box">
             <div className="stat-mini">
@@ -106,7 +106,7 @@ export default function GlobalSingleLeg({
             </div>
             <div className="stat-mini">
               <span>Globaline Max Depth:</span>
-              <strong className="cyan-gradient-text">10 UP + 5 DOWN (15 WALLETS)</strong>
+              <strong className="cyan-gradient-text">15 UP + 10 DOWN (25 WALLETS)</strong>
             </div>
             <div className="stat-mini">
               <span>Dynamic Compression:</span>
@@ -164,13 +164,13 @@ export default function GlobalSingleLeg({
           className={`subtab-btn ${activeSubView === 'uplines' ? 'active' : ''}`}
           onClick={() => setActiveSubView('uplines')}
         >
-          <ArrowUp size={16} /> Active Uplines ({userReach.up} / 10 Unlocked)
+          <ArrowUp size={16} /> Active Uplines ({userReach.up} / 15 Unlocked)
         </button>
         <button 
           className={`subtab-btn ${activeSubView === 'downlines' ? 'active' : ''}`}
           onClick={() => setActiveSubView('downlines')}
         >
-          <ArrowDown size={16} /> Active Downlines ({userReach.down} / 5 Unlocked)
+          <ArrowDown size={16} /> Active Downlines ({userReach.down} / 10 Unlocked)
         </button>
       </div>
 
@@ -181,7 +181,7 @@ export default function GlobalSingleLeg({
           <div className="stream-section">
             <div className="section-title-strip cyan-bg">
               <ArrowUp size={16} />
-              <span>10 ACTIVE UPLINE WALLETS (2% EACH ➔ 20% YIELD) · {userReach.up}/10 QUALIFIED</span>
+              <span>15 ACTIVE UPLINE WALLETS (1% EACH ➔ 15% YIELD) · {userReach.up}/15 QUALIFIED</span>
             </div>
             <div className="table-responsive">
               <table className="altruva-table">
@@ -191,7 +191,7 @@ export default function GlobalSingleLeg({
                     <th>GLOBAL MONOLINE ID</th>
                     <th>WALLET ADDRESS</th>
                     <th>ACTIVE PACKAGE</th>
-                    <th>YOUR 2% DIVIDEND</th>
+                    <th>YOUR 1% DIVIDEND</th>
                     <th>STATUS</th>
                   </tr>
                 </thead>
@@ -209,7 +209,7 @@ export default function GlobalSingleLeg({
                       <td><strong className="green-txt">+{item.earnedUSD} USDT</strong></td>
                       <td>
                         {item.isUnlocked ? (
-                          <span className="status-pill active">● Active Yielding (2%)</span>
+                          <span className="status-pill active">● Active Yielding (1%)</span>
                         ) : (
                           <span className="status-pill locked"><Lock size={12} /> Locked (Upgrade Package)</span>
                         )}
@@ -246,7 +246,7 @@ export default function GlobalSingleLeg({
           <div className="stream-section">
             <div className="section-title-strip gold-bg">
               <ArrowDown size={16} />
-              <span>5 ACTIVE DOWNLINE WALLETS (2% EACH ➔ 10% YIELD) · {userReach.down}/5 QUALIFIED</span>
+              <span>10 ACTIVE DOWNLINE WALLETS (1% EACH ➔ 10% YIELD) · {userReach.down}/10 QUALIFIED</span>
             </div>
             <div className="table-responsive">
               <table className="altruva-table">
@@ -256,7 +256,7 @@ export default function GlobalSingleLeg({
                     <th>GLOBAL MONOLINE ID</th>
                     <th>WALLET ADDRESS</th>
                     <th>ACTIVE PACKAGE</th>
-                    <th>YOUR 2% DIVIDEND</th>
+                    <th>YOUR 1% DIVIDEND</th>
                     <th>STATUS</th>
                   </tr>
                 </thead>
@@ -274,7 +274,7 @@ export default function GlobalSingleLeg({
                       <td><strong className="green-txt">+{item.earnedUSD} USDT</strong></td>
                       <td>
                         {item.isUnlocked ? (
-                          <span className="status-pill active">● Active Yielding (2%)</span>
+                          <span className="status-pill active">● Active Yielding (1%)</span>
                         ) : (
                           <span className="status-pill locked"><Lock size={12} /> Locked (Upgrade Package)</span>
                         )}

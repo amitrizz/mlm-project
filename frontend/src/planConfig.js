@@ -1,8 +1,8 @@
 /**
  * 🌐 TURBOVAULT GLOBAL PROTOCOL (v4.4 — The Royal VIP Edition)
  * 100% P2P Instant Split on BNB Smart Chain (BSC) in USDT (BEP-20)
- * Featuring 15% Silent Admin Extraction, 40-Level Depth, 10 Up/5 Down Globaline,
- * Smart Compounding Package Loop, and The Royal Crown Leaderboard & Photo Hub.
+ * Featuring 10% Hidden Admin Cut, 13% Fixed Direct Reward, 77% Balance Pools,
+ * 40-Level Depth, 15 Up/10 Down Globaline, Smart Compounding, and Royal Throne.
  */
 
 export const PROTOCOL_NAME = "TurboVault Global";
@@ -13,6 +13,11 @@ export const BLOCKCHAIN_NETWORK = "BNB Smart Chain (BSC)";
 export const TOKEN_STANDARD = "USDT (BEP-20)";
 export const GAS_FEE_ASSET = "BNB";
 
+export const ADMIN_CUT_PCT = 10;
+export const COMMUNITY_DIST_PCT = 90;
+export const DIRECT_REWARD_PCT = 13;
+export const BALANCE_POOL_PCT = 77;
+
 // Genesis Setup: Admin Triangle Chain (Top 3 Hardcoded IDs)
 export const GENESIS_ADMIN_TRIANGLE = [
   { id: 1, label: "Admin Apex Master #1", address: "0x89A3B56f2B11c6d328F50EcB75FaCeB0F9C11111" },
@@ -22,32 +27,32 @@ export const GENESIS_ADMIN_TRIANGLE = [
 
 // Sequential Packages ($25 to $1,000)
 export const PROTOCOL_PACKAGES = [
-  { val: 25, label: "$25 STARTER", tier: "Tier 1", roiCap: 50, hardCap3X: 75, monolineReach: "2 Up + 1 Down", maxDepth: 10 },
-  { val: 50, label: "$50 RUNNER", tier: "Tier 2", roiCap: 100, hardCap3X: 150, monolineReach: "4 Up + 2 Down", maxDepth: 15 },
-  { val: 100, label: "$100 PRO", tier: "Tier 3", roiCap: 200, hardCap3X: 300, monolineReach: "6 Up + 3 Down", maxDepth: 20 },
-  { val: 200, label: "$200 ELITE", tier: "Tier 4", roiCap: 400, hardCap3X: 600, monolineReach: "8 Up + 4 Down", maxDepth: 25 },
-  { val: 500, label: "$500 MASTER", tier: "Tier 5", roiCap: 1000, hardCap3X: 1500, monolineReach: "10 Up + 5 Down", maxDepth: 30 },
-  { val: 1000, label: "$1,000 TITAN VIP", tier: "Tier 6", roiCap: 2000, hardCap3X: 3000, monolineReach: "10 Up + 5 Down", maxDepth: 40 }
+  { val: 25, label: "$25 STARTER", tier: "Tier 1", roiCap: 50, hardCap3X: 75, monolineReach: "3 Up + 2 Down", maxDepth: 10 },
+  { val: 50, label: "$50 RUNNER", tier: "Tier 2", roiCap: 100, hardCap3X: 150, monolineReach: "6 Up + 4 Down", maxDepth: 15 },
+  { val: 100, label: "$100 PRO", tier: "Tier 3", roiCap: 200, hardCap3X: 300, monolineReach: "9 Up + 6 Down", maxDepth: 20 },
+  { val: 200, label: "$200 ELITE", tier: "Tier 4", roiCap: 400, hardCap3X: 600, monolineReach: "12 Up + 8 Down", maxDepth: 25 },
+  { val: 500, label: "$500 MASTER", tier: "Tier 5", roiCap: 1000, hardCap3X: 1500, monolineReach: "15 Up + 10 Down", maxDepth: 30 },
+  { val: 1000, label: "$1,000 TITAN VIP", tier: "Tier 6", roiCap: 2000, hardCap3X: 3000, monolineReach: "15 Up + 10 Down", maxDepth: 40 }
 ];
 
 // Package-Wise Globaline Reach Tiers (According to Package)
 export const GLOBALINE_PACKAGE_TIERS = [
-  { pkg: 25, label: "$25 Package", up: 2, down: 1, total: 3, reach: "2 Up + 1 Down" },
-  { pkg: 50, label: "$50 Package", up: 4, down: 2, total: 6, reach: "4 Up + 2 Down" },
-  { pkg: 100, label: "$100 Package", up: 6, down: 3, total: 9, reach: "6 Up + 3 Down" },
-  { pkg: 200, label: "$200 Package", up: 8, down: 4, total: 12, reach: "8 Up + 4 Down" },
-  { pkg: 500, label: "$500 Package", up: 10, down: 5, total: 15, reach: "10 Up + 5 Down" },
-  { pkg: 1000, label: "$1,000 Package", up: 10, down: 5, total: 15, reach: "10 Up + 5 Down (Max)" }
+  { pkg: 25, label: "$25 Package", up: 3, down: 2, total: 5, reach: "3 Up + 2 Down" },
+  { pkg: 50, label: "$50 Package", up: 6, down: 4, total: 10, reach: "6 Up + 4 Down" },
+  { pkg: 100, label: "$100 Package", up: 9, down: 6, total: 15, reach: "9 Up + 6 Down" },
+  { pkg: 200, label: "$200 Package", up: 12, down: 8, total: 20, reach: "12 Up + 8 Down" },
+  { pkg: 500, label: "$500 Package", up: 15, down: 10, total: 25, reach: "15 Up + 10 Down" },
+  { pkg: 1000, label: "$1,000 Package", up: 15, down: 10, total: 25, reach: "15 Up + 10 Down (Max)" }
 ];
 
 export const getGlobalineReach = (pkgUSD) => {
   const pkg = Number(pkgUSD || 0);
   if (pkg < 25) return { up: 0, down: 0, total: 0, reach: "0 Up + 0 Down (Inactive)" };
-  if (pkg < 50) return { up: 2, down: 1, total: 3, reach: "2 Up + 1 Down" };
-  if (pkg < 100) return { up: 4, down: 2, total: 6, reach: "4 Up + 2 Down" };
-  if (pkg < 200) return { up: 6, down: 3, total: 9, reach: "6 Up + 3 Down" };
-  if (pkg < 500) return { up: 8, down: 4, total: 12, reach: "8 Up + 4 Down" };
-  return { up: 10, down: 5, total: 15, reach: "10 Up + 5 Down" };
+  if (pkg < 50) return { up: 3, down: 2, total: 5, reach: "3 Up + 2 Down" };
+  if (pkg < 100) return { up: 6, down: 4, total: 10, reach: "6 Up + 4 Down" };
+  if (pkg < 200) return { up: 9, down: 6, total: 15, reach: "9 Up + 6 Down" };
+  if (pkg < 500) return { up: 12, down: 8, total: 20, reach: "12 Up + 8 Down" };
+  return { up: 15, down: 10, total: 25, reach: "15 Up + 10 Down" };
 };
 
 // Package Depth Matrix Table
@@ -60,14 +65,14 @@ export const PACKAGE_DEPTH_MATRIX = [
   { pkg: 1000, depth: 40, label: "$1,000 Package", unlocked: "40 Levels Deep" }
 ];
 
-// 5 Elite Community Pools (100% split of 85% base)
+// 5 Elite Balance Pools (100% split of 77% Pool Base, after 10% Admin & 13% Direct)
 export const COMMUNITY_POOLS = [
   {
     id: "roi",
-    name: "Quantum Genesis ROI",
+    name: "ROI Pool",
     splitPct: 30,
     capMultiplier: 2.0, // 200% (2X)
-    description: "Global passive pool. First 10 days 3% daily, then 1% daily. 1 new direct referral resets 3% rate for another 10 days.",
+    description: "Global passive pool with 200% Cap. First 10 days 3% daily, then 1% daily. 1 new direct referral resets 3% rate for another 10 days.",
     rules: {
       initialDailyRate: 3.0,
       initialDays: 10,
@@ -78,33 +83,33 @@ export const COMMUNITY_POOLS = [
     }
   },
   {
-    id: "monoline",
-    name: "Globaline Nexus Grid",
-    splitPct: 30,
-    description: "Global queue (Globaline). 10 active wallets above and 5 active wallets below (Total 15 wallets @ 2% each = 30%) with dynamic compression.",
-    reachUpline: 10,
-    reachDownline: 5,
-    ratePerWalletPct: 2.0
-  },
-  {
     id: "velocity",
-    name: "Velocity Matrix Bonus",
-    splitPct: 25,
-    description: "Package-wise deep generation income up to 40 levels. Level 1 fixed 13%, L2 3%, L3 2%, L4-L40 1% based on active package tier.",
+    name: "Matrix Level Pool",
+    splitPct: 30,
+    description: "Package-wise deep generation income up to 40 levels (on top of 13% Fixed Direct Reward). L1: 10%, L2: 5%, L3: 4%, L4: 3%, L5-L6: 2%, L7-L40: 1%.",
     levels: [
-      { level: 1, pct: 13, reqDirects: 0, note: "0 Directs (Always open for ROI withdrawal, working locked until 3)" },
-      { level: 2, pct: 3, reqDirects: 1, note: "Requires 1 active direct" },
-      { level: 3, pct: 2, reqDirects: 1, note: "Requires 1 active direct" },
-      { level: 4, pct: 1, reqDirects: 2, note: "Requires 2 active directs" },
-      { level: 5, pct: 1, reqDirects: 2, note: "Requires 2 active directs" },
-      { level: 6, pct: 1, reqDirects: 2, note: "Requires 2 active directs" },
+      { level: 1, pct: 10, reqDirects: 0, note: "0 Directs (Always open for ROI withdrawal, working locked until 3)" },
+      { level: 2, pct: 5, reqDirects: 1, note: "Requires 1 active direct" },
+      { level: 3, pct: 4, reqDirects: 1, note: "Requires 1 active direct" },
+      { level: 4, pct: 3, reqDirects: 2, note: "Requires 2 active directs" },
+      { level: 5, pct: 2, reqDirects: 2, note: "Requires 2 active directs" },
+      { level: 6, pct: 2, reqDirects: 2, note: "Requires 2 active directs" },
       { level: 7, pct: 1, reqDirects: 3, note: "Requires 3 active directs" },
       { level: "8 to 40", pct: 1, reqDirects: 3, note: "Requires 3 active directs + Tier qualification" }
     ]
   },
   {
+    id: "monoline",
+    name: "Globaline Daily Pool",
+    splitPct: 25,
+    description: "Global queue (Globaline). 15 active wallets above and 10 active wallets below (Total 25 wallets @ 1% each = 25%) with dynamic compression.",
+    reachUpline: 15,
+    reachDownline: 10,
+    ratePerWalletPct: 1.0
+  },
+  {
     id: "cashback",
-    name: "Alpha Cashback Surge",
+    name: "Cashback (72-Hr Bonus)",
     splitPct: 10,
     description: "Sponsor 3 active directs within 72 hours of activation to get 100% of your joining fee refunded. Unclaimed funds roll into Community Airdrop Pool.",
     windowHours: 72,
@@ -113,9 +118,9 @@ export const COMMUNITY_POOLS = [
   },
   {
     id: "fomo",
-    name: "Jackpot Reward",
+    name: "Jackpot & Coupon Vault",
     splitPct: 5,
-    description: "24-hour countdown pool. 70% shared among the last 50 paid users and 30% split among top 3 direct sponsors.",
+    description: "24-hour countdown Jackpot & Coupon Vault. 70% shared among the last 50 paid users and 30% split among top 3 direct sponsors.",
     countdownHours: 24,
     lastPaidSharePct: 70,
     lastPaidSpots: 50,
