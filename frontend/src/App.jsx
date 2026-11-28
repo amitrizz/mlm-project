@@ -242,7 +242,16 @@ export default function App() {
       if (coreAddr) {
         try {
           const coreContract = new ethers.Contract(coreAddr, ALTRUVA_CORE_ABI, provider);
-          const u = await coreContract.users(address);
+          let u;
+          try {
+            u = await coreContract.users(address);
+          } catch (decodeErr) {
+            // Fallback for 20-field deployed contract struct
+            const legacyCore = new ethers.Contract(coreAddr, [
+              "function users(address) view returns (bool registered, uint256 globalIndex, address referrer, uint256 activePackageUSD, uint256 totalPackageUSD, uint256 cumulativeReinvestUSD, uint256 registrationTime, uint256 directCount, uint256 directActiveCount, uint256 claimableEarnings, uint256 totalWithdrawnUSD, uint256 totalEarnedUSD, uint256, uint256, uint256, uint256, uint256, uint256, uint256, uint256)"
+            ], provider);
+            u = await legacyCore.users(address);
+          }
           if (u && u.registered) {
             const pkgUSD = Number(ethers.formatUnits(u.totalPackageUSD || u.activePackageUSD || 0n, 18));
             const claimableTotal = Number(ethers.formatUnits(u.claimableEarnings || 0n, 18));
