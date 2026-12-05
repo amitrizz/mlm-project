@@ -18,7 +18,7 @@ export default function RoyalCrownLeaderboard({
 }) {
   const fileInputRef = useRef(null);
   const [userAvatar, setUserAvatar] = useState(null);
-  const [activeModule, setActiveModule] = useState('all'); // 'all', 'throne', 'table', 'upload'
+  const [activeModule, setActiveModule] = useState('throne'); // 'throne', 'table', 'upload'
   const [tableViewMode, setTableViewMode] = useState('table'); // 'table' or 'cards'
   const [isUploading, setIsUploading] = useState(false);
   const [copiedWallet, setCopiedWallet] = useState(null);
@@ -257,14 +257,8 @@ export default function RoyalCrownLeaderboard({
         </div>
       </div>
 
-      {/* Mobile Sub-Tab Navigation Bar */}
+      {/* Sub-Tab Navigation Bar */}
       <div className="throne-mobile-subtabs">
-        <button 
-          className={`tmt-btn ${activeModule === 'all' ? 'active' : ''}`}
-          onClick={() => setActiveModule('all')}
-        >
-          👑 All View
-        </button>
         <button 
           className={`tmt-btn ${activeModule === 'throne' ? 'active' : ''}`}
           onClick={() => setActiveModule('throne')}
@@ -285,10 +279,10 @@ export default function RoyalCrownLeaderboard({
         </button>
       </div>
 
-      {/* Main Grid: Left = Emperor Crown Throne, Right = Photo Upload & Ranks Table */}
+      {/* Main Layout */}
       <div className="royal-grid-layout">
-        {/* LEFT COLUMN: THE EMPEROR'S THRONE (RANK #1 SPOTLIGHT) */}
-        {(activeModule === 'all' || activeModule === 'throne') && (
+        {/* THE EMPEROR'S THRONE (RANK #1 SPOTLIGHT) */}
+        {activeModule === 'throne' && (
           <div className="emperor-throne-card glass-panel">
             <div className="etc-glow-aura"></div>
             
@@ -346,10 +340,11 @@ export default function RoyalCrownLeaderboard({
           </div>
         )}
 
-        {/* RIGHT COLUMN: PHOTO UPLOAD HUB & RANKS TABLE */}
+        {/* PHOTO UPLOAD HUB & RANKS TABLE */}
+        {(activeModule === 'upload' || activeModule === 'table') && (
         <div className="royal-controls-col">
           {/* Photo Upload Widget */}
-          {(activeModule === 'all' || activeModule === 'upload') && (
+          {activeModule === 'upload' && (
             <div className="photo-upload-card glass-panel">
               <div className="puc-header">
                 <div className="puc-icon">
@@ -405,7 +400,7 @@ export default function RoyalCrownLeaderboard({
           )}
 
           {/* Ranks Leaderboard Table (Scrollable on Mobile) */}
-          {(activeModule === 'all' || activeModule === 'table') && (
+          {activeModule === 'table' && (
             <div className="ranks-table-card glass-panel">
               <div className="rtc-header">
                 <div className="rtc-title-block">
@@ -536,6 +531,7 @@ export default function RoyalCrownLeaderboard({
             </div>
           )}
         </div>
+        )}
       </div>
     </div>
   );
