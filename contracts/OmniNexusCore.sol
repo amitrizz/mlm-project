@@ -646,16 +646,16 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
             prizeAmountUSD = 0; // Try Again (50%)
         } else if (rand < 80) {
             prizeIndex = 1;
-            prizeAmountUSD = 5 * 10**18; // Double Match $5 (30%)
+            prizeAmountUSD = 1 * 10**18; // Double Match $1 (30%)
         } else if (rand < 93) {
             prizeIndex = 2;
-            prizeAmountUSD = 15 * 10**18; // Triple Match $15 (13%)
+            prizeAmountUSD = 2 * 10**18; // Triple Match $2 (13%)
         } else if (rand < 98) {
             prizeIndex = 3;
-            prizeAmountUSD = 50 * 10**18; // Mega Prize $50 (5%)
+            prizeAmountUSD = 4 * 10**18; // Mega Prize $4 (5%)
         } else {
             prizeIndex = 4;
-            prizeAmountUSD = 150 * 10**18; // Jackpot $150 (2%)
+            prizeAmountUSD = 5 * 10**18; // Jackpot $5 (2%)
         }
 
         if (prizeAmountUSD > fomoJackpotPool) {

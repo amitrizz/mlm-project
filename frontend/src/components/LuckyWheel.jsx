@@ -4,10 +4,10 @@ import "./LuckyWheel.css";
 
 const WHEEL_PRIZES = [
   { name: "Try Again", color: "#334155", textColor: "#f8fafc", amount: 0, odds: "50%" },
-  { name: "Double Match ($5 USDT)", color: "#d97706", textColor: "#ffffff", amount: 5, odds: "30%" },
-  { name: "Triple Match ($15 USDT)", color: "#0284c7", textColor: "#ffffff", amount: 15, odds: "13%" },
-  { name: "Mega Prize ($50 USDT)", color: "#7c3aed", textColor: "#ffffff", amount: 50, odds: "5%" },
-  { name: "Jackpot ($150 USDT)", color: "#dc2626", textColor: "#ffffff", amount: 150, odds: "2%" }
+  { name: "Double Match ($1 USDT)", color: "#d97706", textColor: "#ffffff", amount: 1, odds: "30%" },
+  { name: "Triple Match ($2 USDT)", color: "#0284c7", textColor: "#ffffff", amount: 2, odds: "13%" },
+  { name: "Mega Prize ($4 USDT)", color: "#7c3aed", textColor: "#ffffff", amount: 4, odds: "5%" },
+  { name: "Jackpot ($5 USDT)", color: "#dc2626", textColor: "#ffffff", amount: 5, odds: "2%" }
 ];
 
 export default function LuckyWheel({
@@ -118,7 +118,7 @@ export default function LuckyWheel({
           <span className="tooltip-trigger">
             <Info size={16} />
             <span className="tooltip-popup">
-              Bring 3 active directs to unlock 1 Free Spin! Prizes paid from the 5% fomoJackpotPool (up to $150 USDT).
+              Bring 3 active directs to unlock 1 Free Spin! Prizes paid from the 5% fomoJackpotPool (up to $5 USDT).
             </span>
           </span>
         </h3>

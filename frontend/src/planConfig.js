@@ -126,7 +126,7 @@ export const COMMUNITY_POOLS = [
     name: "Jackpot & 1-in-5 Coupon Vault",
     splitPct: 5,
     netPct: 3.85,
-    description: "Added to fomoJackpotPool. Users earn 1 Free Wheel Spin for every 3 active direct referrals (win up to $150 USDT) + 24-hour Jackpot.",
+    description: "Added to fomoJackpotPool. Users earn 1 Free Wheel Spin for every 3 active direct referrals (win up to $5 USDT) + 24-hour Jackpot.",
     countdownHours: 24,
     lastPaidSharePct: 70,
     lastPaidSpots: 50,
