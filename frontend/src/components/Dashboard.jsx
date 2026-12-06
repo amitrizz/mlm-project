@@ -259,9 +259,9 @@ export default function Dashboard({
           </div>
           <div className="stat-value-row">
             <strong className="stat-amount green-txt">
-              {(directCount >= 3 || !isRegistered || (userData?.registrationTime && (Date.now() / 1000 - userData.registrationTime) < 10 * 86400)) ? '1.0% DAILY' : '0.5% DAILY'}
+              {(directs >= 3 || !isRegistered || (userData?.registrationTime && (Date.now() / 1000 - userData.registrationTime) < 10 * 86400)) ? '1.0% DAILY' : '0.5% DAILY'}
             </strong>
-            <span className="stat-cur">{directCount >= 3 ? '3+ DIRECTS' : '10-DAY WINDOW'}</span>
+            <span className="stat-cur">{directs >= 3 ? '3+ DIRECTS' : '10-DAY WINDOW'}</span>
           </div>
           <div className="stat-sub-info">
             <small>First 10 days 1% daily; 0.5% after if &lt; 3 directs (1% with 3+ directs).</small>
