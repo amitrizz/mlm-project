@@ -297,13 +297,13 @@ export default function Dashboard({
       <div className="cashback-mission-card glass-panel">
         <div className="cm-left">
           <div className="cm-badge-row">
-            <span className="cm-badge gold"><Gift size={14} /> 72H ALPHA CASHBACK REWARD</span>
-            <span className="cm-pill cyan-gradient-text">100% JOINING FEE REFUND MISSION</span>
+            <span className="cm-badge gold"><Gift size={14} /> 3-DIRECT FAST CASHBACK (72H)</span>
+            <span className="cm-pill cyan-gradient-text">7.70% INSTANT CASHBACK MISSION</span>
           </div>
           <h3>Sponsor 3 Direct Active Members within 72 Hours</h3>
           <p>
             Complete this mission within 72 hours of your package activation to receive an immediate 
-            <strong>100% refund of your joining fee (${activePkg || selectedPkg} USDT)</strong>!
+            <strong>7.70% instant cashback (${((activePkg || selectedPkg) * 0.077).toFixed(2)} USDT)</strong>!
           </p>
           <div className="cm-progress-row">
             <div className="cm-dots">
@@ -312,7 +312,7 @@ export default function Dashboard({
               <span className={`cm-dot ${directs >= 3 ? 'done' : ''}`}>3</span>
             </div>
             <span className="cm-status-txt">
-              {directs >= 3 ? '🎉 Mission Accomplished! 100% Refund Claimable' : `${directs}/3 Directs Verified`}
+              {directs >= 3 ? '🎉 Mission Accomplished! 7.70% Cashback Claimable' : `${directs}/3 Directs Verified`}
             </span>
           </div>
         </div>

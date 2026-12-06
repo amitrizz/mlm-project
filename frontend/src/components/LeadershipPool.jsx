@@ -110,19 +110,19 @@ export default function LeadershipPool({
           </div>
         </div>
 
-        {/* Pool 4: 72H Alpha Cashback Surge */}
+        {/* Pool 4: 3-Direct Fast Cashback */}
         <div className={`rank-card-box glass-panel crown-box ${isCashbackQualified ? 'qualified-glow' : ''}`}>
           <div className="rc-header">
             <div className="rc-badge-title">
               <span className="rank-roman">POOL 04</span>
-              <h3>72H ALPHA CASHBACK REWARD</h3>
+              <h3>3-DIRECT FAST CASHBACK</h3>
             </div>
-            <div className="pool-pct-pill cyan-gradient-text">10% SURGE POOL</div>
+            <div className="pool-pct-pill cyan-gradient-text">10% POOL (7.70% NET)</div>
           </div>
 
           <div className="rc-pool-val">
-            <span className="val-lbl">Your Potential Refund:</span>
-            <strong className="cyan-gradient-text">${selfPkg} USDT (100%)</strong>
+            <span className="val-lbl">Your Instant Cashback:</span>
+            <strong className="cyan-gradient-text">${(selfPkg * 0.077).toFixed(2)} USDT (7.70%)</strong>
           </div>
 
           <div className="rc-requirements glass-panel">
@@ -142,7 +142,7 @@ export default function LeadershipPool({
           <div className="rc-action-row">
             {isCashbackQualified ? (
               <button className="claim-rank-btn gold-glow">
-                <Gift size={16} /> Claim 100% Fee Refund (${selfPkg} USDT)
+                <Gift size={16} /> Claim 7.70% Cashback (${(selfPkg * 0.077).toFixed(2)} USDT)
               </button>
             ) : (
               <div className="unqual-note">

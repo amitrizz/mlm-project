@@ -209,7 +209,7 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
             <h3>3-Direct Fast Cashback (72-Hr Bonus)</h3>
             <p>
               Sponsor <strong>3 active direct referrals within 72 hours</strong> of your ID activation to receive an instant 
-              <strong>100% refund of your joining fee</strong>!
+              <strong>7.70% cashback of your package value</strong>!
             </p>
           </div>
 

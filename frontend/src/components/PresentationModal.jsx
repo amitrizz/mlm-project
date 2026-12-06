@@ -106,7 +106,7 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
                 <div className="pool-overview-card glass-panel">
                   <span className="p-share gold-gradient-text">10% (7.7% Net)</span>
                   <h4>4. 3-Direct Fast Cashback</h4>
-                  <p>Sponsor 3 directs in 72 hours for 100% joining fee refund! Unclaimed transfers to Community Airdrop.</p>
+                  <p>Sponsor 3 directs in 72 hours for 7.70% instant cashback! Unclaimed transfers to Community Airdrop.</p>
                 </div>
                 <div className="pool-overview-card glass-panel wide">
                   <span className="p-share green-txt">5% (3.85% Net)</span>
@@ -242,7 +242,7 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
                   <div className="f-icon gold"><Gift size={36} /></div>
                   <h3>72H Cashback Mission</h3>
                   <p>Sponsor <strong>3 active direct IDs within 72 hours</strong> of activating your package.</p>
-                  <span className="f-success">Smart contract automatically issues an instant 100% joining fee refund!</span>
+                  <span className="f-success">Smart contract automatically issues an instant 7.70% cashback!</span>
                 </div>
               </div>
             </div>

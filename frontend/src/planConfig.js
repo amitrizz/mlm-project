@@ -116,10 +116,10 @@ export const COMMUNITY_POOLS = [
     name: "3-Direct Fast Cashback",
     splitPct: 10,
     netPct: 7.70,
-    description: "Sponsor 3 active directs within 72 hours of ID activation to get 100% of your joining fee refunded.",
+    description: "Sponsor 3 active directs within 72 hours of ID activation to receive 7.70% instant cashback.",
     windowHours: 72,
     directsRequired: 3,
-    refundPct: 100
+    refundPct: 7.70
   },
   {
     id: "fomo",
@@ -247,6 +247,6 @@ export const LIVE_STREAM_BLOCK = {
     { id: 3, wallet: "0x112A...55C8", action: "Globaline Nexus Yield Claimed", detail: "Claimed 2% each from Upper 10 / Lower 5 Active Wallets" },
     { id: 4, wallet: "0x98EE...44B1", action: "VIP Ghost Slot Expired", detail: "Unpaid VIP Position deleted after 10-minute timer" },
     { id: 5, wallet: "0x44D2...11F9", action: "Velocity Matrix Payout", detail: "Level 1 (13%) credited instantly to sponsor" },
-    { id: 6, wallet: "0x66C3...77B5", action: "Alpha Cashback Achieved", detail: "3 Directs verified ➔ 100% Refund ($500) Issued" }
+    { id: 6, wallet: "0x66C3...77B5", action: "3-Direct Fast Cashback Achieved", detail: "3 Directs verified ➔ 7.70% Cashback ($38.50) Issued" }
   ]
 };

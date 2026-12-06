@@ -17,7 +17,7 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
  *      - Pool 1: ROI Pool: 30% (200% Cap, 1% first 10 days, 0.5% after if < 3 directs, 1% if >= 3 directs)
  *      - Pool 2: Matrix Level Pool: 30% (Package-wise Depth: 10 to 40 Levels Deep)
  *      - Pool 3: Globaline Daily Pool: 25% (15 Active Uplines + 10 Active Downlines @ 1% each = 25 wallets)
- *      - Pool 4: Cashback (72-Hr Bonus): 10% (3 directs in 72h = 100% refund, or Airdrop Pool)
+ *      - Pool 4: Cashback (72-Hr Bonus): 10% (3 directs in 72h = 7.70% instant cashback, or Airdrop Pool)
  *      - Pool 5: Jackpot & Coupon Vault: 5% (24H countdown: 70% last 50 users, 30% top 3 sponsors)
  * 
  * 3. Smart Compounding Engine: Auto-reinvested funds directly add to activePackageUSD,
@@ -606,7 +606,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         require(block.timestamp <= u.registrationTime + 72 hours, "Window expired");
 
         u.cashbackClaimed = true;
-        uint256 refund = u.activePackageUSD; // 100% refund
+        uint256 refund = (u.activePackageUSD * 770) / 10000; // 7.70% instant cashback
 
         if (refund > cashbackPool) {
             refund = cashbackPool;

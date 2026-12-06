@@ -47,10 +47,10 @@ const PRESETS = [
     ]
   },
   {
-    q: "How do I qualify for the 72H Alpha Cashback Surge (10%)?",
+    q: "How do I qualify for the 3-Direct Fast Cashback (10% | 7.70% Net)?",
     answers: [
       "Sponsor 3 active direct members within 72 hours of your package activation.",
-      "Achieving this mission unlocks an instant 100% refund of your joining package amount directly into your wallet!",
+      "Achieving this mission unlocks an instant 7.70% cashback of your package value directly into your wallet!",
       "If the 72-hour mission fails, the 10% pool allocation rolls safely into the Community Airdrop Pool."
     ]
   },
@@ -134,7 +134,7 @@ export default function Chatbot() {
       } else if (lower.includes("ghost") || lower.includes("10-minute") || lower.includes("timer")) {
         botResponse = "The 10-Minute Ghost Position temporarily reserves your slot in the Global Monoline with a 09:59 reverse countdown timer as soon as you connect your wallet. Activate before the timer hits 00:00 or your position and incoming queue volume are permanently deleted!";
       } else if (lower.includes("cashback") || lower.includes("72h") || lower.includes("72 hour") || lower.includes("refund")) {
-        botResponse = "72H Alpha Cashback Surge (10% Pool): Sponsor 3 active direct members within 72 hours of your activation to receive an instant 100% refund of your joining fee!";
+        botResponse = "3-Direct Fast Cashback (10% Pool | 7.70% Net): Sponsor 3 active direct members within 72 hours of your activation to receive an instant 7.70% cashback of your package value!";
       } else if (lower.includes("fomo") || lower.includes("jackpot") || lower.includes("24h")) {
         botResponse = "Jackpot Reward (5% Pool) is a 24-hour countdown pool: 70% is shared equally among the last 50 paid users, and 30% is split among the top 3 direct sponsors of that round!";
       } else if (lower.includes("hard cap") || lower.includes("rebirth") || lower.includes("re-birth") || lower.includes("300%") || lower.includes("3x")) {
