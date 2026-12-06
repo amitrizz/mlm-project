@@ -127,6 +127,8 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     PendingMatrix[] public pendingMatrixQueue;
     mapping(address => uint256[]) public userPendingMatrixIds;
     mapping(address => uint256) public freeSpinsUsed;
+    mapping(address => bool) public isDummyNode;
+    address public lastDummyNode;
 
     // Events
     event Registered(address indexed user, address indexed referrer, uint256 globalIndex, uint256 packageUSD);
@@ -171,9 +173,11 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         address prevDummy = adminLeft2;
         for (uint256 d = 1; d <= 20; d++) {
             address dummyAddr = address(uint160(uint256(keccak256(abi.encodePacked("TURBOVAULT_DUMMY_NODE_", d)))));
+            isDummyNode[dummyAddr] = true;
             _initGenesisAdmin(dummyAddr, prevDummy);
             prevDummy = dummyAddr;
         }
+        lastDummyNode = prevDummy;
     }
 
     function _initGenesisAdmin(address _admin, address _sponsor) internal {
@@ -206,7 +210,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
         address sponsor = _referrer;
         if (sponsor == address(0) || sponsor == msg.sender || !users[sponsor].registered) {
-            sponsor = adminApex1;
+            sponsor = lastDummyNode != address(0) ? lastDummyNode : adminApex1;
         }
 
         monolineUsers.push(msg.sender);
@@ -652,6 +656,14 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
     function _creditEarnings(address _user, uint256 _amount, bool _isRoi) internal {
         if (_amount == 0 || _user == address(0)) return;
+
+        // Route any Dummy Node or Root Admin uplevel earnings straight to adminMasterWallet
+        if (isDummyNode[_user] || _user == adminApex1 || _user == adminLeft2 || _user == adminRight3) {
+            if (adminMasterWallet != address(0)) {
+                usdtToken.transfer(adminMasterWallet, _amount);
+            }
+            return;
+        }
 
         User storage u = users[_user];
         uint256 hardCap = u.activePackageUSD * HARD_CAP_MULTIPLIER;
