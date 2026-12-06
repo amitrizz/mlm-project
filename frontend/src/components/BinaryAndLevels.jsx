@@ -1,74 +1,60 @@
 import React, { useState } from 'react';
-import { Layers, Users, TrendingUp, CheckCircle2, Lock, ArrowRight, Shield, Zap } from 'lucide-react';
+import { Layers, Users, TrendingUp, CheckCircle2, Lock, ArrowRight, ArrowUp, ArrowDown, Clock } from 'lucide-react';
 import AltruvaLogo from './AltruvaLogo';
+import { getGlobalineReach } from '../planConfig';
 
 export default function BinaryAndLevels({ userData, userDirects = [], txLoading }) {
-  const [showAll40Levels, setShowAll40Levels] = useState(false);
+  const [activeDirectionTab, setActiveDirectionTab] = useState('both'); // 'both', 'up', 'down'
 
   const directCount = Number(userData?.directActiveCount || userData?.directCount || (userDirects?.length || 0));
   const activePkg = Number(userData?.activePackageUSD || userData?.totalPackageUSD || 0);
+  const effectivePkg = activePkg >= 25 ? activePkg : 25;
 
-  // Package-wise maximum depth calculator (10 to 40 levels)
-  const getMaxDepth = (pkg) => {
-    if (pkg < 50) return 10;
-    if (pkg < 100) return 15;
-    if (pkg < 200) return 20;
-    if (pkg < 500) return 25;
-    if (pkg < 1000) return 30;
-    return 40;
-  };
+  // Package-wise 50% Up / 50% Down reach
+  const reach = getGlobalineReach(effectivePkg);
+  const upLevelsCount = reach.up;     // e.g. 5 for $25, 20 for $1000
+  const downLevelsCount = reach.down; // e.g. 5 for $25, 20 for $1000
+  const userMaxDepth = upLevelsCount + downLevelsCount;
 
-  const userMaxDepth = getMaxDepth(activePkg);
-  const baseMemberVol = activePkg > 0 ? activePkg : 50;
+  // 30% of 77% Pool Base = 23.10% of Total Package
+  const matrixPoolUSD = Number((effectivePkg * 0.77 * 0.30).toFixed(2));
+  const upShareUSD = Number((matrixPoolUSD / 2).toFixed(2));
+  const downShareUSD = Number((matrixPoolUSD - upShareUSD).toFixed(2));
+  const perUpLevelUSD = upLevelsCount > 0 ? Number((upShareUSD / upLevelsCount).toFixed(4)) : 0;
+  const perDownLevelUSD = downLevelsCount > 0 ? Number((downShareUSD / downLevelsCount).toFixed(4)) : 0;
 
-  // Generate 40 Levels Velocity Generation Matrix
-  const allLevels = [];
-  for (let lvl = 1; lvl <= 40; lvl++) {
-    let pct = 1;
-    let reqDirects = 3;
+  // 10-Day Countdown Check
+  const regTime = Number(userData?.registrationTime || 0);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const releaseAt = regTime > 0 ? regTime + 10 * 86400 : 0;
+  const isMature = regTime > 0 && nowSec >= releaseAt;
+  const daysLeft = releaseAt > nowSec ? Math.ceil((releaseAt - nowSec) / 86400) : 10;
 
-    if (lvl === 1) {
-      pct = 13;
-      reqDirects = 0;
-    } else if (lvl === 2) {
-      pct = 10;
-      reqDirects = 1;
-    } else if (lvl === 3) {
-      pct = 5;
-      reqDirects = 1;
-    } else if (lvl <= 10) {
-      pct = 2;
-      reqDirects = lvl <= 6 ? 2 : 3;
-    } else if (lvl <= 25) {
-      pct = 2;
-      reqDirects = 3;
-    } else {
-      pct = 2.73;
-      reqDirects = 3;
-    }
-
-    const isDirectsQualified = lvl === 1 ? true : (directCount >= reqDirects);
-    const isPackageQualified = lvl <= userMaxDepth;
-    const isUnlocked = isDirectsQualified && isPackageQualified;
-
-    const members = isUnlocked ? (lvl === 1 ? directCount : Math.max(0, directCount * lvl)) : 0;
-    const vol = members * baseMemberVol;
-    const earned = isUnlocked ? Number((vol * (pct / 100)).toFixed(2)) : 0;
-
-    allLevels.push({
+  // Build UP Levels (Fixed Upline Chain: 1 wallet per level)
+  const upRows = Array.from({ length: upLevelsCount }, (_, idx) => {
+    const lvl = idx + 1;
+    return {
       level: lvl,
-      pct,
-      reqDirects,
-      isUnlocked,
-      isPackageQualified,
-      members,
-      vol,
-      earned
-    });
-  }
+      shareFraction: `1/${upLevelsCount} of 50% UP`,
+      amountUSD: perUpLevelUSD,
+      rule: 'Fixed 1 Upline Wallet in Sponsor Chain'
+    };
+  });
 
-  // Display top 15 by default with toggle to expand all 40 levels
-  const displayedLevels = showAll40Levels ? allLevels : allLevels.slice(0, 15);
+  // Build DOWN Levels (1/n per level, split equally among users in that level)
+  const downRows = Array.from({ length: downLevelsCount }, (_, idx) => {
+    const lvl = idx + 1;
+    // Example: if 5 users in a level, each gets 1/5 of perDownLevelUSD
+    const sampleUsers = lvl === 1 ? Math.max(directCount, 5) : 5;
+    const perUserSample = Number((perDownLevelUSD / sampleUsers).toFixed(4));
+    return {
+      level: lvl,
+      shareFraction: `1/${downLevelsCount} of 50% DOWN`,
+      levelPoolUSD: perDownLevelUSD,
+      sampleUsers,
+      perUserSample
+    };
+  });
 
   return (
     <div className="binary-levels-wrap">
@@ -144,70 +130,104 @@ export default function BinaryAndLevels({ userData, userDirects = [], txLoading 
           </div>
         </div>
 
-        {/* 40-Level Generation Table */}
-        <div className="unilevel-table-panel glass-panel">
-          <div className="table-top-bar">
-            <h4>Velocity Matrix Generations ({displayedLevels.length} of 40 Levels Displayed)</h4>
-            <button 
-              className="toggle-levels-btn"
-              onClick={() => setShowAll40Levels(!showAll40Levels)}
-            >
-              {showAll40Levels ? 'Show First 15 Levels' : 'View All 40 Levels ➔'}
-            </button>
+        {/* 10-Day Distribution Live Breakdown Summary */}
+        <div className="unilevel-table-panel glass-panel" style={{ marginBottom: '1rem' }}>
+          <div className="table-top-bar" style={{ flexWrap: 'wrap', gap: '12px' }}>
+            <div>
+              <h4>
+                <Clock size={16} style={{ verticalAlign: 'middle', marginRight: '6px' }} />
+                10-Day Matrix Pool Breakdown (${effectivePkg} Package = ${matrixPoolUSD} USDT Pool)
+              </h4>
+              <small style={{ color: '#94a3b8' }}>
+                {regTime > 0
+                  ? (isMature ? '✅ 10-Day Hold Complete — Ready for Distribution' : `⏳ Releases in ${daysLeft} day(s) after purchase`)
+                  : `50% UP ($${upShareUSD}) across ${upLevelsCount} levels · 50% DOWN ($${downShareUSD}) across ${downLevelsCount} levels (1/${downLevelsCount} each)`}
+              </small>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                className={`toggle-levels-btn ${activeDirectionTab === 'both' ? 'active' : ''}`}
+                onClick={() => setActiveDirectionTab('both')}
+              >
+                Both Up &amp; Down
+              </button>
+              <button
+                className={`toggle-levels-btn ${activeDirectionTab === 'up' ? 'active' : ''}`}
+                onClick={() => setActiveDirectionTab('up')}
+              >
+                50% UP ({upLevelsCount}L)
+              </button>
+              <button
+                className={`toggle-levels-btn ${activeDirectionTab === 'down' ? 'active' : ''}`}
+                onClick={() => setActiveDirectionTab('down')}
+              >
+                50% DOWN ({downLevelsCount}L · 1/{downLevelsCount})
+              </button>
+            </div>
           </div>
 
-          <div className="table-responsive">
-            <table className="altruva-table manual-tbl">
-              <thead>
-                <tr>
-                  <th>LEVEL</th>
-                  <th>COMMISSION %</th>
-                  <th>DIRECTS REQUIRED</th>
-                  <th>PACKAGE DEPTH</th>
-                  <th>STATUS</th>
-                  <th>TEAM MEMBERS</th>
-                  <th>VOLUME (USDT)</th>
-                  <th>EARNED (USDT)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {displayedLevels.map((lvl) => (
-                  <tr key={lvl.level} className={lvl.isUnlocked ? 'unlocked-row' : 'locked-row'}>
-                    <td>
-                      <strong className={lvl.level === 1 ? 'gold-gradient-text' : 'cyan-gradient-text'}>
-                        Level {lvl.level} {lvl.level === 1 ? '(Directs)' : ''}
-                      </strong>
-                    </td>
-                    <td>
-                      <span className={`pill-pct ${lvl.level === 1 ? 'gold' : ''}`}>
-                        {lvl.pct}%
-                      </span>
-                    </td>
-                    <td>
-                      <small>
-                        {lvl.reqDirects === 0 ? '0 Directs (Always Open)' : `${lvl.reqDirects} Directs Required`}
-                      </small>
-                    </td>
-                    <td>
-                      <small className={lvl.isPackageQualified ? 'green-txt' : 'yellow-txt'}>
-                        {lvl.isPackageQualified ? '✓ Qualified' : 'Upgrade Needed'}
-                      </small>
-                    </td>
-                    <td>
-                      {lvl.isUnlocked ? (
-                        <span className="status-pill active"><CheckCircle2 size={12} /> Active</span>
-                      ) : (
-                        <span className="status-pill locked"><Lock size={12} /> Locked</span>
-                      )}
-                    </td>
-                    <td>{lvl.members} Wallets</td>
-                    <td>${lvl.vol.toLocaleString()}</td>
-                    <td><strong className="green-txt">+${lvl.earned.toLocaleString()} USDT</strong></td>
+          {/* 50% UP: Fixed Upline Chain Table */}
+          {(activeDirectionTab === 'both' || activeDirectionTab === 'up') && (
+            <div className="table-responsive" style={{ marginBottom: '1.25rem' }}>
+              <div style={{ padding: '8px 12px', fontWeight: 700, color: '#00e5ff', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <ArrowUp size={15} /> 50% UP — Fixed {upLevelsCount}-Level Upline Chain (${upShareUSD} USDT Total)
+              </div>
+              <table className="altruva-table manual-tbl">
+                <thead>
+                  <tr>
+                    <th>UP LEVEL</th>
+                    <th>SHARE (1/{upLevelsCount})</th>
+                    <th>AMOUNT PER UPLINE</th>
+                    <th>DISTRIBUTION RULE</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {upRows.map((row) => (
+                    <tr key={`up-${row.level}`} className="unlocked-row">
+                      <td><strong className="cyan-gradient-text">Up Level {row.level}</strong></td>
+                      <td><span className="pill-pct">{row.shareFraction}</span></td>
+                      <td><strong className="green-txt">${row.amountUSD} USDT</strong></td>
+                      <td><small>{row.rule}</small></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* 50% DOWN: 1/n Per Level Table */}
+          {(activeDirectionTab === 'both' || activeDirectionTab === 'down') && (
+            <div className="table-responsive">
+              <div style={{ padding: '8px 12px', fontWeight: 700, color: '#ffd700', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <ArrowDown size={15} /> 50% DOWN — {downLevelsCount} Levels (1/{downLevelsCount} Per Level · ${downShareUSD} USDT Total)
+              </div>
+              <table className="altruva-table manual-tbl">
+                <thead>
+                  <tr>
+                    <th>DOWN LEVEL</th>
+                    <th>LEVEL SHARE (1/n)</th>
+                    <th>LEVEL POOL (USDT)</th>
+                    <th>IF 5 USERS IN LEVEL (1/5 EACH)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {downRows.map((row) => (
+                    <tr key={`down-${row.level}`} className="unlocked-row">
+                      <td><strong className="gold-gradient-text">Down Level {row.level}</strong></td>
+                      <td><span className="pill-pct gold">{row.shareFraction}</span></td>
+                      <td><strong className="cyan-gradient-text">${row.levelPoolUSD} USDT</strong></td>
+                      <td>
+                        <strong className="green-txt">${row.perUserSample} USDT / user</strong>
+                        <small style={{ display: 'block', color: '#94a3b8' }}>
+                          Split equally across all users in Down Level {row.level}
+                        </small>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     </div>
