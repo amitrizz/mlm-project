@@ -3,11 +3,10 @@ import { Info, Sparkles, Gift } from "lucide-react";
 import "./LuckyWheel.css";
 
 const WHEEL_PRIZES = [
-  { name: "Try Again", color: "#334155", textColor: "#f8fafc", amount: 0, odds: "50%" },
-  { name: "Double Match ($1 USDT)", color: "#d97706", textColor: "#ffffff", amount: 1, odds: "30%" },
-  { name: "Triple Match ($2 USDT)", color: "#0284c7", textColor: "#ffffff", amount: 2, odds: "13%" },
-  { name: "Mega Prize ($4 USDT)", color: "#7c3aed", textColor: "#ffffff", amount: 4, odds: "5%" },
-  { name: "Jackpot ($5 USDT)", color: "#dc2626", textColor: "#ffffff", amount: 5, odds: "2%" }
+  { name: "$1 USDT", color: "#d97706", textColor: "#ffffff", amount: 1 },
+  { name: "$2 USDT", color: "#0284c7", textColor: "#ffffff", amount: 2 },
+  { name: "$4 USDT", color: "#7c3aed", textColor: "#ffffff", amount: 4 },
+  { name: "$5 USDT", color: "#dc2626", textColor: "#ffffff", amount: 5 }
 ];
 
 export default function LuckyWheel({
@@ -81,11 +80,10 @@ export default function LuckyWheel({
     // Weighted random outcome matching contract odds
     const r = Math.random() * 100;
     let prizeIdx = 0;
-    if (r < 50) prizeIdx = 0;
-    else if (r < 80) prizeIdx = 1;
-    else if (r < 93) prizeIdx = 2;
-    else if (r < 98) prizeIdx = 3;
-    else prizeIdx = 4;
+    if (r < 60) prizeIdx = 0;
+    else if (r < 86) prizeIdx = 1;
+    else if (r < 96) prizeIdx = 2;
+    else prizeIdx = 3;
 
     const sliceDeg = 360 / WHEEL_PRIZES.length;
     const targetSliceCenter = prizeIdx * sliceDeg + sliceDeg / 2;
@@ -118,7 +116,7 @@ export default function LuckyWheel({
           <span className="tooltip-trigger">
             <Info size={16} />
             <span className="tooltip-popup">
-              Bring 3 active directs to unlock 1 Free Spin! Prizes paid from the 5% fomoJackpotPool (up to $5 USDT).
+              Bring 3 active directs to unlock 1 Free Spin! Win up to $5 USDT from the Jackpot Pool.
             </span>
           </span>
         </h3>
@@ -168,20 +166,10 @@ export default function LuckyWheel({
         {wheelPrize && (
           <div className="lw-details-panel lw-prize-banner">
             <h4 className="lw-prize-title">
-              {wheelPrize === "Try Again" ? "Better luck next time!" : `🎉 You won: ${wheelPrize}!`}
+              🎉 You won: {wheelPrize}!
             </h4>
           </div>
         )}
-
-        <h4 className="lw-level-heading">Free Wheel Prizes &amp; Odds (Paid from 5% fomoJackpotPool)</h4>
-        <div className="lw-ranks-table lw-text-left">
-          {WHEEL_PRIZES.map((p, idx) => (
-            <div key={idx} className="lw-rank-row-item">
-              <span>{p.name}</span>
-              <span>{p.odds} Odds</span>
-            </div>
-          ))}
-        </div>
       </div>
     </div>
   );
