@@ -96,7 +96,7 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
                 <div className="pool-overview-card glass-panel">
                   <span className="p-share cyan-gradient-text">30% (23.1% Net)</span>
                   <h4>2. Velocity Matrix Level Pool</h4>
-                  <p>40-level generation payout (on top of 13% Direct): L2: 10%, L3: 5%, L4-L25: 2%, L26-L40: 2.73%.</p>
+                  <p>10-day hold after buy, then 50% UP (fixed upline chain) + 50% DOWN (1/n per level, split equally).</p>
                 </div>
                 <div className="pool-overview-card glass-panel">
                   <span className="p-share gold-gradient-text">25% (19.25% Net)</span>
@@ -177,47 +177,47 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
           {currentSlide === 6 && (
             <div className="slide-card">
               <div className="slide-badge">POOL 02</div>
-              <h2 className="slide-title">VELOCITY MATRIX LEVEL POOL (30%) + 13% DIRECT REWARD</h2>
-              <p className="slide-desc">13% Fixed Direct Reward + 30% Matrix Level Pool across Levels 2–40 (100% Matrix Split):</p>
+              <h2 className="slide-title">VELOCITY MATRIX LEVEL POOL (10-DAY RELEASE)</h2>
+              <p className="slide-desc">Held 10 days after buy, then 50% UP (fixed upline chain) + 50% DOWN (1/n per level, split equally):</p>
               <div className="table-responsive">
                 <table className="altruva-table manual-tbl">
                   <thead>
                     <tr>
-                      <th>REFERRAL LEVEL</th>
-                      <th>REWARD %</th>
-                      <th>UNLOCK CONDITION</th>
+                      <th>PACKAGE</th>
+                      <th>50% UP (FIXED CHAIN)</th>
+                      <th>50% DOWN (1/n PER LEVEL)</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr className="unlocked-row">
-                      <td><strong>Level 1 (Direct Sponsor)</strong></td>
-                      <td className="gold-gradient-text"><strong>13% FIXED DIRECT</strong></td>
-                      <td>0 Directs (Always open)</td>
+                      <td><strong>$25 Starter (10L)</strong></td>
+                      <td className="cyan-txt">5 Up Levels (1/5 each)</td>
+                      <td className="gold-gradient-text"><strong>5 Down Levels (1/5 each)</strong></td>
                     </tr>
                     <tr>
-                      <td><strong>Level 2</strong></td>
-                      <td className="cyan-txt">10.0% of Matrix Pool</td>
-                      <td>1 Direct Sponsor required</td>
+                      <td><strong>$50 Runner (15L)</strong></td>
+                      <td className="cyan-txt">7 Up Levels (1/7 each)</td>
+                      <td>8 Down Levels (1/8 each)</td>
                     </tr>
                     <tr>
-                      <td><strong>Level 3</strong></td>
-                      <td className="cyan-txt">5.0% of Matrix Pool</td>
-                      <td>1 Direct Sponsor required</td>
+                      <td><strong>$100 Pro (20L)</strong></td>
+                      <td className="cyan-txt">10 Up Levels (1/10 each)</td>
+                      <td>10 Down Levels (1/10 each)</td>
                     </tr>
                     <tr>
-                      <td><strong>Levels 4 to 10 (7 Levels)</strong></td>
-                      <td>2.0% each (14.0% Total)</td>
-                      <td>2–3 Direct Sponsors required</td>
+                      <td><strong>$200 Elite (25L)</strong></td>
+                      <td className="cyan-txt">12 Up Levels (1/12 each)</td>
+                      <td>13 Down Levels (1/13 each)</td>
                     </tr>
                     <tr>
-                      <td><strong>Levels 11 to 25 (15 Levels)</strong></td>
-                      <td>2.0% each (30.0% Total)</td>
-                      <td>3 Directs + Package Depth ($100–$500)</td>
+                      <td><strong>$500 Master (30L)</strong></td>
+                      <td className="cyan-txt">15 Up Levels (1/15 each)</td>
+                      <td>15 Down Levels (1/15 each)</td>
                     </tr>
                     <tr>
-                      <td><strong>Levels 26 to 40 (15 Levels)</strong></td>
-                      <td>2.73% each (41.0% Total)</td>
-                      <td>3 Directs + $500/$1,000 Package</td>
+                      <td><strong>$1,000 Titan VIP (40L)</strong></td>
+                      <td className="cyan-txt">20 Up Levels (1/20 each)</td>
+                      <td>20 Down Levels (1/20 each)</td>
                     </tr>
                   </tbody>
                 </table>

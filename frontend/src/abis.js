@@ -19,6 +19,8 @@ export const TURBOVAULT_CORE_ABI = [
   "event QuantumRoiBoosted(address indexed user, uint256 newBoostEnd)",
   "event GlobalineYieldPaid(address indexed source, address indexed recipient, uint256 amountUSD, uint256 slot, bool isUpline)",
   "event VelocityCommissionPaid(address indexed source, address indexed recipient, uint256 amountUSD, uint256 level)",
+  "event MatrixPoolQueued(uint256 indexed queueId, address indexed user, uint256 amount, uint256 releaseTime, uint256 upLevels, uint256 downLevels)",
+  "event MatrixPoolReleased(uint256 indexed queueId, address indexed user, uint256 amount)",
   "event DynamicOverridePaid(address indexed sponsor, address indexed admin, uint256 overrideUSD, uint256 directCount)",
   "event CashbackClaimed(address indexed user, uint256 refundUSD)",
   "event ApocalypseRoundSettled(uint256 roundId, uint256 totalDistributed, uint256 buyersShare, uint256 sponsorsShare)",
@@ -35,6 +37,10 @@ export const TURBOVAULT_CORE_ABI = [
   "function withdrawRoi(uint256 _amountUSD) external",
   "function withdrawWorking(uint256 _amountUSD) external",
   "function settleFomoJackpot() external",
+  "function releasePendingMatrix(uint256 _queueId) external",
+  "function releaseAllReadyMatrix(uint256 _maxBatch) external",
+  "function getPendingMatrixCount() view returns (uint256)",
+  "function pendingMatrixQueue(uint256) view returns (address user, uint256 amount, uint256 releaseTime, uint256 upLevels, uint256 downLevels, bool distributed)",
 
   // View / Read functions
   "function users(address) view returns (bool registered, uint256 globalIndex, address referrer, uint256 activePackageUSD, uint256 totalPackageUSD, uint256 cumulativeDepositUSD, uint256 cumulativeReinvestUSD, uint256 registrationTime, uint256 packageActivationTime, uint256 directCount, uint256 directActiveCount, uint256 lastDirectTimestamp, uint256 directsIn30Days, bool cashbackClaimed, bool cashbackEligible, uint256 cashbackDirectsCount, uint256 roiAccruedUSD, uint256 lastRoiClaimTimestamp, uint256 boostEndTimestamp, uint256 claimableRoiUSD, uint256 claimableWorkingUSD, uint256 totalWithdrawnUSD, uint256 totalEarnedUSD, bool isHardCapped, uint256 rebirthCount, bool isVipFastTrack)",

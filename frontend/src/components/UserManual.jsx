@@ -35,8 +35,8 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
       a: "Every user enters a global single line queue with a 50% Up / 50% Down reach based on package levels: $25 = 5 Up + 5 Down (10), $50 = 7 Up + 8 Down (15), $100 = 10 Up + 10 Down (20), $200 = 12 Up + 13 Down (25), $500 = 15 Up + 15 Down (30), and $1,000 = 20 Up + 20 Down (40 Wallets Max)."
     },
     {
-      q: "How does the Velocity Matrix Level Pool (30% | 23.10% Net, Up to 40 Levels) work?",
-      a: "On top of the 13% Fixed Direct Reward (Level 1), the 30% Matrix Pool splits 100% across Levels 2–40: L2: 10.0%, L3: 5.0%, L4–L10: 2.0% each (14%), L11–L25: 2.0% each (30%), and L26–L40: 2.73% each (41%). Package tier unlocks depth from 10 levels ($25) up to 40 levels ($1,000)."
+      q: "How does the Velocity Matrix Level Pool (30% | 10-Day Release) work?",
+      a: "The 30% Matrix Pool is held for 10 days after package purchase and then distributed 50% UP (fixed upline chain) + 50% DOWN (1/n per level where n is down levels, split equally among users in each level). Example: $25 distributes 5 Up + 5 Down (1/5 per down level); $1,000 distributes 20 Up + 20 Down (1/20 per down level)."
     },
     {
       q: "What is the Royal Throne Leaderboard and Photo-Upload Hub?",
@@ -165,17 +165,18 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
               <div className="sdb-badge">POOL 02</div>
               <span className="sdb-share cyan-gradient-text">30% POOL (23.10% NET)</span>
             </div>
-            <h3>Velocity Matrix Level Pool (Up to 40 Levels Deep)</h3>
+            <h3>Velocity Matrix Level Pool (10-Day Release · 50% Up / 50% Down)</h3>
             <p>
-              Package-wise team generation payout across Levels 2–40 (on top of your <strong>13% Fixed Direct Reward</strong>):
+              Held for <strong>10 days after purchase</strong>, then distributed <strong>50% UP (fixed upline chain)</strong> + <strong>50% DOWN (1/n per level)</strong> where <em>n</em> is down levels (split equally among users in each level):
             </p>
             <div className="unilevel-tiers-strip">
-              <span className="ut-pill gold">L1 (Direct): 13% Fix</span>
-              <span className="ut-pill">L2: 10.0%</span>
-              <span className="ut-pill">L3: 5.0%</span>
-              <span className="ut-pill">L4–L10: 2.0% each (14%)</span>
-              <span className="ut-pill">L11–L25: 2.0% each (30%)</span>
-              <span className="ut-pill">L26–L40: 2.73% each (41%)</span>
+              <span className="ut-pill gold">10-Day Hold</span>
+              <span className="ut-pill">$25: 5 Up + 5 Down (1/5)</span>
+              <span className="ut-pill">$50: 7 Up + 8 Down (1/8)</span>
+              <span className="ut-pill">$100: 10 Up + 10 Down (1/10)</span>
+              <span className="ut-pill">$200: 12 Up + 13 Down (1/13)</span>
+              <span className="ut-pill">$500: 15 Up + 15 Down (1/15)</span>
+              <span className="ut-pill">$1,000: 20 Up + 20 Down (1/20)</span>
             </div>
             <div className="sdb-unlock-info">
               <span><strong>$25:</strong> L1–L10</span> · 

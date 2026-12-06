@@ -89,14 +89,16 @@ export const COMMUNITY_POOLS = [
     name: "Velocity Matrix Level Pool",
     splitPct: 30,
     netPct: 23.10,
-    description: "Team generation payout across 40 levels (on top of 13% Fixed Direct Reward): L2: 10%, L3: 5%, L4-L10: 2%, L11-L25: 2%, L26-L40: 2.73%.",
+    releaseDelayDays: 10,
+    description: "Held for 10 days after buy, then distributed 50% UP (fixed upline chain) + 50% DOWN (1/n per level where n = down levels; split equally among users at each level).",
     levels: [
-      { level: "1 (Direct)", pct: 13, reqDirects: 0, note: "13% Fixed Direct Reward (Always open)" },
-      { level: 2, pct: 10.0, reqDirects: 1, note: "10% of Matrix Pool (Requires 1 active direct)" },
-      { level: 3, pct: 5.0, reqDirects: 1, note: "5% of Matrix Pool (Requires 1 active direct)" },
-      { level: "4 to 10", pct: 2.0, reqDirects: 2, note: "2.0% each = 14% Total (Requires 2-3 active directs)" },
-      { level: "11 to 25", pct: 2.0, reqDirects: 3, note: "2.0% each = 30% Total (Requires 3 active directs + Tier)" },
-      { level: "26 to 40", pct: 2.73, reqDirects: 3, note: "2.73% each = 41% Total (Requires 3 active directs + Tier)" }
+      { level: "1 (Direct)", pct: 13, reqDirects: 0, note: "13% Fixed Direct Reward (Instant)" },
+      { level: "$25 (10L)", pct: "5 Up + 5 Down", reqDirects: 0, note: "10-Day Release: 50% Up (5L) + 50% Down (1/5 per level)" },
+      { level: "$50 (15L)", pct: "7 Up + 8 Down", reqDirects: 1, note: "10-Day Release: 50% Up (7L) + 50% Down (1/8 per level)" },
+      { level: "$100 (20L)", pct: "10 Up + 10 Down", reqDirects: 2, note: "10-Day Release: 50% Up (10L) + 50% Down (1/10 per level)" },
+      { level: "$200 (25L)", pct: "12 Up + 13 Down", reqDirects: 2, note: "10-Day Release: 50% Up (12L) + 50% Down (1/13 per level)" },
+      { level: "$500 (30L)", pct: "15 Up + 15 Down", reqDirects: 3, note: "10-Day Release: 50% Up (15L) + 50% Down (1/15 per level)" },
+      { level: "$1,000 (40L)", pct: "20 Up + 20 Down", reqDirects: 3, note: "10-Day Release: 50% Up (20L) + 50% Down (1/20 per level)" }
     ]
   },
   {

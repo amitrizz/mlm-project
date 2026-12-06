@@ -77,9 +77,9 @@ export default function BinaryAndLevels({ userData, userDirects = [], txLoading 
         <div className="stream-header-card glass-panel">
           <div className="sh-top">
             <div className="sh-title-box">
-              <span className="sh-pill gold-gradient-text">POOL 02 (30% OF 77% · 23.10% NET)</span>
-              <h2>VELOCITY MATRIX LEVEL POOL (40 LEVELS)</h2>
-              <p>13% Fixed Direct Reward + 30% Matrix Level Pool across Levels 2 to 40 (100% Matrix Split).</p>
+              <span className="sh-pill gold-gradient-text">POOL 02 (30% OF 77% · 10-DAY RELEASE)</span>
+              <h2>VELOCITY MATRIX LEVEL POOL (50% UP / 50% DOWN)</h2>
+              <p>Distributed 10 days after package buy: 50% to Fixed Upline Chain + 50% to Downline Levels (1/n per level, split equally among users at each level).</p>
             </div>
             <div className="sh-stats-box">
               <div className="stat-mini">
@@ -93,26 +93,26 @@ export default function BinaryAndLevels({ userData, userDirects = [], txLoading 
             </div>
           </div>
 
-          {/* Direct Unlock Conditions Strip */}
+          {/* 10-Day Up/Down Split Rules Strip */}
           <div className="daily-rules-strip glass-panel">
             <div className="rule-badge-col">
-              <span className="r-tag gold">0 DIRECTS</span>
-              <p>Level 1: 13% Fixed Direct Reward unlocked immediately.</p>
+              <span className="r-tag gold">10-DAY HOLD</span>
+              <p>30% Matrix Pool locks on buy & distributes after 10 days.</p>
             </div>
             <div className="rule-sep">+</div>
             <div className="rule-badge-col">
-              <span className="r-tag">1 DIRECT</span>
-              <p>Unlocks Level 2 (10%) & Level 3 (5%).</p>
+              <span className="r-tag">50% UP (FIXED)</span>
+              <p>Fixed upline chain (e.g. 5 Up on $25, 20 Up on $1,000).</p>
             </div>
             <div className="rule-sep">+</div>
             <div className="rule-badge-col">
-              <span className="r-tag">2 DIRECTS</span>
-              <p>Unlocks Levels 4–6 (2.0% each of Matrix Pool).</p>
+              <span className="r-tag">50% DOWN (1/n)</span>
+              <p>1/n per down level (e.g. 1/5 on $25); split equally among users in level.</p>
             </div>
             <div className="rule-sep">+</div>
             <div className="rule-badge-col">
               <span className="r-tag green">3 DIRECTS</span>
-              <p>Unlocks Levels 7–25 (2.0%) & Levels 26–40 (2.73% each) + Working 70/30!</p>
+              <p>Unlocks Working 70/30 cash withdrawal!</p>
             </div>
           </div>
         </div>
@@ -120,17 +120,17 @@ export default function BinaryAndLevels({ userData, userDirects = [], txLoading 
         {/* Package-Wise Level Depth Matrix Grid */}
         <div className="package-depth-card glass-panel">
           <div className="pdc-header">
-            <h4>📦 Package-Wise Level Depth Matrix (Velocity Matrix Depth)</h4>
-            <small>Higher packages automatically unlock deeper generation commissions:</small>
+            <h4>📦 Package-Wise 50% Up / 50% Down Matrix (10-Day Distribution)</h4>
+            <small>Each package splits its 30% Matrix Pool equally into Up (fixed chain) & Down (1/n per level):</small>
           </div>
           <div className="pdc-grid">
             {[
-              { pkg: "$25 Package", depth: "10 Levels Deep", target: 25 },
-              { pkg: "$50 Package", depth: "15 Levels Deep", target: 50 },
-              { pkg: "$100 Package", depth: "20 Levels Deep", target: 100 },
-              { pkg: "$200 Package", depth: "25 Levels Deep", target: 200 },
-              { pkg: "$500 Package", depth: "30 Levels Deep", target: 500 },
-              { pkg: "$1,000 Package", depth: "40 Levels Deep", target: 1000 }
+              { pkg: "$25 Package", depth: "5 Up + 5 Down (1/5)", target: 25 },
+              { pkg: "$50 Package", depth: "7 Up + 8 Down (1/8)", target: 50 },
+              { pkg: "$100 Package", depth: "10 Up + 10 Down (1/10)", target: 100 },
+              { pkg: "$200 Package", depth: "12 Up + 13 Down (1/13)", target: 200 },
+              { pkg: "$500 Package", depth: "15 Up + 15 Down (1/15)", target: 500 },
+              { pkg: "$1,000 Package", depth: "20 Up + 20 Down (1/20)", target: 1000 }
             ].map((tier, idx) => (
               <div 
                 key={idx} 

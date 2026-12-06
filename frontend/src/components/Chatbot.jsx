@@ -30,11 +30,11 @@ const PRESETS = [
     ]
   },
   {
-    q: "How does Velocity Matrix Level Pool (30% | 23.10% Net) + 13% Direct Reward pay out?",
+    q: "How does Velocity Matrix Level Pool (30% | 10-Day Release) work?",
     answers: [
-      "Every deposit pays a 13% Fixed Direct Reward (Level 1), plus the 30% Velocity Matrix Level Pool across Levels 2–40: L2 pays 10.0%, L3 pays 5.0%, L4–L10 pay 2.0% each (14%), L11–L25 pay 2.0% each (30%), and L26–L40 pay 2.73% each (41%).",
-      "Unlock Rules: Level 1 is unlocked with 0 directs; Levels 2–3 require 1 active direct; Levels 4–6 require 2 active directs; Levels 7–40 require 3 active directs.",
-      "Direct reward of 13% is credited instantly on every activation and upgrade.",
+      "Every deposit pays an instant 13% Fixed Direct Reward, while the 30% Velocity Matrix Level Pool is held for 10 days after purchase and then distributed 50% UP + 50% DOWN.",
+      "UP side goes to your fixed upline chain (e.g. 5 levels on $25, up to 20 levels on $1,000).",
+      "DOWN side distributes 1/n per level (where n = down levels, e.g. 1/5 per level on $25), split equally among all users in each level.",
       "Working ledger withdrawal unlocks once you achieve at least 3 active direct referrals."
     ]
   },
@@ -130,7 +130,7 @@ export default function Chatbot() {
       } else if (lower.includes("monoline") || lower.includes("single leg") || lower.includes("nexus") || lower.includes("15")) {
         botResponse = "Globaline Single Line Pool (25% of Balance Pools | 19.25% Net) pays system-wide yield with 50% Up + 50% Down reach based on package levels: $25 (5 Up+5 Down), $50 (7 Up+8 Down), $100 (10 Up+10 Down), $200 (12 Up+13 Down), $500 (15 Up+15 Down), and $1,000 (20 Up+20 Down Max).";
       } else if (lower.includes("velocity") || lower.includes("level") || lower.includes("unilevel") || lower.includes("generation") || lower.includes("13%") || lower.includes("matrix")) {
-        botResponse = "Every deposit pays a 13% Fixed Direct Reward (Level 1), plus the 30% Velocity Matrix Level Pool across Levels 2–40: L2 pays 10%, L3 pays 5%, L4–L10 pay 2% each (14%), L11–L25 pay 2% each (30%), and L26–L40 pay 2.73% each (41%).";
+        botResponse = "Every deposit pays an instant 13% Fixed Direct Reward, while the 30% Velocity Matrix Level Pool is held for 10 days and then distributed 50% UP (fixed upline chain) + 50% DOWN (1/n per level, split equally among users in each level).";
       } else if (lower.includes("ghost") || lower.includes("10-minute") || lower.includes("timer")) {
         botResponse = "The 10-Minute Ghost Position temporarily reserves your slot in the Global Monoline with a 09:59 reverse countdown timer as soon as you connect your wallet. Activate before the timer hits 00:00 or your position and incoming queue volume are permanently deleted!";
       } else if (lower.includes("cashback") || lower.includes("72h") || lower.includes("72 hour") || lower.includes("refund")) {

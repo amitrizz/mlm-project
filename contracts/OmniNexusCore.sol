@@ -115,12 +115,26 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     address[3] public topSponsors;       // Top 3 direct sponsors of current 24H round
     uint256[3] public topSponsorDirects;
 
+    // 10-Day Delayed Velocity Matrix Queue
+    struct PendingMatrix {
+        address user;
+        uint256 amount;
+        uint256 releaseTime;
+        uint256 upLevels;
+        uint256 downLevels;
+        bool distributed;
+    }
+    PendingMatrix[] public pendingMatrixQueue;
+    mapping(address => uint256[]) public userPendingMatrixIds;
+
     // Events
     event Registered(address indexed user, address indexed referrer, uint256 globalIndex, uint256 packageUSD);
     event PackageActivated(address indexed user, uint256 packageUSD, bool isRebirth);
     event QuantumRoiBoosted(address indexed user, uint256 newBoostEnd);
     event GlobalineYieldPaid(address indexed source, address indexed recipient, uint256 amountUSD, uint256 slot, bool isUpline);
     event VelocityCommissionPaid(address indexed source, address indexed recipient, uint256 amountUSD, uint256 level);
+    event MatrixPoolQueued(uint256 indexed queueId, address indexed user, uint256 amount, uint256 releaseTime, uint256 upLevels, uint256 downLevels);
+    event MatrixPoolReleased(uint256 indexed queueId, address indexed user, uint256 amount);
     event DynamicOverridePaid(address indexed sponsor, address indexed admin, uint256 overrideUSD, uint256 directCount);
     event CashbackClaimed(address indexed user, uint256 refundUSD);
     event ApocalypseRoundSettled(uint256 roundId, uint256 totalDistributed, uint256 buyersShare, uint256 sponsorsShare);
@@ -294,10 +308,10 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
         // Pool 1: 30% ROI Pool (200% Cap) - Reserve stays in contract for daily claim
 
-        // Pool 2: 30% Matrix Level Pool (Up to 40 Levels Depth)
-        _distributeVelocityBonus(_user, poolBase);
+        // Pool 2: 30% Velocity Matrix Level Pool (Held for 10 days, then 50% Up / 50% Down)
+        _queueVelocityMatrix(_user, _amountUSD, poolBase);
 
-        // Pool 3: 25% Globaline Daily Pool (15 Up + 10 Down = 25 Wallets @ 1% each)
+        // Pool 3: 25% Globaline Single Line Pool
         _distributeGlobalineGrid(_user, poolBase);
 
         // Pool 4: 10% Cashback (72-Hr Bonus)
@@ -391,50 +405,138 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
     /**
      * @dev Pool 2: Velocity Matrix Level Pool (30% of 77% Balance)
-     * Level 1: 13% Fixed Direct Reward (paid separately)
-     * Matrix Pool (100%): L2: 10%, L3: 5%, L4-L10: 2% each (14%), L11-L25: 2% each (30%), L26-L40: 2.73% each (41%)
+     * Held for 10 days after purchase, then distributed 50% UP (fixed upline chain) + 50% DOWN (1/n per level)
      */
-    function _distributeVelocityBonus(address _user, uint256 _poolBase) internal {
+    function _queueVelocityMatrix(address _user, uint256 _pkgUSD, uint256 _poolBase) internal {
         uint256 matrixPool = (_poolBase * MATRIX_POOL_BPS) / 10000;
-        address current = users[_user].referrer;
-        
-        for (uint256 level = 0; level < 40; level++) {
-            if (current == address(0)) {
-                break;
+        (uint256 maxUp, uint256 maxDown) = getGlobalineReach(_pkgUSD);
+        uint256 releaseTime = block.timestamp + 10 days;
+
+        uint256 qId = pendingMatrixQueue.length;
+        pendingMatrixQueue.push(PendingMatrix({
+            user: _user,
+            amount: matrixPool,
+            releaseTime: releaseTime,
+            upLevels: maxUp,
+            downLevels: maxDown,
+            distributed: false
+        }));
+        userPendingMatrixIds[_user].push(qId);
+
+        emit MatrixPoolQueued(qId, _user, matrixPool, releaseTime, maxUp, maxDown);
+
+        // Dynamic Infinity Override (4-10: 5%, 11-25: 7%, 26+: 10%)
+        address sponsor = users[_user].referrer;
+        if (sponsor != address(0) && users[sponsor].directActiveCount >= 4) {
+            _processDynamicOverride(sponsor, _poolBase, users[sponsor].directActiveCount);
+        }
+    }
+
+    function getPendingMatrixCount() external view returns (uint256) {
+        return pendingMatrixQueue.length;
+    }
+
+    function releasePendingMatrix(uint256 _queueId) public nonReentrant {
+        require(_queueId < pendingMatrixQueue.length, "Invalid queue ID");
+        PendingMatrix storage pm = pendingMatrixQueue[_queueId];
+        require(!pm.distributed, "Already distributed");
+        require(block.timestamp >= pm.releaseTime, "10-day lock active");
+
+        pm.distributed = true;
+        _distributeMatrixUpDown(pm.user, pm.amount, pm.upLevels, pm.downLevels);
+        emit MatrixPoolReleased(_queueId, pm.user, pm.amount);
+    }
+
+    function releaseAllReadyMatrix(uint256 _maxBatch) external nonReentrant {
+        uint256 processed = 0;
+        for (uint256 i = 0; i < pendingMatrixQueue.length && processed < _maxBatch; i++) {
+            PendingMatrix storage pm = pendingMatrixQueue[i];
+            if (!pm.distributed && block.timestamp >= pm.releaseTime) {
+                pm.distributed = true;
+                _distributeMatrixUpDown(pm.user, pm.amount, pm.upLevels, pm.downLevels);
+                emit MatrixPoolReleased(i, pm.user, pm.amount);
+                processed++;
             }
+        }
+    }
 
-            uint256 directsCount = users[current].directActiveCount;
-            uint256 userMaxDepth = getMaxLevelDepth(users[current].activePackageUSD);
+    /**
+     * @dev Distribute Velocity Matrix 30% Pool after 10 days:
+     * - 50% to UP: Fixed upline chain (upLevels, e.g. 5 for $25)
+     * - 50% to DOWN: 1/n per level (n = downLevels, e.g. 1/5 per level for $25; split equally among users in each level)
+     */
+    function _distributeMatrixUpDown(
+        address _user,
+        uint256 _matrixAmount,
+        uint256 _upLevels,
+        uint256 _downLevels
+    ) internal {
+        uint256 upShare = _matrixAmount / 2;
+        uint256 downShare = _matrixAmount - upShare;
 
-            // Directs unlock conditions:
-            // L1: 0 directs, L2-L3: 1 direct, L4-L6: 2 directs, L7+: 3 directs
-            bool eligibleDirects = false;
-            if (level == 0) eligibleDirects = true;
-            else if (level <= 2) eligibleDirects = (directsCount >= 1);
-            else if (level <= 5) eligibleDirects = (directsCount >= 2);
-            else eligibleDirects = (directsCount >= 3);
-
-            // Levels 2 to 40 (level indices 1 to 39) share 100% of matrixPool
-            if (level >= 1 && eligibleDirects && level < userMaxDepth && !users[current].isHardCapped) {
-                uint256 bps = 0;
-                if (level == 1) bps = 1000;       // L2: 10.0%
-                else if (level == 2) bps = 500;   // L3: 5.0%
-                else if (level <= 24) bps = 200;  // L4-L25: 2.0% each (22 levels = 44%)
-                else bps = 273;                   // L26-L40: 2.73% each (15 levels = ~41%)
-
-                uint256 comm = (matrixPool * bps) / 10000;
-                if (comm > 0) {
-                    _creditEarnings(current, comm, false);
-                    emit VelocityCommissionPaid(_user, current, comm, level + 1);
+        // 1. UP Side: Fixed upline chain (_upLevels)
+        if (_upLevels > 0) {
+            uint256 perUpLevel = upShare / _upLevels;
+            address current = users[_user].referrer;
+            for (uint256 lvl = 0; lvl < _upLevels; lvl++) {
+                if (current != address(0) && !users[current].isHardCapped) {
+                    _creditEarnings(current, perUpLevel, false);
+                    emit VelocityCommissionPaid(_user, current, perUpLevel, lvl + 1);
+                } else {
+                    _creditEarnings(adminApex1, perUpLevel, false);
+                }
+                if (current != address(0)) {
+                    current = users[current].referrer;
                 }
             }
+        }
 
-            // Dynamic Infinity Override (4-10: 5%, 11-25: 7%, 26+: 10%)
-            if (level == 0 && directsCount >= 4) {
-                _processDynamicOverride(current, _poolBase, directsCount);
+        // 2. DOWN Side: 1/n per level where n = _downLevels, split equally among users in each level
+        if (_downLevels > 0) {
+            uint256 perDownLevel = downShare / _downLevels;
+            address[] memory currentLevel = new address[](1);
+            currentLevel[0] = _user;
+
+            for (uint256 d = 0; d < _downLevels; d++) {
+                // Count total children in next level (capped at 100 for gas safety)
+                uint256 nextCount = 0;
+                for (uint256 i = 0; i < currentLevel.length; i++) {
+                    nextCount += directs[currentLevel[i]].length;
+                    if (nextCount >= 100) {
+                        nextCount = 100;
+                        break;
+                    }
+                }
+
+                if (nextCount == 0) {
+                    uint256 remainingBreakage = (_downLevels - d) * perDownLevel;
+                    _creditEarnings(adminLeft2, remainingBreakage, false);
+                    break;
+                }
+
+                address[] memory nextLevel = new address[](nextCount);
+                uint256 idx = 0;
+                for (uint256 i = 0; i < currentLevel.length && idx < nextCount; i++) {
+                    address[] storage children = directs[currentLevel[i]];
+                    for (uint256 j = 0; j < children.length && idx < nextCount; j++) {
+                        nextLevel[idx] = children[j];
+                        idx++;
+                    }
+                }
+
+                uint256 perUser = perDownLevel / nextLevel.length;
+                for (uint256 k = 0; k < nextLevel.length; k++) {
+                    address downUser = nextLevel[k];
+                    if (downUser != address(0) && !users[downUser].isHardCapped) {
+                        _creditEarnings(downUser, perUser, false);
+                        emit VelocityCommissionPaid(_user, downUser, perUser, d + 1);
+                    } else {
+                        _creditEarnings(adminLeft2, perUser, false);
+                    }
+                }
+
+                currentLevel = nextLevel;
             }
-
-            current = users[current].referrer;
         }
     }
 
