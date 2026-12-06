@@ -44,7 +44,7 @@ export default function FaucetModal({
 
           <p className="faucet-desc">
             Your wallet is connected to BNB Smart Chain Testnet. Claim <strong>100 Free USDT</strong> 
-            to test package activations, 3% daily Quantum ROI, and 15 Up + 15 Down Monoline live distribution.
+            to test package activations, 1% Daily Growth ROI, and 50% Up / 50% Down Globaline live distribution.
           </p>
 
           <div className="faucet-info-box glass-panel">

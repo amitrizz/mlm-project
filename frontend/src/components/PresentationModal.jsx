@@ -91,7 +91,7 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
                 <div className="pool-overview-card glass-panel">
                   <span className="p-share cyan-gradient-text">30% (23.1% Net)</span>
                   <h4>1. Daily Growth ROI Pool</h4>
-                  <p>Passive income up to 200% (2X) Cap. 10 days 3% daily, then 1% daily. 1 direct resets 3% for 10 days!</p>
+                  <p>Passive income up to 200% (2X) Cap. First 10 days 1% daily, then 0.5% daily if &lt; 3 directs (1% with 3+ directs).</p>
                 </div>
                 <div className="pool-overview-card glass-panel">
                   <span className="p-share cyan-gradient-text">30% (23.1% Net)</span>
@@ -117,29 +117,29 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
             </div>
           )}
 
-          {/* SLIDE 4: TIME-BOMB QUANTUM ROI */}
+          {/* SLIDE 4: DAILY GROWTH ROI POOL */}
           {currentSlide === 4 && (
             <div className="slide-card">
-              <div className="slide-badge">STREAM 01</div>
-              <h2 className="slide-title">TIME-BOMB QUANTUM ROI (30%)</h2>
-              <p className="slide-desc">Global passive yield with built-in viral acceleration hook:</p>
+              <div className="slide-badge">POOL 01</div>
+              <h2 className="slide-title">DAILY GROWTH ROI POOL (30% | 23.1% NET)</h2>
+              <p className="slide-desc">Global passive yield up to 200% (2X) Cap:</p>
               <div className="roi-breakdown-box glass-panel">
                 <div className="roi-phase-card">
                   <span className="phase-lbl cyan-gradient-text">DAYS 1 – 10</span>
-                  <strong className="phase-rate">3.0% DAILY</strong>
-                  <p>Initial accelerated passive yield window.</p>
+                  <strong className="phase-rate">1.0% DAILY</strong>
+                  <p>Initial 10-day passive yield window.</p>
                 </div>
                 <div className="roi-arrow">➔</div>
                 <div className="roi-phase-card">
-                  <span className="phase-lbl gold-gradient-text">DAY 11 ONWARDS</span>
-                  <strong className="phase-rate">1.0% DAILY</strong>
-                  <p>Sustained baseline daily yield.</p>
+                  <span className="phase-lbl gold-gradient-text">DAY 11+ (&lt; 3 DIRECTS)</span>
+                  <strong className="phase-rate">0.5% DAILY</strong>
+                  <p>Sustained rate if fewer than 3 active directs.</p>
                 </div>
                 <div className="roi-arrow">➔</div>
                 <div className="roi-phase-card highlight">
-                  <span className="phase-lbl green-txt">1 NEW DIRECT</span>
-                  <strong className="phase-rate">RESETS 3.0%</strong>
-                  <p>Resets 3% daily rate for another 10 days!</p>
+                  <span className="phase-lbl green-txt">3+ DIRECTS</span>
+                  <strong className="phase-rate">1.0% DAILY</strong>
+                  <p>Achieve 3 directs to maintain full 1.0% daily!</p>
                 </div>
               </div>
               <div className="slide-callout-box glass-panel">

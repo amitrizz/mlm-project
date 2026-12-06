@@ -74,12 +74,12 @@ export const COMMUNITY_POOLS = [
     splitPct: 30,
     netPct: 23.10,
     capMultiplier: 2.0, // 200% (2X)
-    description: "Passive income up to 200% (2X) Cap. First 10 days 3% daily, then 1% daily. 1 new direct resets 3% rate for 10 days.",
+    description: "Passive income up to 200% (2X) Cap. First 10 days 1% daily, then 0.5% daily if < 3 directs (or 1% daily with 3+ directs).",
     rules: {
-      initialDailyRate: 3.0,
+      initialDailyRate: 1.0,
       initialDays: 10,
-      postDaysDailyRate: 1.0,
-      directResetDays: 10,
+      postDaysDailyRate: 0.5,
+      directsRequiredForFullRate: 3,
       withdrawalSplit: { cash: 40, reinvest: 60 },
       directsRequiredForWithdrawal: 0
     }

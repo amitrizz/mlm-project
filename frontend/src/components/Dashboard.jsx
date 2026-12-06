@@ -254,17 +254,17 @@ export default function Dashboard({
         {/* Card 3: Quantum ROI Status */}
         <div className="stat-card glass-panel">
           <div className="stat-top">
-            <span className="stat-label">TIME-BOMB QUANTUM ROI</span>
+            <span className="stat-label">DAILY GROWTH ROI POOL</span>
             <span className="stat-icon cyan-glow"><Flame size={20} /></span>
           </div>
           <div className="stat-value-row">
             <strong className="stat-amount green-txt">
-              3.0% DAILY
+              {(directCount >= 3 || !isRegistered || (userData?.registrationTime && (Date.now() / 1000 - userData.registrationTime) < 10 * 86400)) ? '1.0% DAILY' : '0.5% DAILY'}
             </strong>
-            <span className="stat-cur">BOOSTED</span>
+            <span className="stat-cur">{directCount >= 3 ? '3+ DIRECTS' : '10-DAY WINDOW'}</span>
           </div>
           <div className="stat-sub-info">
-            <small>Sponsor 1 Direct to reset 3% daily for 10 days!</small>
+            <small>First 10 days 1% daily; 0.5% after if &lt; 3 directs (1% with 3+ directs).</small>
           </div>
         </div>
 

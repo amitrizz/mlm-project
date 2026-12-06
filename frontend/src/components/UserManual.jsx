@@ -28,7 +28,7 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
     },
     {
       q: "How does the Daily Growth ROI Pool (30% | 23.10% Net) operate?",
-      a: "Passive income up to 200% (2X) Cap. You earn 3% daily for the first 10 days, followed by 1% daily. Sponsoring 1 new direct referral immediately resets the 3% daily rate for another 10 days! ROI withdrawals are always unlocked with a 40% cash / 60% Smart Compounding ratio."
+      a: "Passive income up to 200% (2X) Cap. You earn 1.0% daily for the first 10 days. After 10 days, if you have not completed 3 direct referrals, the rate adjusts to 0.5% daily (or stays 1.0% daily with 3+ active directs). ROI withdrawals are always unlocked with a 40% cash / 60% Smart Compounding ratio."
     },
     {
       q: "What is the Globaline Single Line Pool (25% | 19.25% Net) with Dynamic Compression?",
@@ -151,8 +151,8 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
             </div>
             <h3>Daily Growth ROI Pool (200% Cap)</h3>
             <p>
-              Passive income up to <strong>200% (2X) Cap</strong>. Earn <strong>3% daily for the first 10 days</strong>, 
-              then <strong>1% daily</strong> thereafter. Sponsoring 1 new direct referral resets your speed to 3% for 10 days!
+              Passive income up to <strong>200% (2X) Cap</strong>. Earn <strong>1.0% daily for the first 10 days</strong>; 
+              after 10 days, if you have fewer than 3 direct referrals, the rate becomes <strong>0.5% daily</strong> (or continues at <strong>1.0% daily</strong> with 3+ directs).
             </p>
             <div className="sdb-highlight glass-panel">
               <strong>Withdrawal Terms:</strong> Always unlocked with ZERO direct sponsor requirement. 40% Cash Wallet + 60% Smart Compounding.

@@ -14,7 +14,7 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
  * 2. 90% Community Distribution:
  *    - 13% Direct Reward (One-Time Fixed to direct sponsor)
  *    - 77% Balance Pools (Considered 100% of Pool Base):
- *      - Pool 1: ROI Pool: 30% (200% Cap, 3% first 10 days, 1% after, direct resets 3% for 10 days)
+ *      - Pool 1: ROI Pool: 30% (200% Cap, 1% first 10 days, 0.5% after if < 3 directs, 1% if >= 3 directs)
  *      - Pool 2: Matrix Level Pool: 30% (Package-wise Depth: 10 to 40 Levels Deep)
  *      - Pool 3: Globaline Daily Pool: 25% (15 Active Uplines + 10 Active Downlines @ 1% each = 25 wallets)
  *      - Pool 4: Cashback (72-Hr Bonus): 10% (3 directs in 72h = 100% refund, or Airdrop Pool)
@@ -82,7 +82,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         // Time-Bomb Quantum Genesis ROI
         uint256 roiAccruedUSD;
         uint256 lastRoiClaimTimestamp;
-        uint256 boostEndTimestamp;     // Active 3% daily boost window (10 days)
+        uint256 boostEndTimestamp;     // Active 1% daily initial window (10 days)
 
         // Financial balances
         uint256 claimableRoiUSD;       // ROI available to withdraw (40/60)
@@ -470,12 +470,12 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         if (timeElapsed == 0) return 0;
 
         uint256 dailyYield = 0;
-        if (block.timestamp < u.boostEndTimestamp) {
-            // 3% daily rate (300 bps / 10000)
-            dailyYield = (u.activePackageUSD * 300) / 10000;
-        } else {
-            // 1% daily rate (100 bps / 10000)
+        if (block.timestamp < u.boostEndTimestamp || u.directActiveCount >= 3) {
+            // 1.0% daily rate (100 bps / 10000) for first 10 days or when 3+ active directs achieved
             dailyYield = (u.activePackageUSD * 100) / 10000;
+        } else {
+            // 0.5% daily rate (50 bps / 10000) if user has < 3 active directs after 10 days
+            dailyYield = (u.activePackageUSD * 50) / 10000;
         }
 
         uint256 accrued = (dailyYield * timeElapsed) / 1 days;
