@@ -126,6 +126,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     }
     PendingMatrix[] public pendingMatrixQueue;
     mapping(address => uint256[]) public userPendingMatrixIds;
+    mapping(address => uint256) public freeSpinsUsed;
 
     // Events
     event Registered(address indexed user, address indexed referrer, uint256 globalIndex, uint256 packageUSD);
@@ -137,6 +138,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     event MatrixPoolReleased(uint256 indexed queueId, address indexed user, uint256 amount);
     event DynamicOverridePaid(address indexed sponsor, address indexed admin, uint256 overrideUSD, uint256 directCount);
     event CashbackClaimed(address indexed user, uint256 refundUSD);
+    event WheelSpun(address indexed user, uint256 prizeIndex, uint256 prizeAmountUSD);
     event ApocalypseRoundSettled(uint256 roundId, uint256 totalDistributed, uint256 buyersShare, uint256 sponsorsShare);
     event HardCapReached(address indexed user, uint256 packageUSD, uint256 totalEarnedUSD);
     event RebirthTriggered(address indexed user, uint256 newIndex, bool isVipFastTrack);
@@ -616,6 +618,55 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
         _creditEarnings(msg.sender, refund, false);
         emit CashbackClaimed(msg.sender, refund);
+    }
+
+    /**
+     * @notice Free Wheel Spin: 1 Free Spin earned for every 3 active direct referrals
+     * Prizes paid directly from fomoJackpotPool (5% Pool)
+     */
+    function getFreeSpinsAvailable(address _user) public view returns (uint256) {
+        uint256 totalEarnedSpins = users[_user].directActiveCount / 3;
+        if (totalEarnedSpins <= freeSpinsUsed[_user]) return 0;
+        return totalEarnedSpins - freeSpinsUsed[_user];
+    }
+
+    function spinFreeWheel() external nonReentrant returns (uint256 prizeIndex, uint256 prizeAmountUSD) {
+        User storage u = users[msg.sender];
+        require(u.registered, "Not registered");
+        require(getFreeSpinsAvailable(msg.sender) > 0, "Need 3 directs per free spin");
+
+        freeSpinsUsed[msg.sender]++;
+
+        uint256 rand = uint256(
+            keccak256(abi.encodePacked(block.timestamp, block.prevrandao, msg.sender, freeSpinsUsed[msg.sender]))
+        ) % 100;
+
+        if (rand < 50) {
+            prizeIndex = 0;
+            prizeAmountUSD = 0; // Try Again (50%)
+        } else if (rand < 80) {
+            prizeIndex = 1;
+            prizeAmountUSD = 5 * 10**18; // Double Match $5 (30%)
+        } else if (rand < 93) {
+            prizeIndex = 2;
+            prizeAmountUSD = 15 * 10**18; // Triple Match $15 (13%)
+        } else if (rand < 98) {
+            prizeIndex = 3;
+            prizeAmountUSD = 50 * 10**18; // Mega Prize $50 (5%)
+        } else {
+            prizeIndex = 4;
+            prizeAmountUSD = 150 * 10**18; // Jackpot $150 (2%)
+        }
+
+        if (prizeAmountUSD > fomoJackpotPool) {
+            prizeAmountUSD = fomoJackpotPool;
+        }
+        if (prizeAmountUSD > 0) {
+            fomoJackpotPool -= prizeAmountUSD;
+            _creditEarnings(msg.sender, prizeAmountUSD, false);
+        }
+
+        emit WheelSpun(msg.sender, prizeIndex, prizeAmountUSD);
     }
 
     function _creditEarnings(address _user, uint256 _amount, bool _isRoi) internal {

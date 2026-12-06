@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Award, Clock, TrendingUp, CheckCircle2, AlertCircle, RefreshCw, Sparkles, Shield, Gift, Zap, Flame } from 'lucide-react';
 import AltruvaLogo from './AltruvaLogo';
+import LuckyWheel from './LuckyWheel';
 
 export default function LeadershipPool({ 
   userData, 
@@ -152,6 +153,9 @@ export default function LeadershipPool({
           </div>
         </div>
       </div>
+
+      {/* Free Jackpot Spin Wheel (1 Free Spin per 3 Directs) */}
+      <LuckyWheel directCount={directCount} fomoJackpotUSD={liveJackpot} />
     </div>
   );
 }
