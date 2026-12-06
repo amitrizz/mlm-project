@@ -252,29 +252,10 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     }
 
     /**
-     * @notice Upgrade active package
+     * @notice Disabled: One user can buy only one package
      */
-    function upgradePackage(uint256 _packageUSD) external nonReentrant {
-        User storage u = users[msg.sender];
-        require(u.registered, "Not registered");
-        require(!u.isHardCapped, "Hardcap reached: must rebirth");
-        _validatePackage(_packageUSD);
-        require(_packageUSD > u.activePackageUSD, "Must be higher tier");
-
-        require(usdtToken.transferFrom(msg.sender, address(this), _packageUSD), "USDT transfer failed");
-
-        u.activePackageUSD = _packageUSD;
-        u.totalPackageUSD = _packageUSD;
-        u.cumulativeDepositUSD += _packageUSD;
-        u.packageActivationTime = block.timestamp;
-        u.boostEndTimestamp = block.timestamp + 10 days;
-
-        totalSystemVolumeUSD += _packageUSD;
-
-        emit PackageActivated(msg.sender, _packageUSD, false);
-
-        _recordFomoEntry(msg.sender, u.referrer);
-        _executeFivePoolSplit(msg.sender, _packageUSD);
+    function upgradePackage(uint256) external pure {
+        revert("One user can buy only one package");
     }
 
     function _validatePackage(uint256 _pkg) internal pure {

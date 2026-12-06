@@ -415,10 +415,14 @@ export default function App() {
     }
   };
 
-  // Buy Package Handler (Supports 6 packages: $25, $50, $100, $200, $500, $1000)
+  // Buy Package Handler (One user can buy only one package)
   const handleBuyPackage = async (amountUSD, sponsor) => {
     if (!isConnected) {
       showToast('Please connect your Web3 wallet first.');
+      return;
+    }
+    if (userData?.registered) {
+      showToast('One user can buy only one package! Your wallet already has an active package.');
       return;
     }
     setTxLoading(true);
@@ -434,22 +438,16 @@ export default function App() {
         const approveTx = await usdtContract.approve(coreAddr, amtWei);
         await approveTx.wait();
 
-        if (userData?.registered) {
-          showToast(`Step 2/2: Upgrading to $${amountUSD} USDT package...`);
-          const tx = await coreContract.upgradePackage(amtWei);
-          await tx.wait();
-        } else {
-          showToast(`Step 2/2: Activating $${amountUSD} USDT package...`);
-          const sp = sponsor && ethers.isAddress(sponsor) ? sponsor : ethers.ZeroAddress;
-          let tx;
-          try {
-            tx = await coreContract.registerAndActivate(sp, amtWei, 0);
-          } catch(e1) {
-            if (e1.code === 'ACTION_REJECTED' || e1.message?.includes('user rejected') || e1.message?.includes('User rejected')) throw e1;
-            tx = await coreContract.registerAndActivate(sp, amtWei);
-          }
-          await tx.wait();
+        showToast(`Step 2/2: Activating $${amountUSD} USDT package...`);
+        const sp = sponsor && ethers.isAddress(sponsor) ? sponsor : ethers.ZeroAddress;
+        let tx;
+        try {
+          tx = await coreContract.registerAndActivate(sp, amtWei, 0);
+        } catch(e1) {
+          if (e1.code === 'ACTION_REJECTED' || e1.message?.includes('user rejected') || e1.message?.includes('User rejected')) throw e1;
+          tx = await coreContract.registerAndActivate(sp, amtWei);
         }
+        await tx.wait();
         showToast(`🎉 Success! $${amountUSD} USDT Package Activated on BSC!`);
         await loadBlockchainData();
       } else {
