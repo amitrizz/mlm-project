@@ -626,18 +626,21 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
             keccak256(abi.encodePacked(block.timestamp, block.prevrandao, msg.sender, freeSpinsUsed[msg.sender]))
         ) % 100;
 
-        if (rand < 60) {
+        if (rand < 50) {
             prizeIndex = 0;
-            prizeAmountUSD = 1 * 10**18; // $1 USDT (60%)
-        } else if (rand < 86) {
+            prizeAmountUSD = 1 * 10**18; // $1 USDT (50%)
+        } else if (rand < 80) {
             prizeIndex = 1;
-            prizeAmountUSD = 2 * 10**18; // $2 USDT (26%)
-        } else if (rand < 96) {
+            prizeAmountUSD = 2 * 10**18; // $2 USDT (30%)
+        } else if (rand < 93) {
             prizeIndex = 2;
-            prizeAmountUSD = 4 * 10**18; // $4 USDT (10%)
-        } else {
+            prizeAmountUSD = 3 * 10**18; // $3 USDT (13%)
+        } else if (rand < 98) {
             prizeIndex = 3;
-            prizeAmountUSD = 5 * 10**18; // $5 USDT (4%)
+            prizeAmountUSD = 4 * 10**18; // $4 USDT (5%)
+        } else {
+            prizeIndex = 4;
+            prizeAmountUSD = 5 * 10**18; // $5 USDT (2%)
         }
 
         if (prizeAmountUSD > fomoJackpotPool) {

@@ -5,6 +5,7 @@ import "./LuckyWheel.css";
 const WHEEL_PRIZES = [
   { name: "$1 USDT", color: "#d97706", textColor: "#ffffff", amount: 1 },
   { name: "$2 USDT", color: "#0284c7", textColor: "#ffffff", amount: 2 },
+  { name: "$3 USDT", color: "#16a34a", textColor: "#ffffff", amount: 3 },
   { name: "$4 USDT", color: "#7c3aed", textColor: "#ffffff", amount: 4 },
   { name: "$5 USDT", color: "#dc2626", textColor: "#ffffff", amount: 5 }
 ];
@@ -80,10 +81,11 @@ export default function LuckyWheel({
     // Weighted random outcome matching contract odds
     const r = Math.random() * 100;
     let prizeIdx = 0;
-    if (r < 60) prizeIdx = 0;
-    else if (r < 86) prizeIdx = 1;
-    else if (r < 96) prizeIdx = 2;
-    else prizeIdx = 3;
+    if (r < 50) prizeIdx = 0;
+    else if (r < 80) prizeIdx = 1;
+    else if (r < 93) prizeIdx = 2;
+    else if (r < 98) prizeIdx = 3;
+    else prizeIdx = 4;
 
     const sliceDeg = 360 / WHEEL_PRIZES.length;
     const targetSliceCenter = prizeIdx * sliceDeg + sliceDeg / 2;
