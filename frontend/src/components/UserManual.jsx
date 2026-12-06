@@ -23,15 +23,15 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
       a: "TurboVault Global Protocol (v4.4 — The Royal VIP Edition) is a peer-to-peer (P2P) decentralized mathematical protocol deployed on BNB Chain (BSC). All transactions run purely in USDT (BEP-20) with gas paid in BNB. It features the Royal Crown Throne, Photo-Upload Hub, Smart Compounding loops, and up to 40 levels of matrix generation depth."
     },
     {
-      q: "How does the Live Split work across 10% Admin, 13% Direct, and 77% Balance Pools?",
-      a: "Every package activation ($25 to $1,000) splits on-chain: 10% Hidden Admin Cut to Master Admin Wallet, 90% Community Distribution (13% Instant Fixed Direct Reward + 77% Balance Pools: 30% Daily Growth ROI Pool [23.10% net], 30% Velocity Matrix Level Pool [23.10% net], 25% Globaline Single Line Pool [19.25% net], 10% 3-Direct Fast Cashback [7.70% net], and 5% Jackpot & 1-in-5 Coupon Vault [3.85% net])."
+      q: "How does the Live Split work across the 5 Community Pools?",
+      a: "Every package activation ($25 to $1,000) distributes 100% on-chain across the community: 13% Instant Fixed Direct Reward plus 100% Pool Allocation across 5 specialized pools (30% Daily Growth ROI Pool, 30% Velocity Matrix Level Pool, 25% Globaline Single Line Pool, 10% 3-Direct Fast Cashback, and 5% Jackpot & 1-in-5 Coupon Vault)."
     },
     {
-      q: "How does the Daily Growth ROI Pool (30% | 23.10% Net) operate?",
+      q: "How does the Daily Growth ROI Pool (30%) operate?",
       a: "Passive income up to 200% (2X) Cap. You earn 1.0% daily for the first 10 days. After 10 days, if you have not completed 3 direct referrals, the rate adjusts to 0.5% daily (or stays 1.0% daily with 3+ active directs). ROI withdrawals are always unlocked with a 40% cash / 60% Smart Compounding ratio."
     },
     {
-      q: "What is the Globaline Single Line Pool (25% | 19.25% Net) with Dynamic Compression?",
+      q: "What is the Globaline Single Line Pool (25%) with Dynamic Compression?",
       a: "Every user enters a global single line queue with a 50% Up / 50% Down reach based on package levels: $25 = 5 Up + 5 Down (10), $50 = 7 Up + 8 Down (15), $100 = 10 Up + 10 Down (20), $200 = 12 Up + 13 Down (25), $500 = 15 Up + 15 Down (30), and $1,000 = 20 Up + 20 Down (40 Wallets Max)."
     },
     {
@@ -137,9 +137,9 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
       {/* The 5 Community Pools (100% Live Split) */}
       <section className="five-streams-detail-section">
         <div className="manual-sec-header">
-          <span className="sec-pill">10% Admin · 13% Direct · 77% Pools</span>
-          <h2>The 5 Balance Pools Breakdown (77% Considered 100%)</h2>
-          <p>After 10% Admin Cut and 13% Fixed Direct Reward, the remaining 77% splits across 5 specialized pools:</p>
+          <span className="sec-pill">100% Live Split · 13% Direct + 5 Pools</span>
+          <h2>The 5 Community Pools Breakdown</h2>
+          <p>Every package activation splits transparently across 13% Fixed Direct Reward and 5 specialized community pools:</p>
         </div>
 
         <div className="streams-cards-list">
@@ -147,7 +147,7 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
           <div className="stream-detail-box glass-panel">
             <div className="sdb-top">
               <div className="sdb-badge">POOL 01</div>
-              <span className="sdb-share cyan-gradient-text">30% POOL (23.10% NET)</span>
+              <span className="sdb-share cyan-gradient-text">30% POOL</span>
             </div>
             <h3>Daily Growth ROI Pool (200% Cap)</h3>
             <p>
@@ -163,7 +163,7 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
           <div className="stream-detail-box glass-panel">
             <div className="sdb-top">
               <div className="sdb-badge">POOL 02</div>
-              <span className="sdb-share cyan-gradient-text">30% POOL (23.10% NET)</span>
+              <span className="sdb-share cyan-gradient-text">30% POOL</span>
             </div>
             <h3>Velocity Matrix Level Pool (10-Day Release · 50% Up / 50% Down)</h3>
             <p>
@@ -192,7 +192,7 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
           <div className="stream-detail-box glass-panel">
             <div className="sdb-top">
               <div className="sdb-badge gold">POOL 03</div>
-              <span className="sdb-share gold-gradient-text">25% POOL (19.25% NET)</span>
+              <span className="sdb-share gold-gradient-text">25% POOL</span>
             </div>
             <h3>Globaline Single Line Pool (50% Up + 50% Down)</h3>
             <p>
@@ -204,7 +204,7 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
           <div className="stream-detail-box glass-panel">
             <div className="sdb-top">
               <div className="sdb-badge gold">POOL 04</div>
-              <span className="sdb-share gold-gradient-text">10% POOL (7.70% NET)</span>
+              <span className="sdb-share gold-gradient-text">10% POOL</span>
             </div>
             <h3>3-Direct Fast Cashback (72-Hr Bonus)</h3>
             <p>
@@ -217,7 +217,7 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
           <div className="stream-detail-box glass-panel">
             <div className="sdb-top">
               <div className="sdb-badge">POOL 05</div>
-              <span className="sdb-share cyan-gradient-text">5% POOL (3.85% NET)</span>
+              <span className="sdb-share cyan-gradient-text">5% POOL</span>
             </div>
             <h3>Jackpot & 1-in-5 Coupon Vault (24H Countdown)</h3>
             <p>
