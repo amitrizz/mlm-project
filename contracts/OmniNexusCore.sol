@@ -22,7 +22,7 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
  * 
  * 3. Smart Compounding Engine: Auto-reinvested funds directly add to activePackageUSD,
  *    naturally compounding tier and unlocking deeper matrix levels up to 40 levels.
- * 4. Zero-Leak 300% (3X) Hard-Cap & Re-Birth Loop.
+ * 4. Unlimited Working & Network Earning Engine (200% Passive ROI Cap).
  * 5. 30-Day Speed-Decay & Maintenance Engine.
  * 6. Genesis Admin Triangle (3 Fixed Apex IDs) + Secret Admin Master Wallet.
  */
@@ -665,32 +665,13 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
             return;
         }
 
+        // Unlimited Earning: credit full earned amount without 300% hard-cap
         User storage u = users[_user];
-        uint256 hardCap = u.activePackageUSD * HARD_CAP_MULTIPLIER;
-
-        if (u.totalEarnedUSD + _amount >= hardCap && hardCap > 0) {
-            uint256 eligible = hardCap > u.totalEarnedUSD ? hardCap - u.totalEarnedUSD : 0;
-            uint256 overflow = _amount - eligible;
-
-            if (eligible > 0) {
-                if (_isRoi) u.claimableRoiUSD += eligible;
-                else u.claimableWorkingUSD += eligible;
-                u.totalEarnedUSD = hardCap;
-            }
-
-            if (overflow > 0) {
-                stabilityPool += overflow;
-            }
-
-            u.isHardCapped = true;
-            emit HardCapReached(_user, u.activePackageUSD, u.totalEarnedUSD);
+        u.totalEarnedUSD += _amount;
+        if (_isRoi) {
+            u.claimableRoiUSD += _amount;
         } else {
-            u.totalEarnedUSD += _amount;
-            if (_isRoi) {
-                u.claimableRoiUSD += _amount;
-            } else {
-                u.claimableWorkingUSD += _amount;
-            }
+            u.claimableWorkingUSD += _amount;
         }
     }
 

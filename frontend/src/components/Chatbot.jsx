@@ -63,11 +63,10 @@ const PRESETS = [
     ]
   },
   {
-    q: "What is the 300% Hard-Cap and Re-Birth Loop?",
+    q: "Is there any earning cap or is it Unlimited Earning?",
     answers: [
-      "No-Overflow Rule: Total cumulative earnings from all streams are capped at 300% (3X) of your active package tier. Any overflow diverts to the Stability Pool.",
-      "Re-Birth Loop: Once 3X is reached, your old ID is retired, and the contract deducts the package amount from your final payout to spawn a new Re-Birth ID at the bottom of the Monoline.",
-      "Smart Re-Birth Queue Jump: Leaders with 3+ directs in the last 30 days have their Re-Birth ID pushed into the priority VIP Fast-Track Slot!"
+      "Working & network earnings from Velocity Matrix, Globaline, Cashback, and Spin Wheel are UNLIMITED (no 300% cap!).",
+      "Daily Growth ROI carries a 200% (2X) passive cap, while Smart Compounding auto-reinvests withdrawal portions back into the community pools."
     ]
   },
   {
@@ -124,7 +123,7 @@ export default function Chatbot() {
       const lower = query.toLowerCase();
 
       if (lower.includes("package") || lower.includes("tier") || lower.includes("deposit") || lower.includes("25") || lower.includes("1000")) {
-        botResponse = "TurboVault Global Protocol offers 6 packages: $25, $50, $100, $200, $500, and $1,000 USDT. Each package unlocks 50% Up + 50% Down Globaline reach (from 5 Up+5 Down at $25 up to 20 Up+20 Down at $1,000), 10–40 Matrix levels, 200% (2X) ROI Cap, and 300% (3X) Hard-Cap.";
+        botResponse = "TurboVault Global Protocol offers 6 packages: $25, $50, $100, $200, $500, and $1,000 USDT. Each package unlocks 50% Up + 50% Down Globaline reach (from 5 Up+5 Down at $25 up to 20 Up+20 Down at $1,000), 10–40 Matrix levels, 200% (2X) ROI Cap, and Unlimited Working Earnings!";
       } else if (lower.includes("roi") || lower.includes("quantum") || lower.includes("passive") || lower.includes("1%") || lower.includes("0.5%")) {
         botResponse = "Daily Growth ROI Pool (30% of Balance Pools | 23.10% Net) pays 1.0% daily for the first 10 days, then 0.5% daily if you have fewer than 3 active directs (or 1.0% daily with 3+ directs), up to a 200% (2X) cap! ROI withdrawals are always unlocked at 40% Cash / 60% Smart Compounding.";
       } else if (lower.includes("monoline") || lower.includes("single leg") || lower.includes("nexus") || lower.includes("15")) {
@@ -137,8 +136,8 @@ export default function Chatbot() {
         botResponse = "3-Direct Fast Cashback (10% Pool | 7.70% Net): Sponsor 3 active direct members within 72 hours of your activation to receive an instant 7.70% cashback of your package value!";
       } else if (lower.includes("fomo") || lower.includes("jackpot") || lower.includes("24h")) {
         botResponse = "Jackpot Reward (5% Pool) is a 24-hour countdown pool: 70% is shared equally among the last 50 paid users, and 30% is split among the top 3 direct sponsors of that round!";
-      } else if (lower.includes("hard cap") || lower.includes("rebirth") || lower.includes("re-birth") || lower.includes("300%") || lower.includes("3x")) {
-        botResponse = "Zero-Leak 300% Hard-Cap: When your total income reaches 300% (3X) of your package, your ID retires and auto-spawns a new Re-Birth ID at the bottom of the Monoline (or VIP Fast-Track queue if you have 3+ directs in 30 days).";
+      } else if (lower.includes("hard cap") || lower.includes("rebirth") || lower.includes("re-birth") || lower.includes("300%") || lower.includes("3x") || lower.includes("unlimited")) {
+        botResponse = "Unlimited Working Earnings: Velocity Matrix, Globaline, Cashback, and Spin Wheel earnings have NO 300% hard-cap — you can earn unlimited! Only Daily Growth ROI has a 200% (2X) passive cap.";
       } else if (lower.includes("withdraw") || lower.includes("payout") || lower.includes("min") || lower.includes("5")) {
         botResponse = "Global minimum withdrawal is $5 USDT. ROI withdrawals are always unlocked (40% Cash / 60% Re-invest). Working network earnings are locked until you have 3 direct referrals, unlocking at 70% Cash / 30% Re-invest.";
       } else if (lower.includes("security") || lower.includes("contract") || lower.includes("audit") || lower.includes("safety")) {

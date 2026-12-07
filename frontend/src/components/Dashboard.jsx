@@ -178,29 +178,25 @@ export default function Dashboard({
         </div>
       </div>
 
-      {/* 300% (3X) Hard-Cap Earning Gauge Bar */}
+      {/* Unlimited Earning & Smart Compounding Gauge */}
       {isRegistered && (
         <div className="hardcap-gauge-card glass-panel">
           <div className="hc-header">
             <div className="hc-title-box">
-              <span className="hc-pill gold-gradient-text">ZERO-LEAK SAFEGUARD</span>
-              <h4>300% (3X) HARD-CAP & RE-BIRTH ENGINE</h4>
+              <span className="hc-pill gold-gradient-text">NO WORKING CAP</span>
+              <h4>UNLIMITED EARNING &amp; SMART COMPOUNDING</h4>
             </div>
             <div className="hc-stats">
-              <span>Earned: <strong>${totalEarned.toFixed(2)}</strong> / ${hardCap3X.toFixed(2)} USDT</span>
-              <span className="gold-gradient-text">({hardCapPercent.toFixed(1)}%)</span>
+              <span>Earned: <strong>${totalEarned.toFixed(2)} USDT</strong> / <strong className="green-txt">∞ UNLIMITED</strong></span>
             </div>
           </div>
           <div className="hc-progress-track">
-            <div className="hc-progress-bar" style={{ width: `${hardCapPercent}%` }}></div>
+            <div className="hc-progress-bar" style={{ width: `${Math.min(100, Math.max(15, hardCapPercent))}%` }}></div>
           </div>
           <div className="hc-footer">
             <small>
-              Upon reaching 300% ($ {hardCap3X} USDT), your ID is retired and an automatic <strong>Re-Birth ID</strong> spawns at the bottom of the Global Monoline.
+              Working &amp; network earnings from Velocity Matrix, Globaline, Cashback &amp; Spin Wheel are <strong>UNLIMITED</strong> (Daily ROI carries a 200% passive cap).
             </small>
-            {userData?.isHardCapped && (
-              <span className="cap-reached-alert"><AlertTriangle size={14} /> 3X Cap Reached: Re-Birth Ready</span>
-            )}
           </div>
         </div>
       )}

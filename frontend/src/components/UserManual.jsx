@@ -43,8 +43,8 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
       a: "A unique VIP Hall of Fame where the Rank #1 leader is crowned Emperor with a glowing Golden Royal Crown and VIP frame. Every leader can upload their profile photo or team logo to shine live on the global leaderboard alongside their rank."
     },
     {
-      q: "What are the 300% Hard-Cap and Smart Compounding Loop rules?",
-      a: "Total cumulative income from all streams is capped at 300% (3X) of your active package tier. The auto-reinvested portion adds directly into your active package, automatically upgrading you to higher tiers (unlocking deeper matrix levels up to 40 levels) without spending fresh money."
+      q: "What are the Unlimited Earning and Smart Compounding rules?",
+      a: "Total working and network earnings from Velocity Matrix, Globaline, Cashback, and Jackpot Spin Wheel are UNLIMITED (no 300% cap!), while Daily Growth ROI carries a 200% (2X) passive cap. The auto-reinvested Smart Compounding portion adds directly into your active package, automatically expanding your earning power without spending fresh money."
     },
     {
       q: "What are the Withdrawal Rules and 30-Day Speed-Decay Engine?",

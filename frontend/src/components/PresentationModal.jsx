@@ -248,25 +248,25 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
             </div>
           )}
 
-          {/* SLIDE 8: 300% HARD-CAP & RE-BIRTH LOOP */}
+          {/* SLIDE 8: UNLIMITED EARNING & SMART COMPOUNDING */}
           {currentSlide === 8 && (
             <div className="slide-card">
-              <div className="slide-badge">ZERO-LEAK SECURITY</div>
-              <h2 className="slide-title">300% HARD-CAP & RE-BIRTH LOOP</h2>
-              <p className="slide-desc">System immortality through automated capital recycling:</p>
+              <div className="slide-badge">UNLIMITED GROWTH</div>
+              <h2 className="slide-title">UNLIMITED EARNING & SMART COMPOUNDING</h2>
+              <p className="slide-desc">Uncapped network &amp; working income with automated compounding:</p>
               <div className="hardcap-visual glass-panel">
                 <div className="cap-bar-wrap">
-                  <span className="cap-lbl">EARNING PROGRESS TOWARDS 300% (3X) HARD-CAP</span>
+                  <span className="cap-lbl">WORKING &amp; NETWORK EARNINGS: ∞ UNLIMITED</span>
                   <div className="cap-bar"><div className="cap-fill" style={{ width: '100%' }}></div></div>
                 </div>
                 <div className="cap-rules-grid">
                   <div className="cr-item">
-                    <h4>No-Overflow Rule</h4>
-                    <p>Total cumulative income from all streams hard-caps at 300% (3X) of active package. Overflow diverts to Stability Pool.</p>
+                    <h4>Unlimited Working Income</h4>
+                    <p>Velocity Matrix, Globaline, 3-Direct Cashback &amp; Free Wheel earnings have NO 300% cap — earn unlimited!</p>
                   </div>
                   <div className="cr-item">
-                    <h4>Re-Birth Loop</h4>
-                    <p>Old ID freezes and retires upon 3X. Contract deducts package amount from final payout to spawn a fresh Re-Birth ID!</p>
+                    <h4>Smart Compounding</h4>
+                    <p>Auto-reinvested withdrawal portions compound back into the 5 pools to sustain perpetual community payouts!</p>
                   </div>
                 </div>
               </div>

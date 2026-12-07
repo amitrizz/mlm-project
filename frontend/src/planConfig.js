@@ -214,11 +214,11 @@ export const ROYAL_RANKS = [
   }
 ];
 
-// 300% (3X) Hard-Cap & Zero-Leak Rules
+// Unlimited Working & Network Earning Rules (200% Passive ROI Cap)
 export const HARD_CAP_RULES = {
-  multiplier: 3, // 300%
-  overflowAction: "Directs to System Stability Pool",
-  rebirthAction: "Old ID retires; new Re-Birth ID spawned at bottom of Globaline (VIP Fast-Track for active leaders)"
+  multiplier: null, // Unlimited Working Earnings
+  overflowAction: "Unlimited Working & Network Earning",
+  rebirthAction: "Smart Compounding auto-reinvests withdrawal portions into the 5 community pools"
 };
 
 // Withdrawal & Reinvestment Rules
