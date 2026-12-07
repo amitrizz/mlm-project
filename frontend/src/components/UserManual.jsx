@@ -28,7 +28,7 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
     },
     {
       q: "How does the Daily Growth ROI Pool (30%) operate?",
-      a: "Passive income up to 200% (2X) Cap. You earn 1.0% daily for the first 10 days. After 10 days, if you have not completed 3 direct referrals, the rate adjusts to 0.5% daily (or stays 1.0% daily with 3+ active directs). ROI withdrawals are always unlocked with a 40% cash / 60% Smart Compounding ratio."
+      a: "Unlimited passive income. You earn 1.0% daily for the first 10 days. After 10 days, if you have not completed 3 direct referrals, the rate adjusts to 0.5% daily (or stays 1.0% daily with 3+ active directs). ROI withdrawals are always unlocked with a 40% cash / 60% Smart Compounding ratio."
     },
     {
       q: "What is the Globaline Single Line Pool (25%) with Dynamic Compression?",
@@ -44,7 +44,7 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
     },
     {
       q: "What are the Unlimited Earning and Smart Compounding rules?",
-      a: "Total working and network earnings from Velocity Matrix, Globaline, Cashback, and Jackpot Spin Wheel are UNLIMITED (no 300% cap!), while Daily Growth ROI carries a 200% (2X) passive cap. The auto-reinvested Smart Compounding portion adds directly into your active package, automatically expanding your earning power without spending fresh money."
+      a: "Total earnings from all streams (Daily Growth ROI, Velocity Matrix, Globaline, Cashback, and Jackpot Spin Wheel) are UNLIMITED with no 200% or 300% cap. The auto-reinvested Smart Compounding portion adds directly into your active package, automatically expanding your earning power without spending fresh money."
     },
     {
       q: "What are the Withdrawal Rules and 30-Day Speed-Decay Engine?",
@@ -149,9 +149,9 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
               <div className="sdb-badge">POOL 01</div>
               <span className="sdb-share cyan-gradient-text">30% POOL</span>
             </div>
-            <h3>Daily Growth ROI Pool (200% Cap)</h3>
+            <h3>Daily Growth ROI Pool</h3>
             <p>
-              Passive income up to <strong>200% (2X) Cap</strong>. Earn <strong>1.0% daily for the first 10 days</strong>; 
+              Unlimited passive income. Earn <strong>1.0% daily for the first 10 days</strong>; 
               after 10 days, if you have fewer than 3 direct referrals, the rate becomes <strong>0.5% daily</strong> (or continues at <strong>1.0% daily</strong> with 3+ directs).
             </p>
             <div className="sdb-highlight glass-panel">

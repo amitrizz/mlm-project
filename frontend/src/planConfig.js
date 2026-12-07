@@ -73,8 +73,8 @@ export const COMMUNITY_POOLS = [
     name: "Daily Growth ROI Pool",
     splitPct: 30,
     netPct: 23.10,
-    capMultiplier: 2.0, // 200% (2X)
-    description: "Passive income up to 200% (2X) Cap. First 10 days 1% daily, then 0.5% daily if < 3 directs (or 1% daily with 3+ directs).",
+    capMultiplier: null, // Unlimited
+    description: "Unlimited passive income. First 10 days 1% daily, then 0.5% daily if < 3 directs (or 1% daily with 3+ directs).",
     rules: {
       initialDailyRate: 1.0,
       initialDays: 10,
@@ -214,7 +214,7 @@ export const ROYAL_RANKS = [
   }
 ];
 
-// Unlimited Working & Network Earning Rules (200% Passive ROI Cap)
+// Unlimited Earning Rules (No 200% / 300% Cap)
 export const HARD_CAP_RULES = {
   multiplier: null, // Unlimited Working Earnings
   overflowAction: "Unlimited Working & Network Earning",

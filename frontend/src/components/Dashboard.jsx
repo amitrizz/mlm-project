@@ -195,7 +195,7 @@ export default function Dashboard({
           </div>
           <div className="hc-footer">
             <small>
-              Working &amp; network earnings from Velocity Matrix, Globaline, Cashback &amp; Spin Wheel are <strong>UNLIMITED</strong> (Daily ROI carries a 200% passive cap).
+              All earnings from Daily Growth ROI, Velocity Matrix, Globaline, Cashback &amp; Spin Wheel are <strong>UNLIMITED</strong>!
             </small>
           </div>
         </div>

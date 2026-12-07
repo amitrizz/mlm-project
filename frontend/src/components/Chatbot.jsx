@@ -13,9 +13,9 @@ const PRESETS = [
     ]
   },
   {
-    q: "How does the Daily Growth ROI Pool (30% | 23.10% Net) work?",
+    q: "How does the Daily Growth ROI Pool (30%) work?",
     answers: [
-      "Daily Growth ROI Pool is a passive yield pool up to 200% (2X) Cap. You earn 1.0% daily for the first 10 days.",
+      "Daily Growth ROI Pool is an unlimited passive yield pool. You earn 1.0% daily for the first 10 days.",
       "After 10 days, if you have not completed 3 direct referrals, the rate adjusts to 0.5% daily (or continues at 1.0% daily with 3+ active directs).",
       "Withdrawal Terms: ROI withdrawals are ALWAYS unlocked with ZERO direct sponsor condition. The withdrawal ratio is 40% Cash sent to your wallet and 60% Smart Compounding.",
       "Minimum withdrawal is strictly $5 USDT, processed on-chain in real-time."
@@ -65,8 +65,8 @@ const PRESETS = [
   {
     q: "Is there any earning cap or is it Unlimited Earning?",
     answers: [
-      "Working & network earnings from Velocity Matrix, Globaline, Cashback, and Spin Wheel are UNLIMITED (no 300% cap!).",
-      "Daily Growth ROI carries a 200% (2X) passive cap, while Smart Compounding auto-reinvests withdrawal portions back into the community pools."
+      "All earnings from Daily Growth ROI, Velocity Matrix, Globaline, Cashback, and Spin Wheel are UNLIMITED (no 200% or 300% cap!).",
+      "Smart Compounding auto-reinvests withdrawal portions back into the community pools to sustain perpetual payouts."
     ]
   },
   {
@@ -123,9 +123,9 @@ export default function Chatbot() {
       const lower = query.toLowerCase();
 
       if (lower.includes("package") || lower.includes("tier") || lower.includes("deposit") || lower.includes("25") || lower.includes("1000")) {
-        botResponse = "TurboVault Global Protocol offers 6 packages: $25, $50, $100, $200, $500, and $1,000 USDT. Each package unlocks 50% Up + 50% Down Globaline reach (from 5 Up+5 Down at $25 up to 20 Up+20 Down at $1,000), 10–40 Matrix levels, 200% (2X) ROI Cap, and Unlimited Working Earnings!";
+        botResponse = "TurboVault Global Protocol offers 6 packages: $25, $50, $100, $200, $500, and $1,000 USDT. Each package unlocks 50% Up + 50% Down Globaline reach (from 5 Up+5 Down at $25 up to 20 Up+20 Down at $1,000), 10–40 Matrix levels, and Unlimited Earnings!";
       } else if (lower.includes("roi") || lower.includes("quantum") || lower.includes("passive") || lower.includes("1%") || lower.includes("0.5%")) {
-        botResponse = "Daily Growth ROI Pool (30% of Balance Pools | 23.10% Net) pays 1.0% daily for the first 10 days, then 0.5% daily if you have fewer than 3 active directs (or 1.0% daily with 3+ directs), up to a 200% (2X) cap! ROI withdrawals are always unlocked at 40% Cash / 60% Smart Compounding.";
+        botResponse = "Daily Growth ROI Pool (30%) pays 1.0% daily for the first 10 days, then 0.5% daily if you have fewer than 3 active directs (or 1.0% daily with 3+ directs) with Unlimited Earning! ROI withdrawals are always unlocked at 40% Cash / 60% Smart Compounding.";
       } else if (lower.includes("monoline") || lower.includes("single leg") || lower.includes("nexus") || lower.includes("15")) {
         botResponse = "Globaline Single Line Pool (25% of Balance Pools | 19.25% Net) pays system-wide yield with 50% Up + 50% Down reach based on package levels: $25 (5 Up+5 Down), $50 (7 Up+8 Down), $100 (10 Up+10 Down), $200 (12 Up+13 Down), $500 (15 Up+15 Down), and $1,000 (20 Up+20 Down Max).";
       } else if (lower.includes("velocity") || lower.includes("level") || lower.includes("unilevel") || lower.includes("generation") || lower.includes("13%") || lower.includes("matrix")) {
@@ -137,7 +137,7 @@ export default function Chatbot() {
       } else if (lower.includes("fomo") || lower.includes("jackpot") || lower.includes("24h")) {
         botResponse = "Jackpot Reward (5% Pool) is a 24-hour countdown pool: 70% is shared equally among the last 50 paid users, and 30% is split among the top 3 direct sponsors of that round!";
       } else if (lower.includes("hard cap") || lower.includes("rebirth") || lower.includes("re-birth") || lower.includes("300%") || lower.includes("3x") || lower.includes("unlimited")) {
-        botResponse = "Unlimited Working Earnings: Velocity Matrix, Globaline, Cashback, and Spin Wheel earnings have NO 300% hard-cap — you can earn unlimited! Only Daily Growth ROI has a 200% (2X) passive cap.";
+        botResponse = "Unlimited Earnings: All earnings from Daily Growth ROI, Velocity Matrix, Globaline, Cashback, and Spin Wheel have NO 200% or 300% cap — you can earn unlimited!";
       } else if (lower.includes("withdraw") || lower.includes("payout") || lower.includes("min") || lower.includes("5")) {
         botResponse = "Global minimum withdrawal is $5 USDT. ROI withdrawals are always unlocked (40% Cash / 60% Re-invest). Working network earnings are locked until you have 3 direct referrals, unlocking at 70% Cash / 30% Re-invest.";
       } else if (lower.includes("security") || lower.includes("contract") || lower.includes("audit") || lower.includes("safety")) {

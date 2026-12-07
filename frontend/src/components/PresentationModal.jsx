@@ -91,7 +91,7 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
                 <div className="pool-overview-card glass-panel">
                   <span className="p-share cyan-gradient-text">30% (23.1% Net)</span>
                   <h4>1. Daily Growth ROI Pool</h4>
-                  <p>Passive income up to 200% (2X) Cap. First 10 days 1% daily, then 0.5% daily if &lt; 3 directs (1% with 3+ directs).</p>
+                  <p>Unlimited passive income. First 10 days 1% daily, then 0.5% daily if &lt; 3 directs (1% with 3+ directs).</p>
                 </div>
                 <div className="pool-overview-card glass-panel">
                   <span className="p-share cyan-gradient-text">30% (23.1% Net)</span>
@@ -122,7 +122,7 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
             <div className="slide-card">
               <div className="slide-badge">POOL 01</div>
               <h2 className="slide-title">DAILY GROWTH ROI POOL (30% | 23.1% NET)</h2>
-              <p className="slide-desc">Global passive yield up to 200% (2X) Cap:</p>
+              <p className="slide-desc">Unlimited global passive yield:</p>
               <div className="roi-breakdown-box glass-panel">
                 <div className="roi-phase-card">
                   <span className="phase-lbl cyan-gradient-text">DAYS 1 – 10</span>

@@ -14,7 +14,7 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
  * 2. 90% Community Distribution:
  *    - 13% Direct Reward (One-Time Fixed to direct sponsor)
  *    - 77% Balance Pools (Considered 100% of Pool Base):
- *      - Pool 1: ROI Pool: 30% (200% Cap, 1% first 10 days, 0.5% after if < 3 directs, 1% if >= 3 directs)
+ *      - Pool 1: Daily Growth ROI Pool: 30% (Unlimited, 1% first 10 days, 0.5% after if < 3 directs, 1% if >= 3 directs)
  *      - Pool 2: Matrix Level Pool: 30% (Package-wise Depth: 10 to 40 Levels Deep)
  *      - Pool 3: Globaline Daily Pool: 25% (15 Active Uplines + 10 Active Downlines @ 1% each = 25 wallets)
  *      - Pool 4: Cashback (72-Hr Bonus): 10% (3 directs in 72h = 7.70% instant cashback, or Airdrop Pool)
@@ -22,7 +22,7 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
  * 
  * 3. Smart Compounding Engine: Auto-reinvested funds directly add to activePackageUSD,
  *    naturally compounding tier and unlocking deeper matrix levels up to 40 levels.
- * 4. Unlimited Working & Network Earning Engine (200% Passive ROI Cap).
+ * 4. Unlimited Earning Engine across all pools (Daily ROI + Working + Network).
  * 5. 30-Day Speed-Decay & Maintenance Engine.
  * 6. Genesis Admin Triangle (3 Fixed Apex IDs) + Secret Admin Master Wallet.
  */
@@ -546,14 +546,11 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     }
 
     /**
-     * @notice Quantum Genesis ROI pending view (2X passive cap)
+     * @notice Daily Growth ROI pending view (Unlimited)
      */
     function getPendingQuantumRoi(address _user) public view returns (uint256) {
         User storage u = users[_user];
-        if (u.activePackageUSD == 0 || u.isHardCapped) return 0;
-
-        uint256 maxRoiUSD = u.activePackageUSD * ROI_CAP_MULTIPLIER;
-        if (u.roiAccruedUSD >= maxRoiUSD) return 0;
+        if (u.activePackageUSD == 0) return 0;
 
         uint256 timeElapsed = block.timestamp - u.lastRoiClaimTimestamp;
         if (timeElapsed == 0) return 0;
@@ -568,9 +565,6 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         }
 
         uint256 accrued = (dailyYield * timeElapsed) / 1 days;
-        if (u.roiAccruedUSD + accrued > maxRoiUSD) {
-            accrued = maxRoiUSD - u.roiAccruedUSD;
-        }
         return accrued;
     }
 
