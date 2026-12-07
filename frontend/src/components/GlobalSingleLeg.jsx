@@ -93,7 +93,7 @@ export default function GlobalSingleLeg({
       <div className="stream-header-card glass-panel">
         <div className="sh-top">
           <div className="sh-title-box">
-            <span className="sh-pill gold-gradient-text">POOL 03 (25% OF 77% · 19.25% NET)</span>
+            <span className="sh-pill gold-gradient-text">POOL 03 (23% LIVE P2P SPLIT)</span>
             <h2>GLOBALINE SINGLE LINE POOL</h2>
             <p>50% Up + 50% Down of Package Levels with Dynamic Compression ($25 = 5 Up/5 Down, $50 = 7 Up/8 Down, up to $1,000 = 20 Up/20 Down).</p>
           </div>
