@@ -28,8 +28,8 @@ export default function Dashboard({
   const [sponsorInput, setSponsorInput] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // 10-Minute Ghost Position Timer (09:59 Reverse Countdown for unactivated wallets)
-  const [ghostSeconds, setGhostSeconds] = useState(599); // 9m 59s
+  // 2h 15m Ghost Position Timer (02:15:00 Reverse Countdown for unactivated wallets)
+  const [ghostSeconds, setGhostSeconds] = useState(8100); // 2h 15m (8100s)
 
   // Auto-detect sponsor from URL query (?ref=0x...)
   useEffect(() => {
@@ -50,9 +50,10 @@ export default function Dashboard({
   }, []);
 
   const formatTimer = (secs) => {
-    const m = Math.floor(secs / 60);
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
     const s = secs % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
   const referralUrl = typeof window !== 'undefined' && address 

@@ -99,7 +99,7 @@ export default function RoyalCrownLeaderboard({
         name: "Apex Master Genesis #1",
         fullWallet: GENESIS_ADMIN_TRIANGLE[0]?.address || "0x89A38F7b3C4A51D1922cCd3c706f9A6811111111",
         wallet: GENESIS_ADMIN_TRIANGLE[0]?.address ? `${GENESIS_ADMIN_TRIANGLE[0].address.slice(0, 6)}...${GENESIS_ADMIN_TRIANGLE[0].address.slice(-4)}` : "0x89A3...1111",
-        directs: 48,
+        directs: 3,
         teamVolume: Math.round(protocolVolume * 0.45),
         earnings: Math.round(protocolVolume * 0.145),
         avatar: null,
@@ -331,10 +331,6 @@ export default function RoyalCrownLeaderboard({
               <div className="em-box glass-panel">
                 <span className="em-lbl">Lifetime Payout:</span>
                 <strong className="em-val green-txt">${emperor.earnings.toLocaleString()} USDT</strong>
-              </div>
-              <div className="em-box glass-panel">
-                <span className="em-lbl">Master Royalty:</span>
-                <strong className="em-val gold-gradient-text">10% LIFETIME</strong>
               </div>
             </div>
           </div>
