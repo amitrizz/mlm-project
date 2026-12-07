@@ -246,10 +246,6 @@ export default function RoyalCrownLeaderboard({
               <strong className="gold-gradient-text">👑 Apex Emperor Throne</strong>
             </div>
             <div className="rs-item">
-              <span className="rs-lbl">Admin Infinity Royalty:</span>
-              <strong className="cyan-gradient-text">10% Master Channel (26+ Directs)</strong>
-            </div>
-            <div className="rs-item">
               <span className="rs-lbl">Active Protocol Depth:</span>
               <strong className="green-txt">Up to 40 Levels Deep</strong>
             </div>
