@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 
 import { ERC20_ABI, SOVEREIGN_CORE_ABI, ALTRUVA_CORE_ABI, OMNI_NEXUS_CORE_ABI } from './abis';
-import addresses from './addresses';
+import addresses, { ADMIN_WALLETS } from './addresses';
 import { PROTOCOL_NAME, PROTOCOL_EDITION, PROTOCOL_FULL_NAME } from './planConfig';
 
 import AltruvaLogo from './components/AltruvaLogo';
@@ -66,7 +66,11 @@ export default function App() {
     };
   }, [mobileMenuOpen]);
 
-  const isAdminUser = Boolean(address && adminWallets.includes(address.toLowerCase()));
+  const isAdminUser = Boolean(
+    address &&
+      (ADMIN_WALLETS.includes(address.toLowerCase()) ||
+        adminWallets.includes(address.toLowerCase()))
+  );
 
   const showToast = (msg) => {
     setToastMessage(msg);
