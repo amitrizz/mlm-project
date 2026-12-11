@@ -4,7 +4,7 @@ import {
   ShieldCheck, Wallet, Users, TrendingUp, RefreshCw, ExternalLink,
   Copy, Check, Activity, Layers, DollarSign, Clock, Search, ArrowUpRight
 } from 'lucide-react';
-import addresses from '../addresses.json';
+import addresses from '../addresses';
 import { OMNI_NEXUS_CORE_ABI, ERC20_ABI } from '../abis';
 
 const PUBLIC_RPC = 'https://bsc-testnet-rpc.publicnode.com';

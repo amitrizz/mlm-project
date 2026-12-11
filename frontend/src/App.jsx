@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 
 import { ERC20_ABI, SOVEREIGN_CORE_ABI, ALTRUVA_CORE_ABI, OMNI_NEXUS_CORE_ABI } from './abis';
-import addresses from './addresses.json';
+import addresses from './addresses';
 import { PROTOCOL_NAME, PROTOCOL_EDITION, PROTOCOL_FULL_NAME } from './planConfig';
 
 import AltruvaLogo from './components/AltruvaLogo';

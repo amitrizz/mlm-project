@@ -1,5 +1,5 @@
 import { ethers } from "ethers";
-import addresses from "../addresses.json";
+import addresses from "../addresses";
 
 const DEFAULT_RPCS = [
   import.meta.env.VITE_BSC_TESTNET_RPC,
