@@ -336,30 +336,30 @@ body {
 .mobile-drawer-head {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  width: 100%;
   margin-bottom: 14px;
-  padding-right: 24px;
+  padding-right: 0;
 }
 
 .mobile-drawer-logo {
   width: 100%;
-  max-width: 230px;
+  max-width: none;
   height: auto;
-  max-height: 66px;
-  object-fit: contain;
-  object-position: left;
-  border-radius: 10px;
+  display: block;
+  object-fit: cover;
+  border-radius: 12px;
 }
 
 .mobile-drawer-close {
   position: absolute;
   top: 10px;
   right: 10px;
+  z-index: 2;
   width: 30px;
   height: 30px;
   border: 0;
   border-radius: 50%;
-  background: transparent;
+  background: rgba(7, 14, 34, 0.55);
   color: #8d9bc0;
   font-size: 22px;
   line-height: 1;
