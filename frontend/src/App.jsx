@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
-import { useAccount, useWalletClient, useSwitchChain } from 'wagmi';
+import { useAccount, useWalletClient, useSwitchChain, useDisconnect } from 'wagmi';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { 
   LayoutDashboard, Users, Layers, Award, Gift, ArrowUpRight, 
@@ -29,6 +29,7 @@ export default function App() {
   const { address, isConnected, chainId } = useAccount();
   const { data: walletClient } = useWalletClient();
   const { switchChain } = useSwitchChain();
+  const { disconnect } = useDisconnect();
 
   const [activeTab, setActiveTab] = useState('manual');
   const [usdtBalance, setUsdtBalance] = useState('0.00');
@@ -46,6 +47,18 @@ export default function App() {
   const [faucetLoading, setFaucetLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    if (mobileMenuOpen) document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -528,12 +541,24 @@ export default function App() {
       {/* Top Navbar */}
       <nav className="altruva-navbar glass-panel">
         <div className="nav-container">
-          {/* Brand */}
-          <div className="nav-brand" onClick={() => setActiveTab(isConnected ? 'dashboard' : 'manual')}>
-            <AltruvaLogo size={36} />
-            <div className="brand-text-box">
-              <span className="brand-name">TURBOVAULT GLOBAL</span>
-              <span className="brand-sub">PROTOCOL v4.4 · THE ROYAL VIP EDITION</span>
+          {/* Mobile Left Hamburger + Brand */}
+          <div className="nav-left-group">
+            <button
+              className="mobile-hamburger mobile-only"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
+              aria-controls="mobile-drawer"
+              aria-expanded={mobileMenuOpen}
+            >
+              <span></span><span></span><span></span>
+            </button>
+
+            <div className="nav-brand" onClick={() => setActiveTab(isConnected ? 'dashboard' : 'manual')}>
+              <AltruvaLogo size={36} />
+              <div className="brand-text-box">
+                <span className="brand-name">TURBOVAULT GLOBAL</span>
+                <span className="brand-sub">PROTOCOL v4.4 · THE ROYAL VIP EDITION</span>
+              </div>
             </div>
           </div>
 
@@ -619,57 +644,139 @@ export default function App() {
                 accountStatus={{ smallScreen: 'address', largeScreen: 'full' }} 
               />
             </div>
-
-            <button 
-              className="mobile-hamburger mobile-only"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
           </div>
         </div>
-
-        {/* Mobile Dropdown Menu */}
-        {mobileMenuOpen && (
-          <div className="mobile-dropdown glass-panel mobile-only">
-            {isConnected ? (
-              <>
-                <button onClick={() => { setActiveTab('dashboard'); setMobileMenuOpen(false); }}>
-                  📊 Dashboard
-                </button>
-                <button onClick={() => { setActiveTab('throne'); setMobileMenuOpen(false); }}>
-                  👑 Royal Throne & Photo Hub
-                </button>
-                <button onClick={() => { handleClaimFreeUSDT(); setMobileMenuOpen(false); }}>
-                  🎁 Claim 100 Free USDT (BNB Test)
-                </button>
-                <button onClick={() => { setActiveTab('singleLeg'); setMobileMenuOpen(false); }}>
-                  👥 Globaline Nexus Grid (30%)
-                </button>
-                <button onClick={() => { setActiveTab('binary'); setMobileMenuOpen(false); }}>
-                  ⚡ Velocity Matrix (40 Levels)
-                </button>
-                <button onClick={() => { setActiveTab('leadership'); setMobileMenuOpen(false); }}>
-                  🎁 Cashback Reward (15%)
-                </button>
-                <button onClick={() => { setActiveTab('manual'); setMobileMenuOpen(false); }}>
-                  📖 Protocol Blueprint
-                </button>
-                <button onClick={() => { setIsWithdrawOpen(true); setMobileMenuOpen(false); }}>
-                  🔄 Withdraw ($5 Min)
-                </button>
-              </>
-            ) : (
-              <>
-                <button onClick={() => { setActiveTab('manual'); setMobileMenuOpen(false); }}>
-                  📖 Protocol Blueprint & Manual
-                </button>
-              </>
-            )}
-          </div>
-        )}
       </nav>
+
+      {/* Mobile Slide-In Side Drawer */}
+      <div
+        className={`mobile-drawer-overlay mobile-only ${mobileMenuOpen ? 'open' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+      />
+      <aside
+        id="mobile-drawer"
+        className={`mobile-drawer mobile-only ${mobileMenuOpen ? 'open' : ''}`}
+        aria-label="Main menu"
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div className="mobile-drawer-head">
+          <img className="mobile-drawer-logo" src="/header/logo.png" alt="TurboVault Global" />
+          <button
+            className="mobile-drawer-close"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close menu"
+          >
+            &times;
+          </button>
+        </div>
+
+        <ul className="mobile-drawer-nav">
+          {isConnected ? (
+            <>
+              <li>
+                <button
+                  className={activeTab === 'dashboard' ? 'active' : ''}
+                  onClick={() => { setActiveTab('dashboard'); setMobileMenuOpen(false); }}
+                >
+                  <img src="/header/overview.png" alt="" />
+                  <span>Overview</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  className={activeTab === 'throne' ? 'active' : ''}
+                  onClick={() => { setActiveTab('throne'); setMobileMenuOpen(false); }}
+                >
+                  <img src="/header/crown.png" alt="" />
+                  <span>Royal Throne &amp; Photo Hub</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  className={activeTab === 'leadership' ? 'active' : ''}
+                  onClick={() => { setActiveTab('leadership'); setMobileMenuOpen(false); }}
+                >
+                  <img src="/header/trophy.png" alt="" />
+                  <span>Rewards</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  className={activeTab === 'singleLeg' ? 'active' : ''}
+                  onClick={() => { setActiveTab('singleLeg'); setMobileMenuOpen(false); }}
+                >
+                  <img src="/header/globe.png" alt="" />
+                  <span>Globaline Nexus Grid</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  className={activeTab === 'binary' ? 'active' : ''}
+                  onClick={() => { setActiveTab('binary'); setMobileMenuOpen(false); }}
+                >
+                  <img src="/header/pyramid.png" alt="" />
+                  <span>Velocity Matrix (40 Levels)</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  className={activeTab === 'manual' ? 'active' : ''}
+                  onClick={() => { setActiveTab('manual'); setMobileMenuOpen(false); }}
+                >
+                  <img src="/header/book.png" alt="" />
+                  <span>Protocol Blueprint</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => { setIsWithdrawOpen(true); setMobileMenuOpen(false); }}
+                >
+                  <img src="/header/withdraw.png" alt="" />
+                  <span>Withdraw</span>
+                </button>
+              </li>
+              <li className="sep" role="separator" />
+              <li>
+                <button
+                  className="logout"
+                  onClick={() => { disconnect(); setMobileMenuOpen(false); }}
+                >
+                  <img src="/header/logout.png" alt="" />
+                  <span>Logout</span>
+                </button>
+              </li>
+            </>
+          ) : (
+            <>
+              <li>
+                <button
+                  className={activeTab === 'manual' ? 'active' : ''}
+                  onClick={() => { setActiveTab('manual'); setMobileMenuOpen(false); }}
+                >
+                  <img src="/header/book.png" alt="" />
+                  <span>Protocol Blueprint</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    const btn = document.querySelector('[data-testid="rk-connect-button"]');
+                    if (btn) btn.click();
+                  }}
+                >
+                  <img src="/header/overview.png" alt="" />
+                  <span>Connect Wallet</span>
+                </button>
+              </li>
+            </>
+          )}
+        </ul>
+
+        <div className="mobile-drawer-foot">
+          SECURE WEB3 PROTOCOL<br />TURBOVAULTGLOBAL.LIVE &copy; 2026
+        </div>
+      </aside>
 
       {/* Network Alert Banner */}
       {isConnected && chainId && chainId !== 97 && chainId !== 56 && (

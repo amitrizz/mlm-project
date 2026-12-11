@@ -253,37 +253,189 @@ body {
   cursor: not-allowed;
 }
 
-.mobile-hamburger {
-  background: transparent;
-  border: none;
-  color: #fff;
-  cursor: pointer;
-  padding: 6px;
+.nav-left-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
-.mobile-dropdown {
-  position: absolute;
-  top: 100%;
+.mobile-hamburger {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid #2b3a63;
+  background: #1a2540;
+  display: grid;
+  place-content: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.mobile-hamburger span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: #ffc83d;
+  border-radius: 2px;
+}
+
+/* Mobile Slide-In Side Drawer */
+.mobile-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 5, 15, 0.7);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0.25s;
+  z-index: 990;
+}
+
+.mobile-drawer-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.mobile-drawer {
+  position: fixed;
+  top: 0;
   left: 0;
-  width: 100%;
-  background: #060e26;
-  border-top: 1px solid var(--cyan-border);
-  padding: 15px;
+  bottom: 0;
+  width: min(84vw, 320px);
+  z-index: 1000;
+  transform: translateX(-105%);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: linear-gradient(180deg, #0d1938, #08112a);
+  border: 2px solid #f08a24;
+  border-left: 0;
+  border-radius: 0 24px 24px 0;
+  box-shadow: 0 0 28px rgba(240, 138, 36, 0.35), inset 0 0 22px rgba(240, 138, 36, 0.12);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 14px 14px;
+  overflow-y: auto;
+}
+
+.mobile-drawer.open {
+  transform: none;
+}
+
+.mobile-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.mobile-drawer-logo {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  max-height: 58px;
+  width: auto;
+  object-fit: contain;
+  object-position: left;
+  border-radius: 10px;
+}
+
+.mobile-drawer-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #7f8db0;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mobile-drawer-close:hover {
+  color: #fff;
+}
+
+.mobile-drawer-nav {
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 0;
+  margin: 0;
 }
 
-.mobile-dropdown button {
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.08);
-  color: #fff;
-  padding: 12px;
-  border-radius: 8px;
-  font-size: 0.95rem;
+.mobile-drawer-nav button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  min-height: 56px;
+  background: linear-gradient(180deg, #25314f, #1a2540);
+  border: 1px solid #33426b;
+  border-radius: 14px;
+  color: #eaf1ff;
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.2;
   text-align: left;
   cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.mobile-drawer-nav button:hover {
+  border-color: #ffc83d;
+  transform: translateX(3px);
+}
+
+.mobile-drawer-nav button:focus-visible {
+  outline: 2px solid #ffc83d;
+  outline-offset: 2px;
+}
+
+.mobile-drawer-nav img {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex: none;
+  object-fit: cover;
+}
+
+.mobile-drawer-nav button.active {
+  border: 2px solid #2cff7a;
+  box-shadow: 0 0 14px rgba(44, 255, 122, 0.45);
+  background: #10281f;
+}
+
+.mobile-drawer-nav li.sep {
+  height: 1px;
+  background: #2a3a63;
+  margin: 4px 6px;
+}
+
+.mobile-drawer-nav button.logout {
+  color: #ff6a4d;
+  background: transparent;
+  border-color: transparent;
+}
+
+.mobile-drawer-foot {
+  margin-top: auto;
+  padding-top: 16px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  color: #7f8db0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-drawer,
+  .mobile-drawer-overlay,
+  .mobile-drawer-nav button {
+    transition: none;
+  }
 }
 
 /* Main Container */
@@ -4456,7 +4608,6 @@ body {
   }
 
   .mobile-hamburger {
-    padding: 4px !important;
     flex-shrink: 0 !important;
   }
 
@@ -4984,12 +5135,9 @@ body {
   }
 
   .mobile-hamburger {
-    padding: 3px !important;
-  }
-
-  .mobile-hamburger svg {
-    width: 20px !important;
-    height: 20px !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
   }
 
   .manual-title {
