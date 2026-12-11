@@ -297,9 +297,16 @@ export default function App() {
           if (u && u.registered) {
             const pkgUSD = Number(ethers.formatUnits(u.totalPackageUSD || u.activePackageUSD || 0n, 18));
             const claimableTotal = Number(ethers.formatUnits(u.claimableEarnings || 0n, 18));
-            const roiSplit = u.claimableRoiUSD 
+            let pendingRoi = 0;
+            try {
+              const pRoiRaw = await coreContract.getPendingQuantumRoi(address);
+              pendingRoi = Number(ethers.formatUnits(pRoiRaw || 0n, 18));
+            } catch (eRoi) {}
+
+            const baseRoiSplit = u.claimableRoiUSD 
               ? Number(ethers.formatUnits(u.claimableRoiUSD, 18))
               : (claimableTotal * 0.4);
+            const roiSplit = baseRoiSplit + pendingRoi;
             const workingSplit = u.claimableWorkingUSD 
               ? Number(ethers.formatUnits(u.claimableWorkingUSD, 18))
               : (claimableTotal * 0.6);
@@ -315,8 +322,9 @@ export default function App() {
               directCount: Number(u.directCount || 0),
               directActiveCount: Number(u.directActiveCount || u.directCount || 0),
               claimableRoiUSD: roiSplit,
+              pendingRoiUSD: pendingRoi,
               claimableWorkingUSD: workingSplit,
-              claimableEarnings: claimableTotal,
+              claimableEarnings: claimableTotal + pendingRoi,
               totalWithdrawnUSD: Number(ethers.formatUnits(u.totalWithdrawnUSD || 0n, 18)),
               totalEarnedUSD: Number(ethers.formatUnits(u.totalEarnedUSD || 0n, 18)),
               registrationTime: Number(u.registrationTime || 0),
