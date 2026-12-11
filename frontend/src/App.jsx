@@ -659,15 +659,16 @@ export default function App() {
         aria-label="Main menu"
         aria-hidden={!mobileMenuOpen}
       >
+        <button
+          className="mobile-drawer-close"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-label="Close menu"
+        >
+          &times;
+        </button>
+
         <div className="mobile-drawer-head">
           <img className="mobile-drawer-logo" src="/header/logo.png" alt="TurboVault Global" />
-          <button
-            className="mobile-drawer-close"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Close menu"
-          >
-            &times;
-          </button>
         </div>
 
         <ul className="mobile-drawer-nav">
