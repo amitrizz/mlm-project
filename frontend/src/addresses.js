@@ -19,7 +19,9 @@ const addresses = {
   sovereignCore: resolvedCore
 };
 
-export const ADMIN_WALLETS = (import.meta.env.VITE_ADMIN_WALLETS || '')
+const rawAdminList = (import.meta.env.VITE_ADMIN_WALLETS || rawAddresses.adminWallet || '').trim();
+
+export const ADMIN_WALLETS = rawAdminList
   .split(',')
   .map((a) => a.trim().toLowerCase())
   .filter(Boolean);

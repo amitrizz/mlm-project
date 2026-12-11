@@ -1,9 +1,10 @@
 {
   "chainId": "0x61",
   "network": "BSC Testnet",
-  "usdt": "0xcC54199B539EeA878510103F5D4a8CfD61C57Bb9",
+  "usdt": "0x58cAC009A976D2f7C891170F32877c070B3dF117",
   "altruvaCore": "0xC653113ca00B7F33f6f662a1EfBB7F4a6DfC00A3",
   "turbovaultCore": "0xC653113ca00B7F33f6f662a1EfBB7F4a6DfC00A3",
+  "adminWallet": "0x06a9982979c8d307932e45db4f93E52bB8200A3b",
   "tokenSymbol": "USDT",
   "currency": "USDT"
 }
