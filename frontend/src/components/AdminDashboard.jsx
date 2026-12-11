@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { ethers } from 'ethers';
+import { useAccount, useWalletClient } from 'wagmi';
 import {
   ShieldCheck, Wallet, Users, TrendingUp, RefreshCw, ExternalLink,
-  Copy, Check, Activity, Layers, DollarSign, Clock, Search, ArrowUpRight
+  Copy, Check, Activity, Layers, DollarSign, Clock, Search, ArrowUpRight, Send
 } from 'lucide-react';
 import addresses from '../addresses';
 import { OMNI_NEXUS_CORE_ABI, ERC20_ABI } from '../abis';
@@ -23,12 +24,16 @@ const shortAddr = (addr) =>
     : '—';
 
 export default function AdminDashboard({ showToast }) {
+  const { address, isConnected } = useAccount();
+  const { data: walletClient } = useWalletClient();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [copiedKey, setCopiedKey] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSection, setActiveSection] = useState('overview');
+  const [newAdminWallet, setNewAdminWallet] = useState('');
+  const [txPending, setTxPending] = useState(false);
 
   const [metrics, setMetrics] = useState({
     adminMasterWallet: '',
@@ -64,6 +69,60 @@ export default function AdminDashboard({ showToast }) {
     setCopiedKey(key);
     if (showToast) showToast('Address copied to clipboard');
     setTimeout(() => setCopiedKey(null), 1800);
+  };
+
+  const handleUpdateAdminWallet = async (e) => {
+    e.preventDefault();
+    if (!isConnected || !walletClient) {
+      showToast?.('Please connect your Owner wallet first.');
+      return;
+    }
+    if (!ethers.isAddress(newAdminWallet.trim())) {
+      showToast?.('Please enter a valid 0x wallet address.');
+      return;
+    }
+    try {
+      setTxPending(true);
+      const provider = new ethers.BrowserProvider(walletClient);
+      const signer = await provider.getSigner();
+      const coreAddr = addresses.turbovaultCore || addresses.altruvaCore;
+      const core = new ethers.Contract(coreAddr, OMNI_NEXUS_CORE_ABI, signer);
+      const tx = await core.setAdminMasterWallet(newAdminWallet.trim());
+      showToast?.('Updating Admin Commission Wallet...');
+      await tx.wait();
+      showToast?.('Admin Commission Wallet updated on-chain!');
+      setNewAdminWallet('');
+      await fetchAdminData(true);
+    } catch (err) {
+      showToast?.(err?.shortMessage || err?.message || 'Failed to update admin wallet');
+    } finally {
+      setTxPending(false);
+    }
+  };
+
+  const handleRunDistribution = async (fnName) => {
+    if (!isConnected || !walletClient) {
+      showToast?.('Please connect your wallet first.');
+      return;
+    }
+    try {
+      setTxPending(true);
+      const provider = new ethers.BrowserProvider(walletClient);
+      const signer = await provider.getSigner();
+      const coreAddr = addresses.turbovaultCore || addresses.altruvaCore;
+      const core = new ethers.Contract(coreAddr, OMNI_NEXUS_CORE_ABI, signer);
+      const tx = fnName === 'matrix'
+        ? await core.releaseAllReadyMatrix(20)
+        : await core.settleFomoJackpot();
+      showToast?.('Executing on-chain distribution...');
+      await tx.wait();
+      showToast?.('Distribution completed successfully!');
+      await fetchAdminData(true);
+    } catch (err) {
+      showToast?.(err?.shortMessage || err?.message || 'Distribution condition not met yet');
+    } finally {
+      setTxPending(false);
+    }
   };
 
   const fetchAdminData = useCallback(async (isManual = false) => {
@@ -508,6 +567,56 @@ export default function AdminDashboard({ showToast }) {
                       BscScan <ArrowUpRight size={13} />
                     </a>
                   </div>
+                </div>
+              </div>
+
+              {/* Admin Commission Wallet & Distribution Controls */}
+              <div className="admin-section-card glass-panel">
+                <h3><Send size={16} className="gold" /> Admin Commission Wallet &amp; Distribution Controls</h3>
+                <p className="admin-sub">
+                  All 10% admin commission + direct/uplevel dummy shares route automatically to <code>adminMasterWallet</code>.
+                  User pool payouts are paid from the smart contract TVL above.
+                </p>
+
+                <form className="admin-wallet-form" onSubmit={handleUpdateAdminWallet}>
+                  <input
+                    type="text"
+                    placeholder="Enter new 0x wallet address for Admin Commissions..."
+                    value={newAdminWallet}
+                    onChange={(e) => setNewAdminWallet(e.target.value)}
+                    disabled={txPending}
+                  />
+                  <button
+                    type="submit"
+                    className="admin-refresh-btn"
+                    disabled={txPending || !isConnected}
+                  >
+                    {txPending ? 'Processing...' : 'Set Commission Wallet'}
+                  </button>
+                </form>
+
+                <div className="admin-dist-actions">
+                  <button
+                    type="button"
+                    className="admin-dist-btn"
+                    onClick={() => handleRunDistribution('matrix')}
+                    disabled={txPending || !isConnected}
+                  >
+                    Release Ready 10-Day Matrix
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-dist-btn"
+                    onClick={() => handleRunDistribution('jackpot')}
+                    disabled={txPending || !isConnected}
+                  >
+                    Settle 24H Jackpot Round
+                  </button>
+                  {address && (
+                    <span className="admin-note">
+                      Connected: <code>{shortAddr(address)}</code>
+                    </span>
+                  )}
                 </div>
               </div>
 

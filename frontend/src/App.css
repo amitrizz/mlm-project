@@ -7703,3 +7703,48 @@ body {
     width: 100%;
   }
 }
+
+.admin-wallet-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-wallet-form input {
+  flex: 1;
+  min-width: 240px;
+  background: rgba(7, 14, 34, 0.9);
+  border: 1px solid #2b3a63;
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #fff;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.admin-wallet-form input:focus {
+  border-color: #ffc83d;
+}
+
+.admin-dist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-dist-btn {
+  background: rgba(56, 232, 255, 0.12);
+  border: 1px solid rgba(56, 232, 255, 0.4);
+  color: #38e8ff;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.admin-dist-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

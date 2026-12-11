@@ -139,6 +139,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     event MatrixPoolQueued(uint256 indexed queueId, address indexed user, uint256 amount, uint256 releaseTime, uint256 upLevels, uint256 downLevels);
     event MatrixPoolReleased(uint256 indexed queueId, address indexed user, uint256 amount);
     event DynamicOverridePaid(address indexed sponsor, address indexed admin, uint256 overrideUSD, uint256 directCount);
+    event AdminMasterWalletUpdated(address indexed oldWallet, address indexed newWallet);
     event CashbackClaimed(address indexed user, uint256 refundUSD);
     event WheelSpun(address indexed user, uint256 prizeIndex, uint256 prizeAmountUSD);
     event ApocalypseRoundSettled(uint256 roundId, uint256 totalDistributed, uint256 buyersShare, uint256 sponsorsShare);
@@ -178,6 +179,15 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
             prevDummy = dummyAddr;
         }
         lastDummyNode = prevDummy;
+    }
+
+    /**
+     * @notice Update the Master Admin wallet that receives 10% admin commission & dummy/root uplevel shares
+     */
+    function setAdminMasterWallet(address _newWallet) external onlyOwner {
+        require(_newWallet != address(0), "Invalid admin wallet");
+        emit AdminMasterWalletUpdated(adminMasterWallet, _newWallet);
+        adminMasterWallet = _newWallet;
     }
 
     function _initGenesisAdmin(address _admin, address _sponsor) internal {

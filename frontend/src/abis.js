@@ -43,6 +43,7 @@ export const TURBOVAULT_CORE_ABI = [
   "function freeSpinsUsed(address) view returns (uint256)",
   "function releasePendingMatrix(uint256 _queueId) external",
   "function releaseAllReadyMatrix(uint256 _maxBatch) external",
+  "function setAdminMasterWallet(address _newWallet) external",
   "function getPendingMatrixCount() view returns (uint256)",
   "function pendingMatrixQueue(uint256) view returns (address user, uint256 amount, uint256 releaseTime, uint256 upLevels, uint256 downLevels, bool distributed)",
 
