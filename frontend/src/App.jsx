@@ -19,6 +19,7 @@ import GlobalSingleLeg from './components/GlobalSingleLeg';
 import BinaryAndLevels from './components/BinaryAndLevels';
 import LeadershipPool from './components/LeadershipPool';
 import RoyalCrownLeaderboard from './components/RoyalCrownLeaderboard';
+import AdminDashboard from './components/AdminDashboard';
 import WithdrawModal from './components/WithdrawModal';
 import FaucetModal from './components/FaucetModal';
 import LiveGlobalQueueStream from './components/LiveGlobalQueueStream';
@@ -31,7 +32,12 @@ export default function App() {
   const { switchChain } = useSwitchChain();
   const { disconnect } = useDisconnect();
 
-  const [activeTab, setActiveTab] = useState('manual');
+  const isAdminRoute = () =>
+    window.location.hash === '#admin' ||
+    new URLSearchParams(window.location.search).get('admin') === '1';
+
+  const [activeTab, setActiveTab] = useState(() => (isAdminRoute() ? 'admin' : 'manual'));
+  const [adminWallets, setAdminWallets] = useState([]);
   const [usdtBalance, setUsdtBalance] = useState('0.00');
   const [userData, setUserData] = useState(null);
   const [openLevels, setOpenLevels] = useState({ halfLevels: 15, totalLevels: 30 });
@@ -59,6 +65,8 @@ export default function App() {
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [mobileMenuOpen]);
+
+  const isAdminUser = Boolean(address && adminWallets.includes(address.toLowerCase()));
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -168,6 +176,20 @@ export default function App() {
       }
       if (jackpot > 0) setFomoJackpotUSD(jackpot);
 
+      // Fetch Admin wallets for automatic Admin Panel access
+      try {
+        const [mW, a1, a2, a3] = await Promise.all([
+          coreContract.adminMasterWallet().catch(() => ethers.ZeroAddress),
+          coreContract.adminApex1().catch(() => ethers.ZeroAddress),
+          coreContract.adminLeft2().catch(() => ethers.ZeroAddress),
+          coreContract.adminRight3().catch(() => ethers.ZeroAddress)
+        ]);
+        const valid = [mW, a1, a2, a3]
+          .filter((a) => a && a !== ethers.ZeroAddress)
+          .map((a) => a.toLowerCase());
+        setAdminWallets(valid);
+      } catch (e) {}
+
       // Fetch on-chain user addresses for live queue
       if (count > 0) {
         const fetched = [];
@@ -199,8 +221,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const onHashChange = () => {
+      if (isAdminRoute()) setActiveTab('admin');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
     if (isConnected && address) {
-      setActiveTab('dashboard');
+      if (!isAdminRoute()) setActiveTab('dashboard');
       loadBlockchainData();
 
       // Free 100 USDT is strictly for testing on BNB Testnet (chainId === 97)
@@ -217,7 +247,7 @@ export default function App() {
         setIsFaucetModalOpen(false);
       }
     } else {
-      setActiveTab('manual');
+      if (!isAdminRoute()) setActiveTab('manual');
       setUserData(null);
       setUsdtBalance('0.00');
       setIsFaucetModalOpen(false);
@@ -609,14 +639,32 @@ export default function App() {
                 >
                   <BookOpen size={15} /> Protocol Blueprint
                 </button>
+                {isAdminUser && (
+                  <button
+                    className={`nav-tab ${activeTab === 'admin' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('admin')}
+                  >
+                    <ShieldCheck size={15} className="gold" /> Admin Panel
+                  </button>
+                )}
               </>
             ) : (
-              <button 
-                className={`nav-tab ${activeTab === 'manual' ? 'active' : ''}`}
-                onClick={() => setActiveTab('manual')}
-              >
-                <BookOpen size={15} /> Protocol Blueprint & Manual
-              </button>
+              <>
+                <button 
+                  className={`nav-tab ${activeTab === 'manual' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('manual')}
+                >
+                  <BookOpen size={15} /> Protocol Blueprint & Manual
+                </button>
+                {activeTab === 'admin' && (
+                  <button
+                    className="nav-tab active"
+                    onClick={() => setActiveTab('admin')}
+                  >
+                    <ShieldCheck size={15} className="gold" /> Admin Panel
+                  </button>
+                )}
+              </>
             )}
           </div>
 
@@ -743,6 +791,17 @@ export default function App() {
                   <span>Withdraw</span>
                 </button>
               </li>
+              {isAdminUser && (
+                <li>
+                  <button
+                    className={activeTab === 'admin' ? 'active' : ''}
+                    onClick={() => { setActiveTab('admin'); setMobileMenuOpen(false); }}
+                  >
+                    <img src="/header/crown.png" alt="" />
+                    <span>Admin Panel</span>
+                  </button>
+                </li>
+              )}
               <li className="sep" role="separator" />
               <li>
                 <button
@@ -814,7 +873,9 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="altruva-main-content">
-        {!isConnected ? (
+        {activeTab === 'admin' ? (
+          <AdminDashboard showToast={showToast} />
+        ) : !isConnected ? (
           <UserManual 
             onConnectWallet={() => {
               const btn = document.querySelector('[data-testid="rk-connect-button"]');
