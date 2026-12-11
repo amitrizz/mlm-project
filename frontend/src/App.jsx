@@ -13,7 +13,6 @@ import addresses from './addresses.json';
 import { PROTOCOL_NAME, PROTOCOL_EDITION, PROTOCOL_FULL_NAME } from './planConfig';
 
 import AltruvaLogo from './components/AltruvaLogo';
-import PresentationModal from './components/PresentationModal';
 import UserManual from './components/UserManual';
 import Dashboard from './components/Dashboard';
 import GlobalSingleLeg from './components/GlobalSingleLeg';
@@ -43,7 +42,6 @@ export default function App() {
   const [userDirects, setUserDirects] = useState([]);
   const [txLoading, setTxLoading] = useState(false);
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
-  const [isPresModalOpen, setIsPresModalOpen] = useState(false);
   const [isFaucetModalOpen, setIsFaucetModalOpen] = useState(false);
   const [faucetLoading, setFaucetLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
@@ -592,10 +590,6 @@ export default function App() {
 
           {/* Right Actions & Wallet Connect */}
           <div className="nav-actions">
-            <button className="pres-btn desktop-only" onClick={() => setIsPresModalOpen(true)}>
-              <BookOpen size={15} className="gold" /> Master Presentation
-            </button>
-
             {isConnected && chainId === 97 && (
               <button 
                 className="claim-faucet-nav-btn desktop-only"
@@ -662,9 +656,6 @@ export default function App() {
                 <button onClick={() => { setActiveTab('manual'); setMobileMenuOpen(false); }}>
                   📖 Protocol Blueprint
                 </button>
-                <button onClick={() => { setIsPresModalOpen(true); setMobileMenuOpen(false); }}>
-                  ✨ Master Presentation
-                </button>
                 <button onClick={() => { setIsWithdrawOpen(true); setMobileMenuOpen(false); }}>
                   🔄 Withdraw ($5 Min)
                 </button>
@@ -673,9 +664,6 @@ export default function App() {
               <>
                 <button onClick={() => { setActiveTab('manual'); setMobileMenuOpen(false); }}>
                   📖 Protocol Blueprint & Manual
-                </button>
-                <button onClick={() => { setIsPresModalOpen(true); setMobileMenuOpen(false); }}>
-                  ✨ Master Presentation
                 </button>
               </>
             )}
@@ -718,7 +706,6 @@ export default function App() {
               if (btn) btn.click();
               else showToast('Please use the Connect Wallet button at the top right.');
             }}
-            onOpenPresentation={() => setIsPresModalOpen(true)}
           />
         ) : (
           <>
@@ -729,7 +716,6 @@ export default function App() {
                   if (btn) btn.click();
                   else showToast('Please use the Connect Wallet button at the top right.');
                 }}
-                onOpenPresentation={() => setIsPresModalOpen(true)}
               />
             )}
 
@@ -863,15 +849,6 @@ export default function App() {
         claimableWorking={userData?.claimableWorkingUSD || 0}
         directCount={userData?.directActiveCount || userData?.directCount || 0}
         txLoading={txLoading}
-      />
-
-      <PresentationModal
-        isOpen={isPresModalOpen}
-        onClose={() => setIsPresModalOpen(false)}
-        onLaunchApp={() => {
-          if (isConnected) setActiveTab('dashboard');
-          else setActiveTab('manual');
-        }}
       />
 
       {/* Footer */}

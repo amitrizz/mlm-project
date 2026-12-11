@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import AltruvaLogo from './AltruvaLogo';
 
-export default function Landing({ onLaunchApp, onOpenPresentation }) {
+export default function Landing({ onLaunchApp }) {
   return (
     <div className="landing-wrap">
       {/* Hero Section */}
@@ -33,9 +33,6 @@ export default function Landing({ onLaunchApp, onOpenPresentation }) {
         <div className="hero-btn-row">
           <button className="cta-launch-btn" onClick={onLaunchApp}>
             Launch DApp <ArrowRight size={18} />
-          </button>
-          <button className="cta-pres-btn" onClick={onOpenPresentation}>
-            <BookOpen size={18} /> View 17-Slide Presentation
           </button>
         </div>
 

@@ -10,7 +10,7 @@ import {
   PROTOCOL_PACKAGES, COMMUNITY_POOLS, LEADER_MECHANISMS, HARD_CAP_RULES, WITHDRAWAL_RULES 
 } from '../planConfig';
 
-export default function UserManual({ onConnectWallet, onOpenPresentation }) {
+export default function UserManual({ onConnectWallet }) {
   const [openFaq, setOpenFaq] = useState(null);
 
   const toggleFaq = (idx) => {
@@ -77,9 +77,6 @@ export default function UserManual({ onConnectWallet, onOpenPresentation }) {
         <div className="manual-actions-row">
           <button className="manual-connect-btn" onClick={onConnectWallet}>
             <Wallet size={18} /> Connect Wallet to Enter Protocol
-          </button>
-          <button className="manual-deck-btn" onClick={onOpenPresentation}>
-            <BookOpen size={18} /> View Master Presentation Deck
           </button>
         </div>
       </section>
