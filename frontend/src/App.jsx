@@ -178,16 +178,17 @@ export default function App() {
 
       // Fetch Admin wallets for automatic Admin Panel access
       try {
-        const [mW, a1, a2, a3] = await Promise.all([
+        const [mW, ow, a1, a2, a3] = await Promise.all([
           coreContract.adminMasterWallet().catch(() => ethers.ZeroAddress),
+          coreContract.owner().catch(() => ethers.ZeroAddress),
           coreContract.adminApex1().catch(() => ethers.ZeroAddress),
           coreContract.adminLeft2().catch(() => ethers.ZeroAddress),
           coreContract.adminRight3().catch(() => ethers.ZeroAddress)
         ]);
-        const valid = [mW, a1, a2, a3]
+        const valid = [mW, ow, a1, a2, a3]
           .filter((a) => a && a !== ethers.ZeroAddress)
           .map((a) => a.toLowerCase());
-        setAdminWallets(valid);
+        setAdminWallets([...new Set(valid)]);
       } catch (e) {}
 
       // Fetch on-chain user addresses for live queue

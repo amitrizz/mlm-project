@@ -75,7 +75,13 @@ export default function AdminDashboard({ showToast }) {
       if (!coreAddr || !usdtAddr) return;
 
       const core = new ethers.Contract(coreAddr, OMNI_NEXUS_CORE_ABI, provider);
-      const usdt = new ethers.Contract(usdtAddr, ERC20_ABI, provider);
+      const legacyCore = new ethers.Contract(
+        coreAddr,
+        [
+          'function users(address) view returns (bool registered, uint256 globalIndex, address referrer, uint256 activePackageUSD, uint256 totalPackageUSD, uint256 cumulativeReinvestUSD, uint256 registrationTime, uint256 directCount, uint256 directActiveCount, uint256 claimableEarnings, uint256 totalWithdrawnUSD, uint256 totalEarnedUSD, uint256, uint256, uint256, uint256, uint256, uint256, uint256, uint256)'
+        ],
+        provider
+      );
 
       const safeCall = async (fn, fallback = 0n) => {
         try {
@@ -83,6 +89,28 @@ export default function AdminDashboard({ showToast }) {
         } catch {
           return fallback;
         }
+      };
+
+      const onChainUsdt = await safeCall(() => core.usdtToken(), ethers.ZeroAddress);
+      const resolvedUsdtAddr = onChainUsdt && onChainUsdt !== ethers.ZeroAddress ? onChainUsdt : usdtAddr;
+      const usdt = new ethers.Contract(resolvedUsdtAddr, ERC20_ABI, provider);
+
+      const firstValidAddr = async (fns) => {
+        for (const fn of fns) {
+          const res = await safeCall(fn, ethers.ZeroAddress);
+          if (res && res !== ethers.ZeroAddress) return res;
+        }
+        return ethers.ZeroAddress;
+      };
+
+      const firstValidUint = async (fns) => {
+        for (const fn of fns) {
+          try {
+            const res = await fn();
+            if (res !== undefined && res !== null) return res;
+          } catch {}
+        }
+        return 0n;
       };
 
       const [
@@ -101,18 +129,18 @@ export default function AdminDashboard({ showToast }) {
         matrixCountRaw,
         contractUsdtRaw
       ] = await Promise.all([
-        safeCall(() => core.adminMasterWallet(), ethers.ZeroAddress),
+        firstValidAddr([() => core.adminMasterWallet(), () => core.owner()]),
         safeCall(() => core.adminApex1(), ethers.ZeroAddress),
         safeCall(() => core.adminLeft2(), ethers.ZeroAddress),
         safeCall(() => core.adminRight3(), ethers.ZeroAddress),
-        safeCall(() => core.totalSystemVolumeUSD(), 0n),
+        firstValidUint([() => core.totalSystemVolumeUSD(), () => core.totalCompanyVolumeUSD()]),
         safeCall(() => core.totalSystemWithdrawnUSD(), 0n),
         safeCall(() => core.cashbackPool(), 0n),
-        safeCall(() => core.fomoJackpotPool(), 0n),
+        firstValidUint([() => core.fomoJackpotPool(), () => core.jackpotPool()]),
         safeCall(() => core.stabilityPool(), 0n),
         safeCall(() => core.fomoRound(), 0n),
         safeCall(() => core.fomoRoundEndTime(), 0n),
-        safeCall(() => core.getMonolineCount(), 0n),
+        firstValidUint([() => core.getMonolineCount(), () => core.getGlobalUsersCount()]),
         safeCall(() => core.getPendingMatrixCount(), 0n),
         safeCall(() => usdt.balanceOf(coreAddr), 0n)
       ]);
@@ -172,11 +200,21 @@ export default function AdminDashboard({ showToast }) {
         pendingMatrixUSD: unreleasedUSD
       });
 
-      // Fetch registered users (latest up to 100)
+      // Fetch registered users (latest up to 100), supporting both monolineUsers & globalUsers
       const maxUsersToFetch = Math.min(totalUsers, 100);
+      let useGlobalUsers = false;
+      if (maxUsersToFetch > 0) {
+        const probe = await safeCall(() => core.monolineUsers(0), ethers.ZeroAddress);
+        if (!probe || probe === ethers.ZeroAddress) {
+          useGlobalUsers = true;
+        }
+      }
+
       const userAddrs = await Promise.all(
         Array.from({ length: maxUsersToFetch }, (_, i) =>
-          safeCall(() => core.monolineUsers(i), ethers.ZeroAddress)
+          useGlobalUsers
+            ? safeCall(() => core.globalUsers(i), ethers.ZeroAddress)
+            : safeCall(() => core.monolineUsers(i), ethers.ZeroAddress)
         )
       );
 
@@ -184,29 +222,54 @@ export default function AdminDashboard({ showToast }) {
       const uniqueAddrs = [...new Set(userAddrs.filter((a) => a && a !== ethers.ZeroAddress))];
       const userStructs = await Promise.all(
         uniqueAddrs.map(async (addr) => {
-          const u = await safeCall(() => core.users(addr), null);
+          let u = null;
+          try {
+            u = await core.users(addr);
+          } catch {
+            u = await safeCall(() => legacyCore.users(addr), null);
+          }
           if (!u) return null;
+          const activePkg = Number(ethers.formatUnits(u.activePackageUSD || 0n, 18));
+          const totalPkg = Number(ethers.formatUnits(u.totalPackageUSD || u.activePackageUSD || 0n, 18));
+          const cumDeposit = u.cumulativeDepositUSD
+            ? Number(ethers.formatUnits(u.cumulativeDepositUSD, 18))
+            : activePkg;
+          const claimableRoi = u.claimableRoiUSD
+            ? Number(ethers.formatUnits(u.claimableRoiUSD, 18))
+            : Number(ethers.formatUnits(u.claimableEarnings || 0n, 18)) * 0.4;
+          const claimableWorking = u.claimableWorkingUSD
+            ? Number(ethers.formatUnits(u.claimableWorkingUSD, 18))
+            : Number(ethers.formatUnits(u.claimableEarnings || 0n, 18)) * 0.6;
+
           return {
             address: addr,
             globalIndex: Number(u.globalIndex),
             referrer: u.referrer,
-            activePackageUSD: Number(ethers.formatUnits(u.activePackageUSD, 18)),
-            totalPackageUSD: Number(ethers.formatUnits(u.totalPackageUSD, 18)),
-            cumulativeDepositUSD: Number(ethers.formatUnits(u.cumulativeDepositUSD, 18)),
-            directCount: Number(u.directCount),
-            directActiveCount: Number(u.directActiveCount),
-            claimableRoiUSD: Number(ethers.formatUnits(u.claimableRoiUSD, 18)),
-            claimableWorkingUSD: Number(ethers.formatUnits(u.claimableWorkingUSD, 18)),
-            totalWithdrawnUSD: Number(ethers.formatUnits(u.totalWithdrawnUSD, 18)),
-            totalEarnedUSD: Number(ethers.formatUnits(u.totalEarnedUSD, 18)),
-            registrationTime: Number(u.registrationTime),
-            rebirthCount: Number(u.rebirthCount)
+            activePackageUSD: activePkg,
+            totalPackageUSD: totalPkg,
+            cumulativeDepositUSD: cumDeposit,
+            directCount: Number(u.directCount || 0),
+            directActiveCount: Number(u.directActiveCount || u.directCount || 0),
+            claimableRoiUSD: claimableRoi,
+            claimableWorkingUSD: claimableWorking,
+            totalWithdrawnUSD: Number(ethers.formatUnits(u.totalWithdrawnUSD || 0n, 18)),
+            totalEarnedUSD: Number(ethers.formatUnits(u.totalEarnedUSD || 0n, 18)),
+            registrationTime: Number(u.registrationTime || 0),
+            rebirthCount: Number(u.rebirthCount || 0)
           };
         })
       );
 
       const cleanUsers = userStructs.filter(Boolean).sort((a, b) => b.globalIndex - a.globalIndex);
       setUsersList(cleanUsers);
+
+      // If totalSystemWithdrawnUSD isn't exposed on legacy contract, sum from users
+      if (totalWithdrawnRaw === 0n && cleanUsers.length > 0) {
+        const sumWithdrawn = cleanUsers.reduce((acc, u) => acc + u.totalWithdrawnUSD, 0);
+        if (sumWithdrawn > 0) {
+          setMetrics((prev) => ({ ...prev, totalWithdrawnUSD: sumWithdrawn }));
+        }
+      }
 
       // Compute package tier breakdown
       const tiers = {};
