@@ -554,8 +554,15 @@ export default function App() {
             </button>
 
             <div className="nav-brand" onClick={() => setActiveTab(isConnected ? 'dashboard' : 'manual')}>
-              <AltruvaLogo size={36} />
-              <div className="brand-text-box">
+              <span className="desktop-only">
+                <AltruvaLogo size={36} />
+              </span>
+              <img
+                src="/header/crown.png"
+                alt="TurboVault Global"
+                className="mobile-brand-crown mobile-only"
+              />
+              <div className="brand-text-box desktop-only">
                 <span className="brand-name">TURBOVAULT GLOBAL</span>
                 <span className="brand-sub">PROTOCOL v4.4 · THE ROYAL VIP EDITION</span>
               </div>
