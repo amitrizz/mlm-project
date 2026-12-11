@@ -667,34 +667,6 @@ export default function AdminDashboard({ showToast }) {
                 </div>
               </div>
 
-              {/* Genesis Admin Triangle Wallets */}
-              <div className="admin-section-card glass-panel">
-                <h3>Genesis Admin Triangle Wallets (Root IDs #1 - #3)</h3>
-                <div className="admin-triangle-grid">
-                  {[
-                    { label: 'Apex #1 (adminApex1)', addr: metrics.adminApex1, bal: metrics.apex1Usdt, key: 'a1' },
-                    { label: 'Left #2 (adminLeft2)', addr: metrics.adminLeft2, bal: metrics.left2Usdt, key: 'a2' },
-                    { label: 'Right #3 (adminRight3)', addr: metrics.adminRight3, bal: metrics.right3Usdt, key: 'a3' }
-                  ].map((w) => (
-                    <div className="triangle-item" key={w.key}>
-                      <div className="tri-label">{w.label}</div>
-                      <div className="tri-bal">{fmtUSD(w.bal)} USDT</div>
-                      <div className="tri-addr">
-                        <code>{shortAddr(w.addr)}</code>
-                        <button type="button" onClick={() => handleCopy(w.addr, w.key)}>
-                          {copiedKey === w.key ? <Check size={12} /> : <Copy size={12} />}
-                        </button>
-                        {w.addr && (
-                          <a href={`${BSCSCAN_BASE}/address/${w.addr}`} target="_blank" rel="noreferrer">
-                            <ExternalLink size={12} />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
               {/* Package Tier Breakdown */}
               <div className="admin-section-card glass-panel">
                 <h3><Layers size={16} /> Package Tier Distribution (Active Users)</h3>

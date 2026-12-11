@@ -52,10 +52,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     // Matrix Pool (100%): L2: 10%, L3: 5%, L4-L10: 2% each (14%), L11-L25: 2% each (30%), L26-L40: 2.73% each (41%)
     uint256 public constant MATRIX_POOL_BPS = 3000; // 30% of 77% Pool Base
 
-    // Admin Genesis Triangle (3 Fixed Apex IDs)
-    address public adminApex1;
-    address public adminLeft2;
-    address public adminRight3;
+    // Master Admin Commission Wallet (all 10% cuts & dummy/breakage uplevels route here)
 
     struct User {
         bool registered;
@@ -149,29 +146,18 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
     constructor(
         address _usdtAddress,
-        address _adminApex1,
-        address _adminLeft2,
-        address _adminRight3,
         address _adminMasterWallet
     ) Ownable(msg.sender) {
         require(_usdtAddress != address(0), "Invalid USDT");
-        require(_adminApex1 != address(0) && _adminLeft2 != address(0) && _adminRight3 != address(0), "Invalid Admin Triangle");
-        
+        require(_adminMasterWallet != address(0), "Invalid Admin Wallet");
+
         usdtToken = IERC20(_usdtAddress);
-        adminApex1 = _adminApex1;
-        adminLeft2 = _adminLeft2;
-        adminRight3 = _adminRight3;
-        adminMasterWallet = _adminMasterWallet != address(0) ? _adminMasterWallet : _adminApex1;
+        adminMasterWallet = _adminMasterWallet;
 
         fomoRoundEndTime = block.timestamp + 24 hours;
 
-        // Hardcode Genesis Admin Triangle Chain (Top 3 Root Admin IDs)
-        _initGenesisAdmin(adminApex1, address(0));
-        _initGenesisAdmin(adminLeft2, adminApex1);
-        _initGenesisAdmin(adminRight3, adminApex1);
-
-        // Deploy 20 Dummy IDs under Top Admin to auto-fill Matrix Levels & keep Globaline flowing
-        address prevDummy = adminLeft2;
+        // Deploy 20 Dummy IDs (#1 to #20) so first real user starts at Global Index #21
+        address prevDummy = address(0);
         for (uint256 d = 1; d <= 20; d++) {
             address dummyAddr = address(uint160(uint256(keccak256(abi.encodePacked("TURBOVAULT_DUMMY_NODE_", d)))));
             isDummyNode[dummyAddr] = true;
@@ -220,7 +206,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
         address sponsor = _referrer;
         if (sponsor == address(0) || sponsor == msg.sender || !users[sponsor].registered) {
-            sponsor = lastDummyNode != address(0) ? lastDummyNode : adminApex1;
+            sponsor = lastDummyNode;
         }
 
         monolineUsers.push(msg.sender);
@@ -292,12 +278,12 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
         // 2. 13% Direct Reward (One-Time Fixed of Total Deposit)
         uint256 directReward = (_amountUSD * DIRECT_REWARD_BPS) / 10000;
-        address sponsor = users[_user].referrer != address(0) ? users[_user].referrer : adminApex1;
+        address sponsor = users[_user].referrer != address(0) ? users[_user].referrer : lastDummyNode;
         if (directReward > 0 && sponsor != address(0) && !users[sponsor].isHardCapped) {
             _creditEarnings(sponsor, directReward, false);
             emit VelocityCommissionPaid(_user, sponsor, directReward, 0);
-        } else if (directReward > 0 && adminApex1 != address(0)) {
-            _creditEarnings(adminApex1, directReward, false);
+        } else if (directReward > 0 && adminMasterWallet != address(0)) {
+            _creditEarnings(adminMasterWallet, directReward, false);
         }
 
         // 3. 77% Balance Pools (Considered 100% of Pool Base)
@@ -356,7 +342,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
                         _creditEarnings(up, perWallet, false);
                         emit GlobalineYieldPaid(_user, up, perWallet, uplineCount + 1, true);
                     } else {
-                        _creditEarnings(adminApex1, perWallet, false);
+                        _creditEarnings(adminMasterWallet, perWallet, false);
                     }
                     uplineCount++;
                 }
@@ -364,7 +350,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         }
         if (uplineCount < 20) {
             uint256 breakage = (20 - uplineCount) * perWallet;
-            _creditEarnings(adminApex1, breakage, false);
+            _creditEarnings(adminMasterWallet, breakage, false);
         }
 
         // Up to 20 Active Downlines (qualified according to package)
@@ -377,14 +363,14 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
                     _creditEarnings(down, perWallet, false);
                     emit GlobalineYieldPaid(_user, down, perWallet, downlineCount + 1, false);
                 } else {
-                    _creditEarnings(adminLeft2, perWallet, false);
+                    _creditEarnings(adminMasterWallet, perWallet, false);
                 }
                 downlineCount++;
             }
         }
         if (downlineCount < 20) {
             uint256 breakage = (20 - downlineCount) * perWallet;
-            _creditEarnings(adminLeft2, breakage, false);
+            _creditEarnings(adminMasterWallet, breakage, false);
         }
     }
 
@@ -480,7 +466,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
                     _creditEarnings(current, perUpLevel, false);
                     emit VelocityCommissionPaid(_user, current, perUpLevel, lvl + 1);
                 } else {
-                    _creditEarnings(adminApex1, perUpLevel, false);
+                    _creditEarnings(adminMasterWallet, perUpLevel, false);
                 }
                 if (current != address(0)) {
                     current = users[current].referrer;
@@ -507,7 +493,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
                 if (nextCount == 0) {
                     uint256 remainingBreakage = (_downLevels - d) * perDownLevel;
-                    _creditEarnings(adminLeft2, remainingBreakage, false);
+                    _creditEarnings(adminMasterWallet, remainingBreakage, false);
                     break;
                 }
 
@@ -528,7 +514,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
                         _creditEarnings(downUser, perUser, false);
                         emit VelocityCommissionPaid(_user, downUser, perUser, d + 1);
                     } else {
-                        _creditEarnings(adminLeft2, perUser, false);
+                        _creditEarnings(adminMasterWallet, perUser, false);
                     }
                 }
 
@@ -661,8 +647,8 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     function _creditEarnings(address _user, uint256 _amount, bool _isRoi) internal {
         if (_amount == 0 || _user == address(0)) return;
 
-        // Route any Dummy Node or Root Admin uplevel earnings straight to adminMasterWallet
-        if (isDummyNode[_user] || _user == adminApex1 || _user == adminLeft2 || _user == adminRight3) {
+        // Route any Dummy Node or Master Admin uplevel earnings straight to adminMasterWallet
+        if (isDummyNode[_user] || _user == adminMasterWallet) {
             if (adminMasterWallet != address(0)) {
                 usdtToken.transfer(adminMasterWallet, _amount);
             }
