@@ -881,6 +881,7 @@ export default function App() {
           totalUsers={totalUsers}
           totalCompanyVolume={totalCompanyVolume}
           onChainUsers={onChainUsers}
+          isAdminUser={isAdminUser}
         />
       </div>
 

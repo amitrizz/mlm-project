@@ -6,7 +6,8 @@ import { LIVE_STREAM_BLOCK } from '../planConfig';
 export default function LiveGlobalQueueStream({ 
   totalUsers = 0, 
   totalCompanyVolume = 0, 
-  onChainUsers = [] 
+  onChainUsers = [],
+  isAdminUser = false
 }) {
   const [tickerItems, setTickerItems] = useState(LIVE_STREAM_BLOCK.initialTicker);
   const [blockHeight, setBlockHeight] = useState(4892011);
@@ -69,10 +70,12 @@ export default function LiveGlobalQueueStream({
             <span className="s-lbl">Global Monoline Depth:</span>
             <strong className="gold-gradient-text">Level #{displayWallets > 0 ? displayWallets : LIVE_STREAM_BLOCK.monolineDepth}</strong>
           </div>
-          <div className="s-stat">
-            <span className="s-lbl">24H Turnover Volume:</span>
-            <strong className="green-txt">+${displayTurnover.toLocaleString()} USDT</strong>
-          </div>
+          {isAdminUser && (
+            <div className="s-stat">
+              <span className="s-lbl">24H Turnover Volume:</span>
+              <strong className="green-txt">+${displayTurnover.toLocaleString()} USDT</strong>
+            </div>
+          )}
         </div>
       </div>
 
