@@ -79,7 +79,27 @@ export default function App() {
     setTimeout(() => setToastMessage(null), 4000);
   };
 
+  const isTestnetBuild = String(addresses.chainId || '').toLowerCase() === '0x61';
+  const expectedChainId = isTestnetBuild ? 97 : 56;
+
   const handleSwitchToBscTestnet = async () => {
+    const addParams = [
+      {
+        chainId: '0x61',
+        chainName: 'BNB Smart Chain Testnet',
+        nativeCurrency: {
+          name: 'BNB',
+          symbol: 'tBNB',
+          decimals: 18,
+        },
+        rpcUrls: [
+          'https://data-seed-prebsc-1-s1.bnbchain.org:8545',
+          'https://bsc-testnet-rpc.publicnode.com',
+        ],
+        blockExplorerUrls: ['https://testnet.bscscan.com'],
+      },
+    ];
+
     try {
       if (switchChain) {
         await switchChain({ chainId: 97 });
@@ -87,50 +107,49 @@ export default function App() {
         return;
       }
     } catch (err) {
-      console.warn('wagmi switchChain error, trying window.ethereum directly:', err);
+      if (err?.code === 4001) {
+        showToast('Network switch cancelled in wallet.');
+        return;
+      }
+      console.warn('wagmi switchChain error, trying wallet_addEthereumChain:', err);
     }
 
-    if (typeof window !== 'undefined' && window.ethereum) {
+    const ethProvider =
+      (typeof window !== 'undefined' && window.ethereum) || null;
+
+    if (ethProvider) {
       try {
-        await window.ethereum.request({
+        await ethProvider.request({
           method: 'wallet_switchEthereumChain',
-          params: [{ chainId: '0x61' }], // 97
+          params: [{ chainId: '0x61' }],
         });
         showToast('Switched to BNB Smart Chain Testnet!');
+        return;
       } catch (switchError) {
-        if (switchError.code === 4902 || switchError?.data?.originalError?.code === 4902) {
-          try {
-            await window.ethereum.request({
-              method: 'wallet_addEthereumChain',
-              params: [
-                {
-                  chainId: '0x61',
-                  chainName: 'BNB Smart Chain Testnet',
-                  nativeCurrency: {
-                    name: 'BNB',
-                    symbol: 'tBNB',
-                    decimals: 18,
-                  },
-                  rpcUrls: [
-                    'https://bsc-testnet-rpc.publicnode.com',
-                    'https://data-seed-prebsc-1-s1.bnbchain.org:8545',
-                  ],
-                  blockExplorerUrls: ['https://testnet.bscscan.com'],
-                },
-              ],
-            });
-            showToast('BNB Smart Chain Testnet added and activated!');
-          } catch (addError) {
-            console.error('Failed to add BNB Testnet:', addError);
-            showToast('Please add BNB Testnet (Chain ID 97) in your wallet.');
-          }
-        } else {
-          showToast(switchError.message || 'Could not switch network.');
+        if (switchError?.code === 4001) {
+          showToast('Network switch cancelled in wallet.');
+          return;
+        }
+        // Trust Wallet & mobile wallets often return non-4902 codes when chain is missing; try wallet_addEthereumChain directly
+        try {
+          await ethProvider.request({
+            method: 'wallet_addEthereumChain',
+            params: addParams,
+          });
+          await ethProvider.request({
+            method: 'wallet_switchEthereumChain',
+            params: [{ chainId: '0x61' }],
+          }).catch(() => {});
+          showToast('BNB Smart Chain Testnet (tBNB) added and activated!');
+          return;
+        } catch (addError) {
+          console.error('Failed to add BNB Testnet:', addError);
+          showToast('Could not auto-add. In Trust Wallet: Import Network -> EVM -> Chain ID 97, RPC: https://data-seed-prebsc-1-s1.bnbchain.org:8545');
+          return;
         }
       }
-    } else {
-      showToast('Please switch to BNB Testnet (Chain ID 97) inside your wallet.');
     }
+    showToast('Please add BNB Testnet (Chain ID 97) inside your wallet.');
   };
 
   // 1. Fetch Global Live Platform Stats from BSC Testnet Contract dynamically
@@ -839,13 +858,22 @@ export default function App() {
                   <span>Withdraw</span>
                 </button>
               </li>
-              {chainId === 97 && (
+              {chainId === 97 ? (
                 <li>
                   <button
                     onClick={() => { setIsFaucetModalOpen(true); setMobileMenuOpen(false); }}
                   >
                     <img src="/header/trophy.png" alt="" />
                     <span>Claim 100 Free USDT</span>
+                  </button>
+                </li>
+              ) : isTestnetBuild && (
+                <li>
+                  <button
+                    onClick={() => { handleSwitchToBscTestnet(); setMobileMenuOpen(false); }}
+                  >
+                    <img src="/header/globe.png" alt="" />
+                    <span>Add / Switch tBNB (97)</span>
                   </button>
                 </li>
               )}
@@ -904,17 +932,18 @@ export default function App() {
       </aside>
 
       {/* Network Alert Banner */}
-      {isConnected && chainId && chainId !== 97 && chainId !== 56 && (
+      {isConnected && chainId && chainId !== expectedChainId && (
         <div className="network-alert-banner">
           <div className="nab-content">
             <div className="nab-text">
               <span className="nab-badge">NETWORK</span>
               <span>
-                Connected to Chain ID {chainId}. Please switch to <strong>BNB Smart Chain (BSC)</strong>.
+                Connected to Chain ID {chainId}. Please switch to{' '}
+                <strong>{isTestnetBuild ? 'BNB Smart Chain Testnet (tBNB · 97)' : 'BNB Smart Chain (56)'}</strong>.
               </span>
             </div>
             <button className="nab-switch-btn" onClick={handleSwitchToBscTestnet}>
-              ⚡ Switch to BNB Chain
+              ⚡ {isTestnetBuild ? 'Add / Switch tBNB Testnet' : 'Switch to BNB Chain'}
             </button>
           </div>
         </div>
