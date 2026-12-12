@@ -10,6 +10,7 @@ import {
 
 import { ERC20_ABI, SOVEREIGN_CORE_ABI, ALTRUVA_CORE_ABI, OMNI_NEXUS_CORE_ABI } from './abis';
 import addresses, { ADMIN_WALLETS } from './addresses';
+import { getReadProvider, waitForTxReceipt } from './utils/readProvider';
 import { PROTOCOL_NAME, PROTOCOL_EDITION, PROTOCOL_FULL_NAME } from './planConfig';
 
 import AltruvaLogo from './components/AltruvaLogo';
@@ -423,9 +424,9 @@ export default function App() {
 
       if (signer) {
         const usdtContract = new ethers.Contract(addresses.usdt, ERC20_ABI, signer);
-        const tx = await usdtContract.mint(recipient, amtWei);
+        const tx = await usdtContract.mint(recipient, amtWei, { gasLimit: 150000n });
         showToast('Minting 100 USDT on BNB Testnet... Please wait');
-        await tx.wait();
+        await waitForTxReceipt(tx.hash);
         try {
           localStorage.setItem(`altruva_faucet_claimed_${recipient.toLowerCase()}`, 'true');
         } catch (e) {}
@@ -485,23 +486,24 @@ export default function App() {
       const coreAddr = addresses.sovereignCore || addresses.altruvaCore;
       if (signer && coreAddr && addresses.usdt) {
         const amtWei = ethers.parseUnits(amountUSD.toString(), 18);
+        const readProvider = getReadProvider();
+        const usdtRead = new ethers.Contract(addresses.usdt, ERC20_ABI, readProvider);
         const usdtContract = new ethers.Contract(addresses.usdt, ERC20_ABI, signer);
         const coreContract = new ethers.Contract(coreAddr, SOVEREIGN_CORE_ABI, signer);
 
-        showToast(`Step 1/2: Approving $${amountUSD} USDT...`);
-        const approveTx = await usdtContract.approve(coreAddr, amtWei);
-        await approveTx.wait();
+        const currentAllowance = await usdtRead.allowance(address, coreAddr).catch(() => 0n);
+        if (currentAllowance < amtWei) {
+          showToast(`Step 1/2: Approving $${amountUSD} USDT...`);
+          const approveTx = await usdtContract.approve(coreAddr, amtWei, { gasLimit: 100000n });
+          await waitForTxReceipt(approveTx.hash);
+        }
 
         showToast(`Step 2/2: Activating $${amountUSD} USDT package...`);
         const sp = sponsor && ethers.isAddress(sponsor) ? sponsor : ethers.ZeroAddress;
-        let tx;
-        try {
-          tx = await coreContract.registerAndActivate(sp, amtWei, 0);
-        } catch(e1) {
-          if (e1.code === 'ACTION_REJECTED' || e1.message?.includes('user rejected') || e1.message?.includes('User rejected')) throw e1;
-          tx = await coreContract.registerAndActivate(sp, amtWei);
-        }
-        await tx.wait();
+        const tx = await coreContract['registerAndActivate(address,uint256)'](sp, amtWei, {
+          gasLimit: 900000n
+        });
+        await waitForTxReceipt(tx.hash);
         showToast(`🎉 Success! $${amountUSD} USDT Package Activated on BSC!`);
         await loadBlockchainData();
       } else {
@@ -539,12 +541,12 @@ export default function App() {
 
         if (withdrawType === 'roi') {
           showToast(`Processing $${amtUSD} Quantum ROI withdrawal (40% Cash / 60% Reinvest)...`);
-          const tx = await coreContract.withdrawRoi(amtWei);
-          await tx.wait();
+          const tx = await coreContract.withdrawRoi(amtWei, { gasLimit: 450000n });
+          await waitForTxReceipt(tx.hash);
         } else {
           showToast(`Processing $${amtUSD} Working withdrawal (70% Cash / 30% Reinvest)...`);
-          const tx = await coreContract.withdrawWorking(amtWei);
-          await tx.wait();
+          const tx = await coreContract.withdrawWorking(amtWei, { gasLimit: 450000n });
+          await waitForTxReceipt(tx.hash);
         }
 
         showToast(`🎉 Withdrawal complete! Wallet credited and auto-reinvest completed!`);

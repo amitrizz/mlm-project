@@ -35,3 +35,25 @@ export async function withReadProviders(fn) {
   if (lastErr) throw lastErr;
   return null;
 }
+
+/** Poll public BSC RPC for transaction receipt so mobile wallets (Trust Wallet / WalletConnect) don't fail on eth_blockNumber. */
+export async function waitForTxReceipt(txHash, timeoutMs = 90000) {
+  if (!txHash) return null;
+  const provider = getReadProvider();
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const receipt = await provider.getTransactionReceipt(txHash);
+      if (receipt) {
+        if (receipt.status === 0) {
+          throw new Error("Transaction reverted on-chain.");
+        }
+        return receipt;
+      }
+    } catch (err) {
+      if (err?.message === "Transaction reverted on-chain.") throw err;
+    }
+    await new Promise((r) => setTimeout(r, 2500));
+  }
+  throw new Error("Transaction confirmation timed out. Please check BscScan.");
+}

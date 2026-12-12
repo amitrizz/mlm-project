@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import addresses from '../addresses';
 import { OMNI_NEXUS_CORE_ABI, ERC20_ABI } from '../abis';
+import { waitForTxReceipt } from '../utils/readProvider';
 
 const PUBLIC_RPC = 'https://bsc-testnet-rpc.publicnode.com';
 const BSCSCAN_BASE = addresses.chainId === '0x38'
@@ -87,9 +88,9 @@ export default function AdminDashboard({ showToast }) {
       const signer = await provider.getSigner();
       const coreAddr = addresses.turbovaultCore || addresses.altruvaCore;
       const core = new ethers.Contract(coreAddr, OMNI_NEXUS_CORE_ABI, signer);
-      const tx = await core.setAdminMasterWallet(newAdminWallet.trim());
+      const tx = await core.setAdminMasterWallet(newAdminWallet.trim(), { gasLimit: 120000n });
       showToast?.('Updating Admin Commission Wallet...');
-      await tx.wait();
+      await waitForTxReceipt(tx.hash);
       showToast?.('Admin Commission Wallet updated on-chain!');
       setNewAdminWallet('');
       await fetchAdminData(true);
@@ -112,10 +113,10 @@ export default function AdminDashboard({ showToast }) {
       const coreAddr = addresses.turbovaultCore || addresses.altruvaCore;
       const core = new ethers.Contract(coreAddr, OMNI_NEXUS_CORE_ABI, signer);
       const tx = fnName === 'matrix'
-        ? await core.releaseAllReadyMatrix(20)
-        : await core.settleFomoJackpot();
+        ? await core.releaseAllReadyMatrix(20, { gasLimit: 1200000n })
+        : await core.settleFomoJackpot({ gasLimit: 800000n });
       showToast?.('Executing on-chain distribution...');
-      await tx.wait();
+      await waitForTxReceipt(tx.hash);
       showToast?.('Distribution completed successfully!');
       await fetchAdminData(true);
     } catch (err) {
