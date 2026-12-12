@@ -153,7 +153,7 @@ export default function App() {
           count = Number(c2);
         } catch (e2) { }
       }
-      if (count > 0) setTotalUsers(count);
+      setTotalUsers(count);
 
       // Total protocol turnover
       let vol = 0;
@@ -166,7 +166,7 @@ export default function App() {
           vol = Number(ethers.formatUnits(v2, 18));
         } catch (e2) { }
       }
-      if (vol > 0) setTotalCompanyVolume(vol);
+      setTotalCompanyVolume(vol);
 
       // FOMO / Community Jackpot Pool
       let jackpot = 0;
@@ -179,7 +179,7 @@ export default function App() {
           jackpot = Number(ethers.formatUnits(j2, 18));
         } catch (e2) { }
       }
-      if (jackpot > 0) setFomoJackpotUSD(jackpot);
+      setFomoJackpotUSD(jackpot);
 
       // Fetch Admin wallets for automatic Admin Panel access
       try {
@@ -202,7 +202,12 @@ export default function App() {
         const maxFetch = Math.min(count, 30);
         for (let i = 0; i < maxFetch; i++) {
           try {
-            const uAddr = await coreContract.globalUsers(i);
+            let uAddr = null;
+            try {
+              uAddr = await coreContract.monolineUsers(i);
+            } catch {
+              uAddr = await coreContract.globalUsers(i);
+            }
             if (uAddr && uAddr !== ethers.ZeroAddress) {
               fetched.push({
                 index: i + 1,
@@ -211,9 +216,9 @@ export default function App() {
             }
           } catch (e) { }
         }
-        if (fetched.length > 0) {
-          setOnChainUsers(fetched);
-        }
+        setOnChainUsers(fetched);
+      } else {
+        setOnChainUsers([]);
       }
     } catch (err) {
       console.warn('loadGlobalStats error:', err);

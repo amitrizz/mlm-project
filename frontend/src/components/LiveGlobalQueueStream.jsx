@@ -9,8 +9,8 @@ export default function LiveGlobalQueueStream({
   onChainUsers = [],
   isAdminUser = false
 }) {
-  const [tickerItems, setTickerItems] = useState(LIVE_STREAM_BLOCK.initialTicker);
-  const [blockHeight, setBlockHeight] = useState(4892011);
+  const [tickerItems, setTickerItems] = useState([]);
+  const [blockHeight, setBlockHeight] = useState(0);
 
   // Fetch real-time live BSC Testnet block height
   useEffect(() => {
@@ -35,21 +35,30 @@ export default function LiveGlobalQueueStream({
     };
   }, []);
 
-  // Inject real on-chain users into ticker if available
+  // Inject real on-chain users into ticker
   useEffect(() => {
     if (onChainUsers && onChainUsers.length > 0) {
-      const realItems = onChainUsers.map((u, i) => ({
+      const realItems = onChainUsers.map((u) => ({
         id: `real-${u.index}`,
         wallet: `${u.address.slice(0, 6)}...${u.address.slice(-4)}`,
         action: `Globaline Position #${u.index}`,
         detail: `Verified On-Chain Node on BSC Testnet`
       }));
-      setTickerItems([...realItems, ...LIVE_STREAM_BLOCK.initialTicker]);
+      setTickerItems(realItems);
+    } else {
+      setTickerItems([
+        {
+          id: 'empty-chain',
+          wallet: 'Live Ledger',
+          action: '0 Active Positions',
+          detail: 'Protocol deployed — awaiting first on-chain activation'
+        }
+      ]);
     }
   }, [onChainUsers]);
 
-  const displayWallets = totalUsers > 0 ? totalUsers : LIVE_STREAM_BLOCK.totalActiveWallets;
-  const displayTurnover = totalCompanyVolume > 0 ? totalCompanyVolume : LIVE_STREAM_BLOCK.dailyTurnoverUSD;
+  const displayWallets = Number(totalUsers || 0);
+  const displayTurnover = Number(totalCompanyVolume || 0);
 
   return (
     <div className="live-stream-container glass-panel">
@@ -68,7 +77,7 @@ export default function LiveGlobalQueueStream({
           </div>
           <div className="s-stat">
             <span className="s-lbl">Global Monoline Depth:</span>
-            <strong className="gold-gradient-text">Level #{displayWallets > 0 ? displayWallets : LIVE_STREAM_BLOCK.monolineDepth}</strong>
+            <strong className="gold-gradient-text">Level #{displayWallets}</strong>
           </div>
           {isAdminUser && (
             <div className="s-stat">
