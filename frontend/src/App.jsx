@@ -809,6 +809,16 @@ export default function App() {
                   <span>Withdraw</span>
                 </button>
               </li>
+              {chainId === 97 && (
+                <li>
+                  <button
+                    onClick={() => { setIsFaucetModalOpen(true); setMobileMenuOpen(false); }}
+                  >
+                    <img src="/header/trophy.png" alt="" />
+                    <span>Claim 100 Free USDT</span>
+                  </button>
+                </li>
+              )}
               {isAdminUser && (
                 <li>
                   <button
@@ -929,8 +939,9 @@ export default function App() {
                 txLoading={txLoading}
                 onNavigateTab={setActiveTab}
                 showToast={showToast}
-                onClaimFaucet={() => handleClaimFreeUSDT()}
+                onClaimFaucet={() => setIsFaucetModalOpen(true)}
                 faucetLoading={faucetLoading}
+                isTestnet={chainId === 97}
               />
             )}
 
@@ -958,8 +969,9 @@ export default function App() {
                 onChainUsers={onChainUsers}
                 onNavigateTab={setActiveTab}
                 showToast={showToast}
-                onClaimFaucet={() => handleClaimFreeUSDT()}
+                onClaimFaucet={() => setIsFaucetModalOpen(true)}
                 faucetLoading={faucetLoading}
+                isTestnet={chainId === 97}
               />
             )}
 

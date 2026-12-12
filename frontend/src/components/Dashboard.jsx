@@ -22,7 +22,8 @@ export default function Dashboard({
   onNavigateTab,
   showToast,
   onClaimFaucet,
-  faucetLoading
+  faucetLoading,
+  isTestnet
 }) {
   const [selectedPkg, setSelectedPkg] = useState(100);
   const [sponsorInput, setSponsorInput] = useState('');
@@ -333,6 +334,16 @@ export default function Dashboard({
             <div className="wallet-bal-pill">
               <span>Wallet USDT:</span> <strong>${Number(usdtBalance || 0).toFixed(2)}</strong>
             </div>
+            {isTestnet && onClaimFaucet && (
+              <button
+                type="button"
+                className="faucet-pill-btn"
+                onClick={onClaimFaucet}
+                disabled={faucetLoading}
+              >
+                <Gift size={14} /> {faucetLoading ? 'Minting...' : '+ 100 Free USDT'}
+              </button>
+            )}
           </div>
         </div>
 
