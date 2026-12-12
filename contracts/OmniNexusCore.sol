@@ -252,10 +252,37 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     }
 
     /**
-     * @notice Disabled: One user can buy only one package
+     * @notice Buy additional packages (cumulative totalPackageUSD + max tier depth)
      */
-    function upgradePackage(uint256) external pure {
-        revert("One user can buy only one package");
+    function upgradePackage(uint256 _packageUSD) external nonReentrant {
+        User storage u = users[msg.sender];
+        require(u.registered, "Register first");
+        _validatePackage(_packageUSD);
+
+        require(usdtToken.transferFrom(msg.sender, address(this), _packageUSD), "USDT transfer failed");
+
+        // Flush pending ROI from previous package balance before increasing totalPackageUSD
+        uint256 pending = getPendingQuantumRoi(msg.sender);
+        u.lastRoiClaimTimestamp = block.timestamp;
+        if (pending > 0) {
+            u.roiAccruedUSD += pending;
+            _creditEarnings(msg.sender, pending, true);
+        }
+
+        if (_packageUSD > u.activePackageUSD) {
+            u.activePackageUSD = _packageUSD;
+        }
+        u.totalPackageUSD += _packageUSD;
+        u.cumulativeDepositUSD += _packageUSD;
+        u.packageActivationTime = block.timestamp;
+        u.boostEndTimestamp = block.timestamp + 10 days;
+
+        totalSystemVolumeUSD += _packageUSD;
+
+        emit PackageActivated(msg.sender, _packageUSD, false);
+
+        _recordFomoEntry(msg.sender, u.referrer);
+        _executeFivePoolSplit(msg.sender, _packageUSD);
     }
 
     function _validatePackage(uint256 _pkg) internal pure {
@@ -546,7 +573,8 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
      */
     function getPendingQuantumRoi(address _user) public view returns (uint256) {
         User storage u = users[_user];
-        if (u.activePackageUSD == 0) return 0;
+        uint256 roiBase = u.totalPackageUSD > 0 ? u.totalPackageUSD : u.activePackageUSD;
+        if (roiBase == 0) return 0;
 
         uint256 timeElapsed = block.timestamp - u.lastRoiClaimTimestamp;
         if (timeElapsed == 0) return 0;
@@ -554,10 +582,10 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         uint256 dailyYield = 0;
         if (block.timestamp < u.boostEndTimestamp || u.directActiveCount >= 3) {
             // 1.0% daily rate (100 bps / 10000) for first 10 days or when 3+ active directs achieved
-            dailyYield = (u.activePackageUSD * 100) / 10000;
+            dailyYield = (roiBase * 100) / 10000;
         } else {
             // 0.5% daily rate (50 bps / 10000) if user has < 3 active directs after 10 days
-            dailyYield = (u.activePackageUSD * 50) / 10000;
+            dailyYield = (roiBase * 50) / 10000;
         }
 
         uint256 accrued = (dailyYield * timeElapsed) / 1 days;

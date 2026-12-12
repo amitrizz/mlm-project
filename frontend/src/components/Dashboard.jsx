@@ -326,7 +326,7 @@ export default function Dashboard({
           <div className="sec-title-box">
             <AltruvaLogo size={28} />
             <div>
-              <h3>{isRegistered ? `Active Package Locked ($${activePkg} USDT — One Per Wallet)` : 'Activate TurboVault Community Package'}</h3>
+              <h3>{isRegistered ? `Active Packages Total: $${activePkg} USDT — Buy Additional Package` : 'Activate TurboVault Community Package'}</h3>
             </div>
           </div>
           <div className="wallet-bal-pill-group">
@@ -373,12 +373,14 @@ export default function Dashboard({
           <button 
             className="activate-btn"
             onClick={() => onBuyPackage(selectedPkg, sponsorInput, 0)}
-            disabled={isRegistered || txLoading || selectedPkg < 25}
+            disabled={txLoading || selectedPkg < 25}
           >
             {txLoading ? (
               <span>Processing Transaction on BNB Chain...</span>
             ) : isRegistered ? (
-              <span>✓ Package Already Active (${activePkg} USDT · One Package Per User)</span>
+              <span>
+                {`Buy Additional $${selectedPkg} TurboVault Package`} ➔
+              </span>
             ) : (
               <span>
                 {`Activate $${selectedPkg} TurboVault Package`} ➔

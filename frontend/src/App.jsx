@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
 import { useAccount, useWalletClient, useSwitchChain, useDisconnect } from 'wagmi';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
-import { 
-  LayoutDashboard, Users, Layers, Award, Gift, ArrowUpRight, 
-  ExternalLink, Loader2, Sparkles, AlertCircle, RefreshCw, 
-  BookOpen, Menu, X, Wallet, ShieldCheck, Lock, AlertTriangle, Zap, Flame, Crown 
+import {
+  LayoutDashboard, Users, Layers, Award, Gift, ArrowUpRight,
+  ExternalLink, Loader2, Sparkles, AlertCircle, RefreshCw,
+  BookOpen, Menu, X, Wallet, ShieldCheck, Lock, AlertTriangle, Zap, Flame, Crown
 } from 'lucide-react';
 
 import { ERC20_ABI, SOVEREIGN_CORE_ABI, ALTRUVA_CORE_ABI, OMNI_NEXUS_CORE_ABI } from './abis';
@@ -69,8 +69,8 @@ export default function App() {
 
   const isAdminUser = Boolean(
     address &&
-      (ADMIN_WALLETS.includes(address.toLowerCase()) ||
-        adminWallets.includes(address.toLowerCase()))
+    (ADMIN_WALLETS.includes(address.toLowerCase()) ||
+      adminWallets.includes(address.toLowerCase()))
   );
 
   const showToast = (msg) => {
@@ -151,7 +151,7 @@ export default function App() {
         try {
           const c2 = await coreContract.getMonolineCount();
           count = Number(c2);
-        } catch (e2) {}
+        } catch (e2) { }
       }
       if (count > 0) setTotalUsers(count);
 
@@ -164,7 +164,7 @@ export default function App() {
         try {
           const v2 = await coreContract.totalSystemVolumeUSD();
           vol = Number(ethers.formatUnits(v2, 18));
-        } catch (e2) {}
+        } catch (e2) { }
       }
       if (vol > 0) setTotalCompanyVolume(vol);
 
@@ -177,7 +177,7 @@ export default function App() {
         try {
           const j2 = await coreContract.fomoJackpotPool();
           jackpot = Number(ethers.formatUnits(j2, 18));
-        } catch (e2) {}
+        } catch (e2) { }
       }
       if (jackpot > 0) setFomoJackpotUSD(jackpot);
 
@@ -194,7 +194,7 @@ export default function App() {
           .filter((a) => a && a !== ethers.ZeroAddress)
           .map((a) => a.toLowerCase());
         setAdminWallets([...new Set(valid)]);
-      } catch (e) {}
+      } catch (e) { }
 
       // Fetch on-chain user addresses for live queue
       if (count > 0) {
@@ -209,7 +209,7 @@ export default function App() {
                 address: uAddr
               });
             }
-          } catch(e) {}
+          } catch (e) { }
         }
         if (fetched.length > 0) {
           setOnChainUsers(fetched);
@@ -248,7 +248,7 @@ export default function App() {
           if (!hasClaimed) {
             setIsFaucetModalOpen(true);
           }
-        } catch (e) {}
+        } catch (e) { }
       } else {
         setIsFaucetModalOpen(false);
       }
@@ -269,8 +269,8 @@ export default function App() {
   const loadBlockchainData = async () => {
     if (!isConnected || !address) return;
     try {
-      const provider = walletClient 
-        ? new ethers.BrowserProvider(walletClient) 
+      const provider = walletClient
+        ? new ethers.BrowserProvider(walletClient)
         : new ethers.JsonRpcProvider("https://bsc-testnet-rpc.publicnode.com");
 
       // 1. Fetch USDT Balance
@@ -279,7 +279,7 @@ export default function App() {
           const usdtContract = new ethers.Contract(addresses.usdt, ERC20_ABI, provider);
           const bal = await usdtContract.balanceOf(address);
           setUsdtBalance(Number(ethers.formatUnits(bal, 18)).toFixed(2));
-        } catch(e) {
+        } catch (e) {
           console.warn('Could not read USDT balance:', e);
         }
       }
@@ -306,13 +306,13 @@ export default function App() {
             try {
               const pRoiRaw = await coreContract.getPendingQuantumRoi(address);
               pendingRoi = Number(ethers.formatUnits(pRoiRaw || 0n, 18));
-            } catch (eRoi) {}
+            } catch (eRoi) { }
 
-            const baseRoiSplit = u.claimableRoiUSD 
+            const baseRoiSplit = u.claimableRoiUSD
               ? Number(ethers.formatUnits(u.claimableRoiUSD, 18))
               : (claimableTotal * 0.4);
             const roiSplit = baseRoiSplit + pendingRoi;
-            const workingSplit = u.claimableWorkingUSD 
+            const workingSplit = u.claimableWorkingUSD
               ? Number(ethers.formatUnits(u.claimableWorkingUSD, 18))
               : (claimableTotal * 0.6);
 
@@ -345,7 +345,7 @@ export default function App() {
               if (directsList && Array.isArray(directsList)) {
                 setUserDirects(directsList);
               }
-            } catch(eDir) {}
+            } catch (eDir) { }
           } else {
             setUserData({
               registered: false,
@@ -368,7 +368,7 @@ export default function App() {
               isVipFastTrack: false
             });
           }
-        } catch(e) {
+        } catch (e) {
           console.warn('Could not read user state:', e);
           setUserData({
             registered: false,
@@ -429,7 +429,7 @@ export default function App() {
         await waitForTxReceipt(tx.hash);
         try {
           localStorage.setItem(`altruva_faucet_claimed_${recipient.toLowerCase()}`, 'true');
-        } catch (e) {}
+        } catch (e) { }
         showToast('🎉 Success! 100 Free USDT credited to your wallet!');
         setIsFaucetModalOpen(false);
         await loadBlockchainData();
@@ -449,7 +449,7 @@ export default function App() {
                 }
               }
             });
-          } catch (e) {}
+          } catch (e) { }
         }
       } else {
         setUsdtBalance(prev => (Number(prev) + 100).toFixed(2));
@@ -470,14 +470,10 @@ export default function App() {
     }
   };
 
-  // Buy Package Handler (One user can buy only one package)
+  // Buy Package Handler (Supports initial registration & buying additional packages)
   const handleBuyPackage = async (amountUSD, sponsor) => {
     if (!isConnected) {
       showToast('Please connect your Web3 wallet first.');
-      return;
-    }
-    if (userData?.registered) {
-      showToast('One user can buy only one package! Your wallet already has an active package.');
       return;
     }
     setTxLoading(true);
@@ -498,11 +494,13 @@ export default function App() {
           await waitForTxReceipt(approveTx.hash);
         }
 
-        showToast(`Step 2/2: Activating $${amountUSD} USDT package...`);
+        showToast(`Step 2/2: ${userData?.registered ? 'Buying additional' : 'Activating'} $${amountUSD} USDT package...`);
         const sp = sponsor && ethers.isAddress(sponsor) ? sponsor : ethers.ZeroAddress;
-        const tx = await coreContract['registerAndActivate(address,uint256)'](sp, amtWei, {
-          gasLimit: 900000n
-        });
+        const tx = userData?.registered
+          ? await coreContract.upgradePackage(amtWei, { gasLimit: 900000n })
+          : await coreContract['registerAndActivate(address,uint256)'](sp, amtWei, {
+              gasLimit: 900000n
+            });
         await waitForTxReceipt(tx.hash);
         showToast(`🎉 Success! $${amountUSD} USDT Package Activated on BSC!`);
         await loadBlockchainData();
@@ -618,37 +616,37 @@ export default function App() {
           <div className="nav-links desktop-only">
             {isConnected ? (
               <>
-                <button 
+                <button
                   className={`nav-tab ${activeTab === 'dashboard' ? 'active' : ''}`}
                   onClick={() => setActiveTab('dashboard')}
                 >
                   <LayoutDashboard size={15} /> Dashboard
                 </button>
-                <button 
+                <button
                   className={`nav-tab ${activeTab === 'throne' ? 'active' : ''}`}
                   onClick={() => setActiveTab('throne')}
                 >
                   <Crown size={15} className="gold" /> Royal Throne 👑
                 </button>
-                <button 
+                <button
                   className={`nav-tab ${activeTab === 'singleLeg' ? 'active' : ''}`}
                   onClick={() => setActiveTab('singleLeg')}
                 >
                   <Users size={15} /> Globaline Grid (30%)
                 </button>
-                <button 
+                <button
                   className={`nav-tab ${activeTab === 'binary' ? 'active' : ''}`}
                   onClick={() => setActiveTab('binary')}
                 >
                   <Layers size={15} /> Velocity Matrix (40 Levels)
                 </button>
-                <button 
+                <button
                   className={`nav-tab ${activeTab === 'leadership' ? 'active' : ''}`}
                   onClick={() => setActiveTab('leadership')}
                 >
                   <Flame size={15} /> Cashback Reward (15%)
                 </button>
-                <button 
+                <button
                   className={`nav-tab ${activeTab === 'manual' ? 'active' : ''}`}
                   onClick={() => setActiveTab('manual')}
                 >
@@ -665,7 +663,7 @@ export default function App() {
               </>
             ) : (
               <>
-                <button 
+                <button
                   className={`nav-tab ${activeTab === 'manual' ? 'active' : ''}`}
                   onClick={() => setActiveTab('manual')}
                 >
@@ -686,19 +684,19 @@ export default function App() {
           {/* Right Actions & Wallet Connect */}
           <div className="nav-actions">
             {isConnected && chainId === 97 && (
-              <button 
+              <button
                 className="claim-faucet-nav-btn desktop-only"
                 onClick={() => setIsFaucetModalOpen(true)}
                 disabled={faucetLoading}
                 title="BNB Testnet Only: 100 Test USDT Faucet"
               >
-                <Gift size={14} className="gold" /> 
+                <Gift size={14} className="gold" />
                 {faucetLoading ? 'Minting...' : 'Testnet Faucet'}
               </button>
             )}
 
             {isConnected && (
-              <button 
+              <button
                 className="nav-withdraw-btn desktop-only"
                 onClick={() => setIsWithdrawOpen(true)}
                 disabled={Number(userData?.claimableEarnings || 0) < 5}
@@ -708,10 +706,10 @@ export default function App() {
             )}
 
             <div className="wallet-connect-wrapper">
-              <ConnectButton 
-                showBalance={false} 
-                chainStatus="icon" 
-                accountStatus={{ smallScreen: 'address', largeScreen: 'full' }} 
+              <ConnectButton
+                showBalance={false}
+                chainStatus="icon"
+                accountStatus={{ smallScreen: 'address', largeScreen: 'full' }}
               />
             </div>
           </div>
@@ -879,8 +877,8 @@ export default function App() {
 
       {/* Real-Time Live Global Queue Stream Bar */}
       <div className="live-stream-bar-section">
-        <LiveGlobalQueueStream 
-          totalUsers={totalUsers} 
+        <LiveGlobalQueueStream
+          totalUsers={totalUsers}
           totalCompanyVolume={totalCompanyVolume}
           onChainUsers={onChainUsers}
         />
@@ -891,7 +889,7 @@ export default function App() {
         {activeTab === 'admin' ? (
           <AdminDashboard showToast={showToast} />
         ) : !isConnected ? (
-          <UserManual 
+          <UserManual
             onConnectWallet={() => {
               const btn = document.querySelector('[data-testid="rk-connect-button"]');
               if (btn) btn.click();
@@ -901,7 +899,7 @@ export default function App() {
         ) : (
           <>
             {activeTab === 'manual' && (
-              <UserManual 
+              <UserManual
                 onConnectWallet={() => {
                   const btn = document.querySelector('[data-testid="rk-connect-button"]');
                   if (btn) btn.click();
@@ -911,7 +909,7 @@ export default function App() {
             )}
 
             {activeTab === 'dashboard' && (
-              <Dashboard 
+              <Dashboard
                 address={address}
                 isConnected={isConnected}
                 usdtBalance={usdtBalance}
@@ -931,7 +929,7 @@ export default function App() {
             )}
 
             {activeTab === 'throne' && (
-              <RoyalCrownLeaderboard 
+              <RoyalCrownLeaderboard
                 address={address}
                 isConnected={isConnected}
                 userData={userData}
@@ -944,10 +942,10 @@ export default function App() {
             )}
 
             {activeTab === 'singleLeg' && (
-              <GlobalSingleLeg 
+              <GlobalSingleLeg
                 address={address}
-                userData={userData} 
-                openLevels={openLevels} 
+                userData={userData}
+                openLevels={openLevels}
                 globalTimeline={globalTimeline}
                 totalUsers={totalUsers}
                 totalCompanyVolume={totalCompanyVolume}
@@ -960,20 +958,20 @@ export default function App() {
             )}
 
             {activeTab === 'binary' && (
-              <BinaryAndLevels 
-                userData={userData} 
+              <BinaryAndLevels
+                userData={userData}
                 userDirects={userDirects}
-                txLoading={txLoading} 
+                txLoading={txLoading}
               />
             )}
 
             {activeTab === 'leadership' && (
-              <LeadershipPool 
-                userData={userData} 
+              <LeadershipPool
+                userData={userData}
                 fomoJackpotUSD={fomoJackpotUSD}
                 totalCompanyVolume={totalCompanyVolume}
                 onClaimLeadership={() => showToast('Claiming Daily Leadership Dividend...')}
-                txLoading={txLoading} 
+                txLoading={txLoading}
               />
             )}
           </>
@@ -983,35 +981,35 @@ export default function App() {
       {/* Mobile Fixed Bottom Bar */}
       {isConnected && (
         <div className="mobile-bottom-nav mobile-only glass-panel">
-          <button 
+          <button
             className={`mbn-item ${activeTab === 'dashboard' ? 'active' : ''}`}
             onClick={() => setActiveTab('dashboard')}
           >
             <LayoutDashboard size={18} />
             <span>Dashboard</span>
           </button>
-          <button 
+          <button
             className={`mbn-item ${activeTab === 'throne' ? 'active' : ''}`}
             onClick={() => setActiveTab('throne')}
           >
             <Crown size={18} className="gold" />
             <span>Throne 👑</span>
           </button>
-          <button 
+          <button
             className={`mbn-item ${activeTab === 'singleLeg' ? 'active' : ''}`}
             onClick={() => setActiveTab('singleLeg')}
           >
             <Users size={18} />
             <span>Globaline</span>
           </button>
-          <button 
+          <button
             className={`mbn-item ${activeTab === 'binary' ? 'active' : ''}`}
             onClick={() => setActiveTab('binary')}
           >
             <Layers size={18} />
             <span>Matrix</span>
           </button>
-          <button 
+          <button
             className={`mbn-item ${activeTab === 'manual' ? 'active' : ''}`}
             onClick={() => setActiveTab('manual')}
           >
