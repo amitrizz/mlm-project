@@ -299,8 +299,8 @@ export default function Dashboard({
           </div>
           <h3>Sponsor 3 Direct Active Members within 72 Hours</h3>
           <p>
-            Complete this mission within 72 hours of your package activation to receive an immediate 
-            <strong>7.70% instant cashback (${((activePkg || selectedPkg) * 0.077).toFixed(2)} USDT)</strong>!
+            Complete this mission within 72 hours of your package activation to receive an immediate{' '}
+            <strong>7.70% instant cashback</strong>!
           </p>
           <div className="cm-progress-row">
             <div className="cm-dots">
