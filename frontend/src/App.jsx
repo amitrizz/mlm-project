@@ -44,6 +44,7 @@ export default function App() {
   const [openLevels, setOpenLevels] = useState({ halfLevels: 15, totalLevels: 30 });
   const [globalTimeline, setGlobalTimeline] = useState([]);
   const [totalUsers, setTotalUsers] = useState(0);
+  const [globalTreeDepth, setGlobalTreeDepth] = useState(0);
   const [totalCompanyVolume, setTotalCompanyVolume] = useState(0);
   const [fomoJackpotUSD, setFomoJackpotUSD] = useState(0);
   const [onChainUsers, setOnChainUsers] = useState([]);
@@ -196,29 +197,58 @@ export default function App() {
         setAdminWallets([...new Set(valid)]);
       } catch (e) { }
 
-      // Fetch on-chain user addresses for live queue
+      // Fetch on-chain user addresses & compute referral tree depth for live queue
       if (count > 0) {
-        const fetched = [];
-        const maxFetch = Math.min(count, 30);
-        for (let i = 0; i < maxFetch; i++) {
-          try {
-            let uAddr = null;
+        const maxFetch = Math.min(count, 50);
+        const addrResults = await Promise.all(
+          Array.from({ length: maxFetch }, async (_, i) => {
             try {
-              uAddr = await coreContract.monolineUsers(i);
-            } catch {
-              uAddr = await coreContract.globalUsers(i);
-            }
-            if (uAddr && uAddr !== ethers.ZeroAddress) {
-              fetched.push({
-                index: i + 1,
-                address: uAddr
-              });
-            }
-          } catch (e) { }
-        }
+              let uAddr = null;
+              try {
+                uAddr = await coreContract.monolineUsers(i);
+              } catch {
+                uAddr = await coreContract.globalUsers(i);
+              }
+              if (uAddr && uAddr !== ethers.ZeroAddress) {
+                return { index: i + 1, address: uAddr };
+              }
+            } catch (e) {}
+            return null;
+          })
+        );
+        const fetched = addrResults.filter(Boolean);
         setOnChainUsers(fetched);
+
+        // Calculate actual referral tree depth (root = 1, direct = 2, sub-direct = 3, etc.)
+        const refMap = {};
+        await Promise.all(
+          fetched.map(async ({ address: uAddr }) => {
+            try {
+              const uInfo = await coreContract.users(uAddr);
+              refMap[uAddr.toLowerCase()] = (uInfo?.referrer || ethers.ZeroAddress).toLowerCase();
+            } catch {
+              refMap[uAddr.toLowerCase()] = ethers.ZeroAddress.toLowerCase();
+            }
+          })
+        );
+
+        let maxDepth = fetched.length > 0 ? 1 : 0;
+        const zeroLower = ethers.ZeroAddress.toLowerCase();
+        for (const { address: uAddr } of fetched) {
+          let depth = 1;
+          let curr = refMap[uAddr.toLowerCase()];
+          const seen = new Set([uAddr.toLowerCase()]);
+          while (curr && curr !== zeroLower && !seen.has(curr) && depth < 100) {
+            seen.add(curr);
+            depth++;
+            curr = refMap[curr];
+          }
+          if (depth > maxDepth) maxDepth = depth;
+        }
+        setGlobalTreeDepth(maxDepth);
       } else {
         setOnChainUsers([]);
+        setGlobalTreeDepth(0);
       }
     } catch (err) {
       console.warn('loadGlobalStats error:', err);
@@ -894,6 +924,7 @@ export default function App() {
       <div className="live-stream-bar-section">
         <LiveGlobalQueueStream
           totalUsers={totalUsers}
+          treeDepth={globalTreeDepth}
           totalCompanyVolume={totalCompanyVolume}
           onChainUsers={onChainUsers}
           isAdminUser={isAdminUser}

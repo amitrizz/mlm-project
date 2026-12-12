@@ -5,6 +5,7 @@ import { LIVE_STREAM_BLOCK } from '../planConfig';
 
 export default function LiveGlobalQueueStream({ 
   totalUsers = 0, 
+  treeDepth = 0,
   totalCompanyVolume = 0, 
   onChainUsers = [],
   isAdminUser = false
@@ -77,7 +78,7 @@ export default function LiveGlobalQueueStream({
           </div>
           <div className="s-stat">
             <span className="s-lbl">Global Monoline Depth:</span>
-            <strong className="gold-gradient-text">Level #{displayWallets}</strong>
+            <strong className="gold-gradient-text">Level #{treeDepth}</strong>
           </div>
           {isAdminUser && (
             <div className="s-stat">
