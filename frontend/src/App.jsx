@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
 import { useAccount, useWalletClient, useSwitchChain, useDisconnect } from 'wagmi';
+import { bscTestnet } from 'wagmi/chains';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import {
   LayoutDashboard, Users, Layers, Award, Gift, ArrowUpRight,
@@ -111,42 +112,54 @@ export default function App() {
         showToast('Network switch cancelled in wallet.');
         return;
       }
-      console.warn('wagmi switchChain error, trying wallet_addEthereumChain:', err);
+      console.warn('wagmi switchChain error, trying walletClient.addChain:', err);
+    }
+
+    if (walletClient) {
+      try {
+        if (typeof walletClient.addChain === 'function') {
+          await walletClient.addChain({ chain: bscTestnet });
+        } else {
+          await walletClient.request({
+            method: 'wallet_addEthereumChain',
+            params: addParams,
+          });
+        }
+        await walletClient.switchChain?.({ id: 97 }).catch(() => {});
+        showToast('BNB Smart Chain Testnet (tBNB) added and activated!');
+        return;
+      } catch (wcErr) {
+        if (wcErr?.code === 4001) {
+          showToast('Network add cancelled in wallet.');
+          return;
+        }
+        console.warn('walletClient.addChain failed, trying window.ethereum:', wcErr);
+      }
     }
 
     const ethProvider =
-      (typeof window !== 'undefined' && window.ethereum) || null;
+      (typeof window !== 'undefined' && (window.trustwallet?.ethereum || window.ethereum)) || null;
 
     if (ethProvider) {
       try {
         await ethProvider.request({
+          method: 'wallet_addEthereumChain',
+          params: addParams,
+        });
+        await ethProvider.request({
           method: 'wallet_switchEthereumChain',
           params: [{ chainId: '0x61' }],
-        });
-        showToast('Switched to BNB Smart Chain Testnet!');
+        }).catch(() => {});
+        showToast('BNB Smart Chain Testnet (tBNB) added and activated!');
         return;
-      } catch (switchError) {
-        if (switchError?.code === 4001) {
-          showToast('Network switch cancelled in wallet.');
+      } catch (addError) {
+        if (addError?.code === 4001) {
+          showToast('Network add cancelled in wallet.');
           return;
         }
-        // Trust Wallet & mobile wallets often return non-4902 codes when chain is missing; try wallet_addEthereumChain directly
-        try {
-          await ethProvider.request({
-            method: 'wallet_addEthereumChain',
-            params: addParams,
-          });
-          await ethProvider.request({
-            method: 'wallet_switchEthereumChain',
-            params: [{ chainId: '0x61' }],
-          }).catch(() => {});
-          showToast('BNB Smart Chain Testnet (tBNB) added and activated!');
-          return;
-        } catch (addError) {
-          console.error('Failed to add BNB Testnet:', addError);
-          showToast('Could not auto-add. In Trust Wallet: Import Network -> EVM -> Chain ID 97, RPC: https://data-seed-prebsc-1-s1.bnbchain.org:8545');
-          return;
-        }
+        console.error('Failed to add BNB Testnet:', addError);
+        showToast('Trust Wallet blocked auto-add. Add manually: Import Network -> EVM -> Chain ID 97, Symbol tBNB, RPC: https://data-seed-prebsc-1-s1.bnbchain.org:8545');
+        return;
       }
     }
     showToast('Please add BNB Testnet (Chain ID 97) inside your wallet.');
