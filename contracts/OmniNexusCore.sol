@@ -52,7 +52,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     // Matrix Pool (100%): L2: 10%, L3: 5%, L4-L10: 2% each (14%), L11-L25: 2% each (30%), L26-L40: 2.73% each (41%)
     uint256 public constant MATRIX_POOL_BPS = 3000; // 30% of 77% Pool Base
 
-    // Master Admin Commission Wallet (all 10% cuts & dummy/breakage uplevels route here)
+    // Master Admin Commission Wallet (all 10% cuts & missing/breakage uplines route here)
 
     struct User {
         bool registered;
@@ -124,8 +124,6 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     PendingMatrix[] public pendingMatrixQueue;
     mapping(address => uint256[]) public userPendingMatrixIds;
     mapping(address => uint256) public freeSpinsUsed;
-    mapping(address => bool) public isDummyNode;
-    address public lastDummyNode;
 
     // Events
     event Registered(address indexed user, address indexed referrer, uint256 globalIndex, uint256 packageUSD);
@@ -155,44 +153,15 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         adminMasterWallet = _adminMasterWallet;
 
         fomoRoundEndTime = block.timestamp + 24 hours;
-
-        // Deploy 20 Dummy IDs (#1 to #20) so first real user starts at Global Index #21
-        address prevDummy = address(0);
-        for (uint256 d = 1; d <= 20; d++) {
-            address dummyAddr = address(uint160(uint256(keccak256(abi.encodePacked("TURBOVAULT_DUMMY_NODE_", d)))));
-            isDummyNode[dummyAddr] = true;
-            _initGenesisAdmin(dummyAddr, prevDummy);
-            prevDummy = dummyAddr;
-        }
-        lastDummyNode = prevDummy;
     }
 
     /**
-     * @notice Update the Master Admin wallet that receives 10% admin commission & dummy/root uplevel shares
+     * @notice Update the Master Admin wallet that receives 10% admin commission & uplevel breakage shares
      */
     function setAdminMasterWallet(address _newWallet) external onlyOwner {
         require(_newWallet != address(0), "Invalid admin wallet");
         emit AdminMasterWalletUpdated(adminMasterWallet, _newWallet);
         adminMasterWallet = _newWallet;
-    }
-
-    function _initGenesisAdmin(address _admin, address _sponsor) internal {
-        monolineUsers.push(_admin);
-        uint256 idx = monolineUsers.length;
-        
-        User storage u = users[_admin];
-        u.registered = true;
-        u.globalIndex = idx;
-        u.referrer = _sponsor;
-        u.activePackageUSD = PKG_1000;
-        u.totalPackageUSD = PKG_1000;
-        u.cumulativeDepositUSD = PKG_1000;
-        u.registrationTime = block.timestamp;
-        u.packageActivationTime = block.timestamp;
-        u.lastDirectTimestamp = block.timestamp;
-        u.boostEndTimestamp = block.timestamp + 365 days;
-        u.directCount = 100;
-        u.directActiveCount = 100;
     }
 
     /**
@@ -206,7 +175,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
         address sponsor = _referrer;
         if (sponsor == address(0) || sponsor == msg.sender || !users[sponsor].registered) {
-            sponsor = lastDummyNode;
+            sponsor = address(0);
         }
 
         monolineUsers.push(msg.sender);
@@ -225,29 +194,31 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         u.lastRoiClaimTimestamp = block.timestamp;
         u.boostEndTimestamp = block.timestamp + 10 days;
 
-        directs[sponsor].push(msg.sender);
-        users[sponsor].directCount++;
-        users[sponsor].directActiveCount++;
-        users[sponsor].lastDirectTimestamp = block.timestamp;
-        users[sponsor].boostEndTimestamp = block.timestamp + 10 days;
+        if (sponsor != address(0)) {
+            directs[sponsor].push(msg.sender);
+            users[sponsor].directCount++;
+            users[sponsor].directActiveCount++;
+            users[sponsor].lastDirectTimestamp = block.timestamp;
+            users[sponsor].boostEndTimestamp = block.timestamp + 10 days;
+
+            // Record for 72H Cashback surge mission
+            if (block.timestamp <= users[sponsor].registrationTime + 72 hours) {
+                users[sponsor].cashbackDirectsCount++;
+                if (users[sponsor].cashbackDirectsCount >= 3) {
+                    users[sponsor].cashbackEligible = true;
+                }
+            }
+        }
 
         totalSystemVolumeUSD += _packageUSD;
 
         emit Registered(msg.sender, sponsor, gIdx, _packageUSD);
         emit PackageActivated(msg.sender, _packageUSD, false);
 
-        // Record for 72H Cashback surge mission
-        if (block.timestamp <= users[sponsor].registrationTime + 72 hours) {
-            users[sponsor].cashbackDirectsCount++;
-            if (users[sponsor].cashbackDirectsCount >= 3) {
-                users[sponsor].cashbackEligible = true;
-            }
-        }
-
         // Record for FOMO Apocalypse Vault & Top Sponsors
         _recordFomoEntry(msg.sender, sponsor);
 
-        // Execute 15% Silent Admin Cut and 5 Community Pools Distribution
+        // Execute 10% Admin Cut, 13% Direct Reward, and 77% Community Pools
         _executeFivePoolSplit(msg.sender, _packageUSD);
     }
 
@@ -303,14 +274,21 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
             usdtToken.transfer(adminMasterWallet, adminReserve);
         }
 
-        // 2. 13% Direct Reward (One-Time Fixed of Total Deposit)
+        // 2. 13% Direct Reward (Instant P2P transfer directly to Sponsor's Wallet, or Admin Wallet if no sponsor)
         uint256 directReward = (_amountUSD * DIRECT_REWARD_BPS) / 10000;
-        address sponsor = users[_user].referrer != address(0) ? users[_user].referrer : lastDummyNode;
-        if (directReward > 0 && sponsor != address(0) && !users[sponsor].isHardCapped) {
-            _creditEarnings(sponsor, directReward, false);
-            emit VelocityCommissionPaid(_user, sponsor, directReward, 0);
-        } else if (directReward > 0 && adminMasterWallet != address(0)) {
-            _creditEarnings(adminMasterWallet, directReward, false);
+        address sponsor = users[_user].referrer;
+        if (directReward > 0) {
+            address payoutTarget = (sponsor == address(0) || users[sponsor].isHardCapped)
+                ? adminMasterWallet
+                : sponsor;
+            if (payoutTarget != address(0)) {
+                require(usdtToken.transfer(payoutTarget, directReward), "Direct reward transfer failed");
+                if (users[payoutTarget].registered) {
+                    users[payoutTarget].totalEarnedUSD += directReward;
+                    users[payoutTarget].totalWithdrawnUSD += directReward;
+                }
+                emit VelocityCommissionPaid(_user, payoutTarget, directReward, 0);
+            }
         }
 
         // 3. 77% Balance Pools (Considered 100% of Pool Base)
@@ -675,8 +653,8 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     function _creditEarnings(address _user, uint256 _amount, bool _isRoi) internal {
         if (_amount == 0 || _user == address(0)) return;
 
-        // Route any Dummy Node or Master Admin uplevel earnings straight to adminMasterWallet
-        if (isDummyNode[_user] || _user == adminMasterWallet) {
+        // Route Master Admin uplevel/breakage earnings straight to adminMasterWallet
+        if (_user == adminMasterWallet) {
             if (adminMasterWallet != address(0)) {
                 usdtToken.transfer(adminMasterWallet, _amount);
             }
@@ -746,10 +724,19 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         User storage u = users[_user];
         u.totalWithdrawnUSD += _cashUSD;
 
-        // Smart Compounding: Reinvestment expands activePackageUSD
-        u.cumulativeReinvestUSD += _reinvestUSD;
-        u.activePackageUSD += _reinvestUSD;
-        u.totalPackageUSD = u.activePackageUSD;
+        // Flush any pending ROI before increasing the user's Daily Growth ROI Pool base
+        uint256 pending = getPendingQuantumRoi(_user);
+        u.lastRoiClaimTimestamp = block.timestamp;
+        if (pending > 0) {
+            u.roiAccruedUSD += pending;
+            _creditEarnings(_user, pending, true);
+        }
+
+        // Smart Compounding: Reinvested amount goes into Daily Growth ROI Pool (totalPackageUSD)
+        if (_reinvestUSD > 0) {
+            u.cumulativeReinvestUSD += _reinvestUSD;
+            u.totalPackageUSD += _reinvestUSD;
+        }
 
         totalSystemWithdrawnUSD += _cashUSD;
 

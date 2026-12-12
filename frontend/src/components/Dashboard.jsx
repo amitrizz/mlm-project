@@ -285,7 +285,7 @@ export default function Dashboard({
                 <span className="yellow-txt"><Lock size={12} /> Need {3 - directs} more for Working Withdrawal</span>
               )}
             </div>
-            <small>Level 1 Pays 13% Fixed Reward</small>
+            <small>Level 1 Pays 13% Instant to Wallet</small>
           </div>
         </div>
       </div>
