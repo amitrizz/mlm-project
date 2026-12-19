@@ -8,6 +8,7 @@ export default function LeadershipPool({
   fomoJackpotUSD = 0, 
   totalCompanyVolume = 0, 
   onClaimLeadership, 
+  onClaimCashback,
   txLoading 
 }) {
   const [fomoSeconds, setFomoSeconds] = useState(86400 * 0.72);
@@ -141,9 +142,18 @@ export default function LeadershipPool({
           </div>
 
           <div className="rc-action-row">
-            {isCashbackQualified ? (
-              <button className="claim-rank-btn gold-glow">
-                <Gift size={16} /> Claim 7.70% Cashback (${(selfPkg * 0.077).toFixed(2)} USDT)
+            {userData?.cashbackClaimed ? (
+              <div className="unqual-note" style={{ color: '#4dff94' }}>
+                <CheckCircle2 size={14} /> 7.70% Cashback Already Claimed into Working Wallet!
+              </div>
+            ) : isCashbackQualified ? (
+              <button
+                type="button"
+                className="claim-rank-btn gold-glow"
+                onClick={onClaimCashback}
+                disabled={txLoading}
+              >
+                <Gift size={16} /> {txLoading ? 'Claiming...' : `Claim 7.70% Cashback ($${(selfPkg * 0.077).toFixed(2)} USDT)`}
               </button>
             ) : (
               <div className="unqual-note">

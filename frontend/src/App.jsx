@@ -654,6 +654,31 @@ export default function App() {
     }
   };
 
+  const handleClaimCashback = async () => {
+    if (!isConnected) {
+      showToast('Please connect your Web3 wallet first.');
+      return;
+    }
+    setTxLoading(true);
+    try {
+      const signer = await getEthersSigner();
+      const coreAddr = addresses.sovereignCore || addresses.altruvaCore;
+      if (signer && coreAddr) {
+        const coreContract = new ethers.Contract(coreAddr, SOVEREIGN_CORE_ABI, signer);
+        showToast('Claiming 7.70% Fast Cashback into your Working Wallet...');
+        const tx = await coreContract.claim72HCashback({ gasLimit: 250000n });
+        await waitForTxReceipt(tx.hash);
+        showToast('🎉 7.70% Cashback credited to your Working Wallet!');
+        await loadBlockchainData();
+      }
+    } catch (err) {
+      console.error(err);
+      showToast(err.reason || err.message || 'Cashback claim failed (check 72h window / eligibility).');
+    } finally {
+      setTxLoading(false);
+    }
+  };
+
   return (
     <div className="altruva-app-container">
       {/* Toast Notification */}
@@ -1092,6 +1117,7 @@ export default function App() {
                 fomoJackpotUSD={fomoJackpotUSD}
                 totalCompanyVolume={totalCompanyVolume}
                 onClaimLeadership={() => showToast('Claiming Daily Leadership Dividend...')}
+                onClaimCashback={handleClaimCashback}
                 txLoading={txLoading}
               />
             )}
