@@ -27,7 +27,8 @@ export default function Dashboard({
   showToast,
   onClaimFaucet,
   faucetLoading,
-  isTestnet
+  isTestnet,
+  onClaimCashback
 }) {
   const [selectedPkg, setSelectedPkg] = useState(100);
   const [sponsorInput, setSponsorInput] = useState('');
@@ -241,10 +242,7 @@ export default function Dashboard({
               <div className="gpb-compact-action">
                 <button 
                   className="gpb-activate-btn compact-btn"
-                  onClick={() => {
-                    const el = document.getElementById('activation-box');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                  }}
+                  onClick={() => onNavigateTab && onNavigateTab('packages')}
                 >
                   <Zap size={14} /> <span>Activate Slot</span>
                 </button>
@@ -419,94 +417,30 @@ export default function Dashboard({
               <span className={`cm-dot ${directs >= 3 ? 'done' : ''}`}>3</span>
             </div>
             <span className="cm-status-txt">
-              {directs >= 3 ? '🎉 Mission Accomplished! 7.70% Cashback Claimable' : `${directs}/3 Directs Verified`}
+              {userData?.cashbackClaimed
+                ? '✓ 7.70% Cashback Claimed into Working Wallet!'
+                : directs >= 3
+                  ? '🎉 Mission Accomplished! 7.70% Cashback Claimable'
+                  : `${directs}/3 Directs Verified`}
             </span>
           </div>
+          {directs >= 3 && !userData?.cashbackClaimed && onClaimCashback && (
+            <div className="rc-action-row" style={{ marginTop: '12px' }}>
+              <button
+                type="button"
+                className="claim-rank-btn gold-glow"
+                onClick={onClaimCashback}
+                disabled={txLoading}
+              >
+                <Gift size={16} /> {txLoading ? 'Claiming...' : `Claim 7.70% Cashback ($${((activePkg || selectedPkg) * 0.077).toFixed(2)} USDT)`}
+              </button>
+            </div>
+          )}
         </div>
         <div className="cm-right">
           <span className="cm-timer-lbl">MISSION WINDOW</span>
           <strong className="cm-timer cyan-gradient-text">{getCashbackCountdown()}</strong>
           <small className="cm-note">Unclaimed funds roll into Community Airdrop Pool</small>
-        </div>
-      </div>
-
-      {/* Package Activation / Upgrade Section */}
-      <div id="activation-box" className="activation-section glass-panel">
-        <div className="sec-header">
-          <div className="sec-title-box">
-            <AltruvaLogo size={28} />
-            <div>
-              <h3>{isRegistered ? `Active Packages Total: $${activePkg} USDT — Buy Additional Package` : 'Activate TurboVault Community Package'}</h3>
-            </div>
-          </div>
-          <div className="wallet-bal-pill-group">
-            <div className="wallet-bal-pill">
-              <span>Wallet USDT:</span> <strong>${Number(usdtBalance || 0).toFixed(2)}</strong>
-            </div>
-            {isTestnet && onClaimFaucet && (
-              <button
-                type="button"
-                className="faucet-pill-btn"
-                onClick={onClaimFaucet}
-                disabled={faucetLoading}
-              >
-                <Gift size={14} /> {faucetLoading ? 'Minting...' : '+ 100 Free USDT'}
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* 6 Preset Packages */}
-        <div className="preset-pkgs-grid">
-          {PROTOCOL_PACKAGES.map(pkg => (
-            <div 
-              key={pkg.val}
-              className={`preset-pkg-card glass-panel ${selectedPkg === pkg.val ? 'selected' : ''}`}
-              onClick={() => setSelectedPkg(pkg.val)}
-            >
-              <div className="pkg-card-top">
-                <span className="p-tag">{pkg.tier}</span>
-                <span className="p-price gold-gradient-text">${pkg.val} USDT</span>
-              </div>
-              <strong className="p-levels">{pkg.monolineReach} · {pkg.maxDepth} Levels Depth</strong>
-            </div>
-          ))}
-        </div>
-
-        {/* Sponsor input for fresh registration */}
-        {!isRegistered && (
-          <div className="reg-inputs-row">
-            <div className="input-group full-width">
-              <label>Direct Sponsor Address (Receives 13% Instant Reward):</label>
-              <input 
-                type="text" 
-                placeholder="0x... (Defaults to Genesis Apex Master #1 if empty)"
-                value={sponsorInput}
-                onChange={e => setSponsorInput(e.target.value)}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Buy / Activate Button */}
-        <div className="activation-submit-row">
-          <button 
-            className="activate-btn"
-            onClick={() => onBuyPackage(selectedPkg, sponsorInput, 0)}
-            disabled={txLoading || selectedPkg < 25}
-          >
-            {txLoading ? (
-              <span>Processing Transaction on BNB Chain...</span>
-            ) : isRegistered ? (
-              <span>
-                {`Buy Additional $${selectedPkg} TurboVault Package`} ➔
-              </span>
-            ) : (
-              <span>
-                {`Activate $${selectedPkg} TurboVault Package`} ➔
-              </span>
-            )}
-          </button>
         </div>
       </div>
 

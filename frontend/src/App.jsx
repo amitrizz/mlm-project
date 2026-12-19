@@ -6,7 +6,7 @@ import { ConnectButton } from '@rainbow-me/rainbowkit';
 import {
   LayoutDashboard, Users, Layers, Award, Gift, ArrowUpRight,
   ExternalLink, Loader2, Sparkles, AlertCircle, RefreshCw,
-  BookOpen, Menu, X, Wallet, ShieldCheck, Lock, AlertTriangle, Zap, Flame, Crown
+  BookOpen, Menu, X, Wallet, ShieldCheck, Lock, AlertTriangle, Zap, Flame, Crown, Package
 } from 'lucide-react';
 
 import { ERC20_ABI, SOVEREIGN_CORE_ABI, ALTRUVA_CORE_ABI, OMNI_NEXUS_CORE_ABI } from './abis';
@@ -17,6 +17,7 @@ import { PROTOCOL_NAME, PROTOCOL_EDITION, PROTOCOL_FULL_NAME } from './planConfi
 import AltruvaLogo from './components/AltruvaLogo';
 import UserManual from './components/UserManual';
 import Dashboard from './components/Dashboard';
+import PackagesHub from './components/PackagesHub';
 import GlobalSingleLeg from './components/GlobalSingleLeg';
 import BinaryAndLevels from './components/BinaryAndLevels';
 import LeadershipPool from './components/LeadershipPool';
@@ -413,7 +414,9 @@ export default function App() {
               registrationTime: Number(u.registrationTime || 0),
               isHardCapped: Boolean(u.isHardCapped || (pkgUSD > 0 && Number(ethers.formatUnits(u.totalEarnedUSD || 0n, 18)) >= pkgUSD * 3)),
               rebirthCount: Number(u.rebirthCount || 0),
-              isVipFastTrack: Boolean(u.isVipFastTrack || u.nexusQualified)
+              isVipFastTrack: Boolean(u.isVipFastTrack || u.nexusQualified),
+              cashbackClaimed: Boolean(u.cashbackClaimed),
+              cashbackEligible: Boolean(u.cashbackEligible)
             });
             setOpenLevels({ halfLevels: 15, totalLevels: 30 });
 
@@ -731,6 +734,12 @@ export default function App() {
                   <LayoutDashboard size={15} /> Dashboard
                 </button>
                 <button
+                  className={`nav-tab ${activeTab === 'packages' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('packages')}
+                >
+                  <Package size={15} /> Packages
+                </button>
+                <button
                   className={`nav-tab ${activeTab === 'throne' ? 'active' : ''}`}
                   onClick={() => setActiveTab('throne')}
                 >
@@ -857,6 +866,15 @@ export default function App() {
                 >
                   <img src="/header/overview.png" alt="" />
                   <span>Overview</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  className={activeTab === 'packages' ? 'active' : ''}
+                  onClick={() => { setActiveTab('packages'); setMobileMenuOpen(false); }}
+                >
+                  <img src="/header/withdraw.png" alt="" />
+                  <span>Packages</span>
                 </button>
               </li>
               <li>
@@ -1070,6 +1088,21 @@ export default function App() {
                 onClaimFaucet={() => setIsFaucetModalOpen(true)}
                 faucetLoading={faucetLoading}
                 isTestnet={chainId === 97}
+                onClaimCashback={handleClaimCashback}
+              />
+            )}
+
+            {activeTab === 'packages' && (
+              <PackagesHub
+                address={address}
+                isConnected={isConnected}
+                usdtBalance={usdtBalance}
+                userData={userData}
+                onBuyPackage={handleBuyPackage}
+                txLoading={txLoading}
+                onClaimFaucet={() => setIsFaucetModalOpen(true)}
+                faucetLoading={faucetLoading}
+                isTestnet={chainId === 97}
               />
             )}
 
@@ -1097,6 +1130,21 @@ export default function App() {
                 onChainUsers={onChainUsers}
                 onNavigateTab={setActiveTab}
                 showToast={showToast}
+                onClaimFaucet={() => setIsFaucetModalOpen(true)}
+                faucetLoading={faucetLoading}
+                isTestnet={chainId === 97}
+                onClaimCashback={handleClaimCashback}
+              />
+            )}
+
+            {activeTab === 'packages' && (
+              <PackagesHub
+                address={address}
+                isConnected={isConnected}
+                usdtBalance={usdtBalance}
+                userData={userData}
+                onBuyPackage={handleBuyPackage}
+                txLoading={txLoading}
                 onClaimFaucet={() => setIsFaucetModalOpen(true)}
                 faucetLoading={faucetLoading}
                 isTestnet={chainId === 97}
@@ -1136,6 +1184,13 @@ export default function App() {
             <span>Dashboard</span>
           </button>
           <button
+            className={`mbn-item ${activeTab === 'packages' ? 'active' : ''}`}
+            onClick={() => setActiveTab('packages')}
+          >
+            <Package size={18} />
+            <span>Packages</span>
+          </button>
+          <button
             className={`mbn-item ${activeTab === 'throne' ? 'active' : ''}`}
             onClick={() => setActiveTab('throne')}
           >
@@ -1155,13 +1210,6 @@ export default function App() {
           >
             <Layers size={18} />
             <span>Matrix</span>
-          </button>
-          <button
-            className={`mbn-item ${activeTab === 'manual' ? 'active' : ''}`}
-            onClick={() => setActiveTab('manual')}
-          >
-            <BookOpen size={18} />
-            <span>Blueprint</span>
           </button>
         </div>
       )}
