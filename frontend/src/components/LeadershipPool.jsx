@@ -9,6 +9,8 @@ export default function LeadershipPool({
   totalCompanyVolume = 0, 
   onClaimLeadership, 
   onClaimCashback,
+  onSpinWheel,
+  showToast,
   txLoading 
 }) {
   const [fomoSeconds, setFomoSeconds] = useState(86400 * 0.72);
@@ -165,7 +167,14 @@ export default function LeadershipPool({
       </div>
 
       {/* Free Jackpot Spin Wheel (1 Free Spin per 3 Directs) */}
-      <LuckyWheel directCount={directCount} fomoJackpotUSD={liveJackpot} />
+      <LuckyWheel
+        directCount={directCount}
+        fomoJackpotUSD={liveJackpot}
+        freeSpinsAvailableProp={userData?.freeSpinsAvailable}
+        onSpinWheel={onSpinWheel}
+        showToast={showToast}
+        txLoading={txLoading}
+      />
     </div>
   );
 }

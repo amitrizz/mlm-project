@@ -395,6 +395,15 @@ export default function App() {
               ? Number(ethers.formatUnits(u.claimableWorkingUSD, 18))
               : (claimableTotal * 0.6);
 
+            let freeSpinsUsedCount = 0;
+            let freeSpinsAvailCount = Math.floor(Number(u.directActiveCount || u.directCount || 0) / 3);
+            try {
+              const usedRaw = await coreContract.freeSpinsUsed(address);
+              freeSpinsUsedCount = Number(usedRaw || 0);
+              const availRaw = await coreContract.getFreeSpinsAvailable(address);
+              freeSpinsAvailCount = Number(availRaw || 0);
+            } catch (eSpin) { }
+
             setUserData({
               registered: u.registered,
               globalIndex: Number(u.globalIndex),
@@ -416,7 +425,9 @@ export default function App() {
               rebirthCount: Number(u.rebirthCount || 0),
               isVipFastTrack: Boolean(u.isVipFastTrack || u.nexusQualified),
               cashbackClaimed: Boolean(u.cashbackClaimed),
-              cashbackEligible: Boolean(u.cashbackEligible)
+              cashbackEligible: Boolean(u.cashbackEligible),
+              freeSpinsUsed: freeSpinsUsedCount,
+              freeSpinsAvailable: freeSpinsAvailCount
             });
             setOpenLevels({ halfLevels: 15, totalLevels: 30 });
 
@@ -677,6 +688,46 @@ export default function App() {
     } catch (err) {
       console.error(err);
       showToast(err.reason || err.message || 'Cashback claim failed (check 72h window / eligibility).');
+    } finally {
+      setTxLoading(false);
+    }
+  };
+
+  const handleSpinWheel = async () => {
+    try {
+      setTxLoading(true);
+      const signer = await getEthersSigner();
+      const coreAddr = addresses.sovereignCore || addresses.altruvaCore;
+      if (!signer || !coreAddr) {
+        showToast('Please connect your wallet first.');
+        return null;
+      }
+      const coreContract = new ethers.Contract(coreAddr, SOVEREIGN_CORE_ABI, signer);
+      showToast('Confirm Spin Wheel transaction in your wallet...');
+      const tx = await coreContract.spinFreeWheel({ gasLimit: 250000n });
+      const receipt = await waitForTxReceipt(tx.hash);
+
+      let prizeIndex = 0;
+      let prizeAmountUSD = 1;
+      if (receipt && receipt.logs) {
+        for (const log of receipt.logs) {
+          try {
+            const parsed = coreContract.interface.parseLog(log);
+            if (parsed && parsed.name === 'WheelSpun') {
+              prizeIndex = Number(parsed.args.prizeIndex);
+              prizeAmountUSD = Number(ethers.formatUnits(parsed.args.prizeAmountUSD, 18));
+              break;
+            }
+          } catch (e) { }
+        }
+      }
+
+      await loadBlockchainData();
+      return { prizeIndex, prizeAmountUSD };
+    } catch (err) {
+      console.error(err);
+      showToast(err.reason || err.message || 'Wheel spin failed (need 3 directs per free spin).');
+      return null;
     } finally {
       setTxLoading(false);
     }
@@ -1166,6 +1217,8 @@ export default function App() {
                 totalCompanyVolume={totalCompanyVolume}
                 onClaimLeadership={() => showToast('Claiming Daily Leadership Dividend...')}
                 onClaimCashback={handleClaimCashback}
+                onSpinWheel={handleSpinWheel}
+                showToast={showToast}
                 txLoading={txLoading}
               />
             )}

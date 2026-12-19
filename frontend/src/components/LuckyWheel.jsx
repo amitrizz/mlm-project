@@ -13,8 +13,11 @@ const WHEEL_PRIZES = [
 export default function LuckyWheel({
   directCount = 0,
   fomoJackpotUSD = 0,
+  freeSpinsAvailableProp,
+  onSpinWheel,
   onSpinSuccess,
-  showToast
+  showToast,
+  txLoading = false
 }) {
   const canvasRef = useRef(null);
   const [spinsUsed, setSpinsUsed] = useState(0);
@@ -23,7 +26,9 @@ export default function LuckyWheel({
   const [rotation, setRotation] = useState(0);
 
   const totalEarnedSpins = Math.floor(Number(directCount || 0) / 3);
-  const freeSpinsAvailable = Math.max(0, totalEarnedSpins - spinsUsed);
+  const freeSpinsAvailable = typeof freeSpinsAvailableProp === 'number'
+    ? freeSpinsAvailableProp
+    : Math.max(0, totalEarnedSpins - spinsUsed);
 
   // Draw the 5-segment wheel on canvas
   useEffect(() => {
@@ -73,19 +78,29 @@ export default function LuckyWheel({
     ctx.stroke();
   }, []);
 
-  const handleSpin = () => {
-    if (isSpinning || freeSpinsAvailable <= 0) return;
-    setIsSpinning(true);
+  const handleSpin = async () => {
+    if (isSpinning || txLoading || freeSpinsAvailable <= 0) return;
     setWheelPrize(null);
 
-    // Weighted random outcome matching contract odds
-    const r = Math.random() * 100;
     let prizeIdx = 0;
-    if (r < 50) prizeIdx = 0;
-    else if (r < 80) prizeIdx = 1;
-    else if (r < 93) prizeIdx = 2;
-    else if (r < 98) prizeIdx = 3;
-    else prizeIdx = 4;
+    let wonAmount = 1;
+
+    if (onSpinWheel) {
+      const res = await onSpinWheel();
+      if (!res) return;
+      prizeIdx = Math.min(Math.max(Number(res.prizeIndex || 0), 0), WHEEL_PRIZES.length - 1);
+      wonAmount = Number(res.prizeAmountUSD || WHEEL_PRIZES[prizeIdx].amount);
+    } else {
+      const r = Math.random() * 100;
+      if (r < 50) prizeIdx = 0;
+      else if (r < 80) prizeIdx = 1;
+      else if (r < 93) prizeIdx = 2;
+      else if (r < 98) prizeIdx = 3;
+      else prizeIdx = 4;
+      wonAmount = WHEEL_PRIZES[prizeIdx].amount;
+    }
+
+    setIsSpinning(true);
 
     const sliceDeg = 360 / WHEEL_PRIZES.length;
     const targetSliceCenter = prizeIdx * sliceDeg + sliceDeg / 2;
@@ -96,17 +111,18 @@ export default function LuckyWheel({
 
     setTimeout(() => {
       const won = WHEEL_PRIZES[prizeIdx];
+      const displayLabel = `$${wonAmount.toFixed(2)} USDT`;
       setIsSpinning(false);
       setSpinsUsed((prev) => prev + 1);
-      setWheelPrize(won.name);
+      setWheelPrize(`${displayLabel} (Credited to Working Wallet)`);
       if (showToast) {
         showToast(
-          won.amount > 0
-            ? `🎉 Free Wheel Won: ${won.name} from Jackpot Pool!`
-            : "Better luck next time! Sponsor 3 more directs for another Free Spin."
+          wonAmount > 0
+            ? `🎉 Free Wheel Won: ${displayLabel} credited to your Working Wallet!`
+            : "Jackpot Pool empty — try again later."
         );
       }
-      if (onSpinSuccess) onSpinSuccess(won);
+      if (onSpinSuccess) onSpinSuccess({ ...won, amount: wonAmount });
     }, 4200);
   };
 
@@ -155,10 +171,12 @@ export default function LuckyWheel({
         <button
           className="lw-cta-gradient-btn"
           onClick={handleSpin}
-          disabled={isSpinning || freeSpinsAvailable <= 0}
+          disabled={isSpinning || txLoading || freeSpinsAvailable <= 0}
         >
           <Gift size={16} style={{ marginRight: "6px", verticalAlign: "middle" }} />
-          {isSpinning
+          {txLoading
+            ? "Confirming Spin Tx..."
+            : isSpinning
             ? "Spinning Wheel..."
             : freeSpinsAvailable > 0
             ? `Spin Free Wheel (${freeSpinsAvailable} Left)`
