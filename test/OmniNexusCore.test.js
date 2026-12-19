@@ -47,14 +47,12 @@ describe("OmniNexusCore Full End-to-End Distribution & Lifecycle", function () {
     const adminBalAfter1 = await usdt.balanceOf(adminWallet.address);
     expect(adminBalAfter1 - adminBalBefore).to.equal(USD("42.25"));
 
-    // 3. User2 registers with User1 as referrer with $200 -> 13% ($26) goes INSTANTLY to User1's wallet!
-    const u1BalBeforeRef = await usdt.balanceOf(user1.address);
+    // 3. User2 registers with User1 as referrer with $200 -> 13% ($26) credits to User1's claimableWorkingUSD!
     await core.connect(user2).registerAndActivate(user1.address, USD(200));
-    const u1BalAfterRef = await usdt.balanceOf(user1.address);
-    expect(u1BalAfterRef - u1BalBeforeRef).to.equal(USD(26));
 
     const u1AfterRef = await core.users(user1.address);
     expect(u1AfterRef.directActiveCount).to.equal(1n);
+    expect(u1AfterRef.claimableWorkingUSD).to.be.gte(USD(26));
     expect(u1AfterRef.totalEarnedUSD).to.be.gte(USD(26));
 
     // 4. User1 buys an additional $25 package (multi-package support)
@@ -70,15 +68,15 @@ describe("OmniNexusCore Full End-to-End Distribution & Lifecycle", function () {
     expect(pendingRoi).to.be.gte(USD("6.2"));
     await core.connect(user1).claimQuantumRoi();
 
-    // Withdraw $5 ROI -> 40% ($2) cash to wallet + 60% ($3) reinvest into Daily Growth ROI Pool (totalPackageUSD)
+    // Withdraw $5 ROI -> 50% ($2.50) cash to wallet + 50% ($2.50) reinvest into Daily Growth ROI Pool (totalPackageUSD)
     const u1BalBeforeWithdraw = await usdt.balanceOf(user1.address);
     await core.connect(user1).withdrawRoi(USD(5));
     const u1BalAfterWithdraw = await usdt.balanceOf(user1.address);
-    expect(u1BalAfterWithdraw - u1BalBeforeWithdraw).to.equal(USD(2));
+    expect(u1BalAfterWithdraw - u1BalBeforeWithdraw).to.equal(USD("2.5"));
 
     const u1AfterRoiWithdraw = await core.users(user1.address);
-    expect(u1AfterRoiWithdraw.cumulativeReinvestUSD).to.equal(USD(3));
-    expect(u1AfterRoiWithdraw.totalPackageUSD).to.equal(USD(128)); // $125 + $3 reinvest!
+    expect(u1AfterRoiWithdraw.cumulativeReinvestUSD).to.equal(USD("2.5"));
+    expect(u1AfterRoiWithdraw.totalPackageUSD).to.equal(USD("127.5")); // $125 + $2.50 reinvest!
 
     // 6. User3 & User4 register under User1 (within 72h? we jumped 5 days, test direct count -> 3 directs!)
     await core.connect(user3).registerAndActivate(user1.address, USD(100));

@@ -274,21 +274,15 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
             usdtToken.transfer(adminMasterWallet, adminReserve);
         }
 
-        // 2. 13% Direct Reward (Instant P2P transfer directly to Sponsor's Wallet, or Admin Wallet if no sponsor)
+        // 2. 13% Direct Reward (Credited to Sponsor's Working Wallet, or Admin Wallet if no sponsor)
         uint256 directReward = (_amountUSD * DIRECT_REWARD_BPS) / 10000;
         address sponsor = users[_user].referrer;
-        if (directReward > 0) {
-            address payoutTarget = (sponsor == address(0) || users[sponsor].isHardCapped)
-                ? adminMasterWallet
-                : sponsor;
-            if (payoutTarget != address(0)) {
-                require(usdtToken.transfer(payoutTarget, directReward), "Direct reward transfer failed");
-                if (users[payoutTarget].registered) {
-                    users[payoutTarget].totalEarnedUSD += directReward;
-                    users[payoutTarget].totalWithdrawnUSD += directReward;
-                }
-                emit VelocityCommissionPaid(_user, payoutTarget, directReward, 0);
-            }
+        if (directReward > 0 && sponsor != address(0) && !users[sponsor].isHardCapped) {
+            _creditEarnings(sponsor, directReward, false);
+            emit VelocityCommissionPaid(_user, sponsor, directReward, 0);
+        } else if (directReward > 0 && adminMasterWallet != address(0)) {
+            _creditEarnings(adminMasterWallet, directReward, false);
+            emit VelocityCommissionPaid(_user, adminMasterWallet, directReward, 0);
         }
 
         // 3. 77% Balance Pools (Considered 100% of Pool Base)
@@ -672,7 +666,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     }
 
     /**
-     * @notice Withdraw Quantum Genesis ROI (Always unlocked, 40% Cash / 60% Auto-reinvest)
+     * @notice Withdraw Quantum Genesis ROI (Always unlocked, 50% Cash / 50% Auto-reinvest)
      */
     function withdrawRoi(uint256 _amountUSD) external nonReentrant {
         User storage u = users[msg.sender];
@@ -681,8 +675,8 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
         u.claimableRoiUSD -= _amountUSD;
 
-        // 40% Cash / 60% Auto-reinvest
-        uint256 cashUSD = (_amountUSD * 40) / 100;
+        // 50% Cash / 50% Auto-reinvest
+        uint256 cashUSD = (_amountUSD * 50) / 100;
         uint256 reinvestUSD = _amountUSD - cashUSD;
 
         _processWithdrawalTransfers(msg.sender, cashUSD, reinvestUSD, true);

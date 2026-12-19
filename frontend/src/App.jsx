@@ -294,6 +294,17 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // Persist ?ref=0x... from URL into localStorage so sponsor isn't lost on refresh/navigation
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get('ref');
+      if (ref && /^0x[a-fA-F0-9]{40}$/.test(ref)) {
+        try {
+          localStorage.setItem('turbovault_ref', ref);
+        } catch (e) {}
+      }
+    }
+
     const onHashChange = () => {
       if (isAdminRoute()) setActiveTab('admin');
     };
@@ -593,7 +604,7 @@ export default function App() {
     }
   };
 
-  // Withdrawal Handler (Supports Quantum ROI 40/60 and Working 70/30)
+  // Withdrawal Handler (Supports Quantum ROI 50/50 and Working 70/30)
   const handleWithdraw = async (amtUSD, withdrawType) => {
     if (!isConnected) return;
     setTxLoading(true);
@@ -605,7 +616,12 @@ export default function App() {
         const coreContract = new ethers.Contract(coreAddr, SOVEREIGN_CORE_ABI, signer);
 
         if (withdrawType === 'roi') {
-          showToast(`Processing $${amtUSD} Quantum ROI withdrawal (40% Cash / 60% Reinvest)...`);
+          if (Number(userData?.pendingRoiUSD || 0) > 0.001) {
+            showToast('Step 1/2: Claiming accrued Daily Growth ROI...');
+            const claimTx = await coreContract.claimQuantumRoi({ gasLimit: 250000n });
+            await waitForTxReceipt(claimTx.hash);
+          }
+          showToast(`Processing $${amtUSD} Quantum ROI withdrawal (50% Cash / 50% Reinvest)...`);
           const tx = await coreContract.withdrawRoi(amtWei, { gasLimit: 450000n });
           await waitForTxReceipt(tx.hash);
         } else {
@@ -617,8 +633,8 @@ export default function App() {
         showToast(`🎉 Withdrawal complete! Wallet credited and auto-reinvest completed!`);
         await loadBlockchainData();
       } else {
-        const cashRatio = withdrawType === 'roi' ? 0.4 : 0.7;
-        const reinvestRatio = withdrawType === 'roi' ? 0.6 : 0.3;
+        const cashRatio = withdrawType === 'roi' ? 0.5 : 0.7;
+        const reinvestRatio = withdrawType === 'roi' ? 0.5 : 0.3;
         setUserData(prev => ({
           ...prev,
           claimableRoiUSD: withdrawType === 'roi' ? Math.max(0, (prev?.claimableRoiUSD || 0) - amtUSD) : prev?.claimableRoiUSD,
@@ -861,6 +877,20 @@ export default function App() {
                 >
                   <img src="/header/book.png" alt="" />
                   <span>Protocol Blueprint</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => {
+                    setActiveTab('dashboard');
+                    setMobileMenuOpen(false);
+                    setTimeout(() => {
+                      document.getElementById('user-tx-history')?.scrollIntoView({ behavior: 'smooth' });
+                    }, 120);
+                  }}
+                >
+                  <img src="/header/book.png" alt="" />
+                  <span>Transaction History</span>
                 </button>
               </li>
               <li>

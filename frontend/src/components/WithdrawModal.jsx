@@ -20,10 +20,10 @@ export default function WithdrawModal({
   const currentBalance = withdrawType === 'roi' ? Number(claimableRoi || 0) : Number(claimableWorking || 0);
 
   // Split calculations based on TurboVault Global Protocol v4.4
-  // ROI: 40% Cash / 60% Reinvest (always unlocked)
+  // ROI: 50% Cash / 50% Reinvest (always unlocked)
   // Working: 70% Cash / 30% Reinvest (locked until 3 directs)
-  const cashPercent = withdrawType === 'roi' ? 40 : 70;
-  const reinvestPercent = withdrawType === 'roi' ? 60 : 30;
+  const cashPercent = withdrawType === 'roi' ? 50 : 70;
+  const reinvestPercent = withdrawType === 'roi' ? 50 : 30;
 
   const amtNum = Number(withdrawAmount) || 0;
   const cashCut = (amtNum * cashPercent) / 100;
@@ -61,7 +61,7 @@ export default function WithdrawModal({
             className={`wm-type-btn ${withdrawType === 'roi' ? 'active' : ''}`}
             onClick={() => { setWithdrawType('roi'); setWithdrawAmount(''); }}
           >
-            <Flame size={14} /> Time-Bomb Quantum ROI (40/60)
+            <Flame size={14} /> Time-Bomb Quantum ROI (50/50)
           </button>
           <button 
             type="button"

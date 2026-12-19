@@ -143,7 +143,7 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
                 </div>
               </div>
               <div className="slide-callout-box glass-panel">
-                <strong>Withdrawal Rule:</strong> ROI is ALWAYS unlocked with ZERO direct sponsor condition. 40% Cash to wallet / 60% Auto Re-invested.
+                <strong>Withdrawal Rule:</strong> ROI is ALWAYS unlocked with ZERO direct sponsor condition. 50% Cash to wallet / 50% Auto Re-invested.
               </div>
             </div>
           )}
@@ -282,7 +282,7 @@ export default function PresentationModal({ isOpen, onClose, onLaunchApp }) {
               <div className="withdrawal-grid glass-panel">
                 <div className="w-box">
                   <span className="w-title cyan">Time-Bomb Quantum ROI</span>
-                  <strong className="w-ratio">40% Cash / 60% Re-Invest</strong>
+                  <strong className="w-ratio">50% Cash / 50% Re-Invest</strong>
                   <p>Always unlocked with 0 direct sponsor condition. Min withdrawal: $5 USDT.</p>
                 </div>
                 <div className="w-box">

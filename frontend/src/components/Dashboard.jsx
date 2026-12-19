@@ -1,10 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { ethers } from 'ethers';
 import { 
   Wallet, TrendingUp, Users, Award, Gift, ArrowUpRight, Copy, Check, 
   ExternalLink, Sparkles, RefreshCw, Layers, ShieldCheck, ChevronRight, 
-  Clock, AlertTriangle, Flame, Zap, Lock, Unlock, PlayCircle 
+  Clock, AlertTriangle, Flame, Zap, Lock, Unlock, PlayCircle, History 
 } from 'lucide-react';
 import AltruvaLogo from './AltruvaLogo';
+import addresses from '../addresses';
+import { OMNI_NEXUS_CORE_ABI } from '../abis';
+import { withReadProviders } from '../utils/readProvider';
 import { PROTOCOL_PACKAGES, LEADER_MECHANISMS, WITHDRAWAL_RULES, getGlobalineReach } from '../planConfig';
 
 export default function Dashboard({
@@ -28,20 +32,125 @@ export default function Dashboard({
   const [selectedPkg, setSelectedPkg] = useState(100);
   const [sponsorInput, setSponsorInput] = useState('');
   const [copied, setCopied] = useState(false);
+  const [txHistory, setTxHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+
+  const bscScanBase = addresses.chainId === '0x38'
+    ? 'https://bscscan.com'
+    : 'https://testnet.bscscan.com';
+
+  const loadUserHistory = useCallback(async () => {
+    const coreAddr = addresses.turbovaultCore || addresses.altruvaCore;
+    if (!address || !coreAddr) {
+      setTxHistory([]);
+      return;
+    }
+    setHistoryLoading(true);
+    try {
+      await withReadProviders(async (provider) => {
+        const core = new ethers.Contract(coreAddr, OMNI_NEXUS_CORE_ABI, provider);
+        const latestBlock = await provider.getBlockNumber();
+        const fromBlock = Math.max(0, latestBlock - 4500);
+
+        const [pkgLogs, withdrawLogs, velLogs, globLogs, cashLogs, spinLogs] = await Promise.all([
+          core.queryFilter(core.filters.PackageActivated(address), fromBlock, latestBlock).catch(() => []),
+          core.queryFilter(core.filters.Withdrawn(address), fromBlock, latestBlock).catch(() => []),
+          core.queryFilter(core.filters.VelocityCommissionPaid(null, address), fromBlock, latestBlock).catch(() => []),
+          core.queryFilter(core.filters.GlobalineYieldPaid(null, address), fromBlock, latestBlock).catch(() => []),
+          core.queryFilter(core.filters.CashbackClaimed(address), fromBlock, latestBlock).catch(() => []),
+          core.queryFilter(core.filters.WheelSpun(address), fromBlock, latestBlock).catch(() => [])
+        ]);
+
+        const items = [
+          ...pkgLogs.map((l) => ({
+            type: l.args?.isRebirth ? 'Rebirth Package' : 'Package Activated',
+            amount: Number(ethers.formatUnits(l.args?.packageUSD || 0n, 18)),
+            detail: 'Package Deposit',
+            blockNumber: l.blockNumber,
+            txHash: l.transactionHash
+          })),
+          ...withdrawLogs.map((l) => ({
+            type: l.args?.isRoiWithdrawal ? 'ROI Withdrawn' : 'Working Withdrawn',
+            amount: Number(ethers.formatUnits(l.args?.sentToWalletUSD || 0n, 18)),
+            detail: `Cash: $${Number(ethers.formatUnits(l.args?.sentToWalletUSD || 0n, 18)).toFixed(2)} · Reinvest: $${Number(ethers.formatUnits(l.args?.reinvestedUSD || 0n, 18)).toFixed(2)}`,
+            blockNumber: l.blockNumber,
+            txHash: l.transactionHash
+          })),
+          ...velLogs.map((l) => ({
+            type: Number(l.args?.level || 0) === 0 ? 'Direct 13% Reward' : `Matrix L${Number(l.args?.level || 0)}`,
+            amount: Number(ethers.formatUnits(l.args?.amountUSD || 0n, 18)),
+            detail: `From ${String(l.args?.source || '').slice(0, 6)}...${String(l.args?.source || '').slice(-4)}`,
+            blockNumber: l.blockNumber,
+            txHash: l.transactionHash
+          })),
+          ...globLogs.map((l) => ({
+            type: 'Globaline Yield',
+            amount: Number(ethers.formatUnits(l.args?.amountUSD || 0n, 18)),
+            detail: `From ${String(l.args?.source || '').slice(0, 6)}...${String(l.args?.source || '').slice(-4)}`,
+            blockNumber: l.blockNumber,
+            txHash: l.transactionHash
+          })),
+          ...cashLogs.map((l) => ({
+            type: '72H Cashback',
+            amount: Number(ethers.formatUnits(l.args?.refundUSD || 0n, 18)),
+            detail: '3-Direct Fast Bonus',
+            blockNumber: l.blockNumber,
+            txHash: l.transactionHash
+          })),
+          ...spinLogs.map((l) => ({
+            type: 'Spin Wheel Win',
+            amount: Number(ethers.formatUnits(l.args?.prizeAmountUSD || 0n, 18)),
+            detail: `Slot #${Number(l.args?.prizeIndex || 0) + 1}`,
+            blockNumber: l.blockNumber,
+            txHash: l.transactionHash
+          }))
+        ]
+          .sort((a, b) => b.blockNumber - a.blockNumber)
+          .slice(0, 30);
+
+        setTxHistory(items);
+      });
+    } catch (err) {
+      console.warn('User history fetch error:', err);
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, [address]);
+
+  useEffect(() => {
+    if (isConnected && address) {
+      loadUserHistory();
+    } else {
+      setTxHistory([]);
+    }
+  }, [isConnected, address, loadUserHistory]);
 
   // 2h 15m Ghost Position Timer (02:15:00 Reverse Countdown for unactivated wallets)
   const [ghostSeconds, setGhostSeconds] = useState(8100); // 2h 15m (8100s)
 
-  // Auto-detect sponsor from URL query (?ref=0x...)
+  // Auto-detect sponsor from URL query (?ref=0x...) or saved localStorage
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      const ref = params.get('ref');
-      if (ref && /^0x[a-fA-F0-9]{40}$/.test(ref)) {
-        setSponsorInput(ref);
+      const urlRef = params.get('ref');
+      let savedRef = '';
+      try {
+        if (urlRef && /^0x[a-fA-F0-9]{40}$/.test(urlRef)) {
+          localStorage.setItem('turbovault_ref', urlRef);
+          savedRef = urlRef;
+        } else {
+          const stored = localStorage.getItem('turbovault_ref');
+          if (stored && /^0x[a-fA-F0-9]{40}$/.test(stored)) {
+            savedRef = stored;
+          }
+        }
+      } catch (e) {}
+
+      if (savedRef && (!address || savedRef.toLowerCase() !== address.toLowerCase())) {
+        setSponsorInput(savedRef);
       }
     }
-  }, []);
+  }, [address]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -78,8 +187,8 @@ export default function Dashboard({
   const isWorkingUnlocked = directs >= 3;
 
   // Quantum ROI state
-  const claimableRoi = Number(userData?.claimableRoiUSD || 0);
-  const claimableWorking = Number(userData?.claimableWorkingUSD || userData?.claimableEarnings || 0);
+  const claimableRoi = Number(userData?.claimableRoiUSD ?? 0);
+  const claimableWorking = Number(userData?.claimableWorkingUSD ?? 0);
   const totalClaimable = claimableRoi + claimableWorking;
 
   // Calculate 72H Cashback Surge time dynamically from on-chain registration timestamp
@@ -286,7 +395,7 @@ export default function Dashboard({
                 <span className="yellow-txt"><Lock size={12} /> Need {3 - directs} more for Working Withdrawal</span>
               )}
             </div>
-            <small>Level 1 Pays 13% Instant to Wallet</small>
+            <small>Level 1 Pays 13% Fixed Reward</small>
           </div>
         </div>
       </div>
@@ -399,6 +508,76 @@ export default function Dashboard({
             )}
           </button>
         </div>
+      </div>
+
+      {/* User On-Chain Transaction History */}
+      <div id="user-tx-history" className="user-history-section glass-panel">
+        <div className="uh-header">
+          <div className="uh-title">
+            <History size={18} className="cyan" />
+            <h3>My Transaction History</h3>
+          </div>
+          <div className="uh-actions">
+            {address && (
+              <a
+                href={`${bscScanBase}/address/${address}#tokentxns`}
+                target="_blank"
+                rel="noreferrer"
+                className="uh-scan-link"
+              >
+                BscScan <ExternalLink size={12} />
+              </a>
+            )}
+            <button
+              type="button"
+              className="uh-refresh-btn"
+              onClick={loadUserHistory}
+              disabled={historyLoading}
+            >
+              <RefreshCw size={13} className={historyLoading ? 'spin' : ''} />
+              {historyLoading ? 'Loading...' : 'Refresh'}
+            </button>
+          </div>
+        </div>
+
+        {historyLoading && txHistory.length === 0 ? (
+          <div className="uh-empty">Loading your on-chain transactions...</div>
+        ) : txHistory.length === 0 ? (
+          <div className="uh-empty">
+            No recent transactions found in the last 4,500 blocks. Use the BscScan link above for full history.
+          </div>
+        ) : (
+          <div className="admin-table-scroll">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Activity</th>
+                  <th>Amount (USDT)</th>
+                  <th>Details</th>
+                  <th>Tx</th>
+                </tr>
+              </thead>
+              <tbody>
+                {txHistory.map((item, idx) => (
+                  <tr key={`${item.txHash}-${idx}`}>
+                    <td><span className="ev-pill">{item.type}</span></td>
+                    <td className="gold-text">${item.amount.toFixed(2)}</td>
+                    <td>{item.detail}</td>
+                    <td>
+                      <a
+                        href={`${bscScanBase}/tx/${item.txHash}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        #{item.blockNumber} <ExternalLink size={12} />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

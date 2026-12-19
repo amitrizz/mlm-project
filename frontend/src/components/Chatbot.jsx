@@ -17,7 +17,7 @@ const PRESETS = [
     answers: [
       "Daily Growth ROI Pool is an unlimited passive yield pool. You earn 1.0% daily for the first 10 days.",
       "After 10 days, if you have not completed 3 direct referrals, the rate adjusts to 0.5% daily (or continues at 1.0% daily with 3+ active directs).",
-      "Withdrawal Terms: ROI withdrawals are ALWAYS unlocked with ZERO direct sponsor condition. The withdrawal ratio is 40% Cash sent to your wallet and 60% Smart Compounding.",
+      "Withdrawal Terms: ROI withdrawals are ALWAYS unlocked with ZERO direct sponsor condition. The withdrawal ratio is 50% Cash sent to your wallet and 50% Smart Compounding.",
       "Minimum withdrawal is strictly $5 USDT, processed on-chain in real-time."
     ]
   },
@@ -73,7 +73,7 @@ const PRESETS = [
     q: "What are the Withdrawal Rules and Speed-Decay Engine?",
     answers: [
       "Global Minimum Withdrawal: $5 USDT.",
-      "Quantum ROI: Always unlocked (40% Cash / 60% Auto Re-invest).",
+      "Quantum ROI: Always unlocked (50% Cash / 50% Auto Re-invest).",
       "Working Network: Locked until you have 3 active direct referrals. Once unlocked, the ratio is 70% Cash / 30% Auto Re-invest.",
       "Speed-Decay: If no new direct is sponsored in 14 days, payout speed temporarily drops from 50% to 10%. Sponsoring 1 new direct instantly restores 100% speed.",
       "30-Day Maintenance: Maintain 1 active direct per 30 days to keep the 70/30 ratio, otherwise it temporarily adjusts to 50/50."
@@ -125,7 +125,7 @@ export default function Chatbot() {
       if (lower.includes("package") || lower.includes("tier") || lower.includes("deposit") || lower.includes("25") || lower.includes("1000")) {
         botResponse = "TurboVault Global Protocol offers 6 packages: $25, $50, $100, $200, $500, and $1,000 USDT. Each package unlocks 50% Up + 50% Down Globaline reach (from 5 Up+5 Down at $25 up to 20 Up+20 Down at $1,000), 10–40 Matrix levels, and Unlimited Earnings!";
       } else if (lower.includes("roi") || lower.includes("quantum") || lower.includes("passive") || lower.includes("1%") || lower.includes("0.5%")) {
-        botResponse = "Daily Growth ROI Pool (30%) pays 1.0% daily for the first 10 days, then 0.5% daily if you have fewer than 3 active directs (or 1.0% daily with 3+ directs) with Unlimited Earning! ROI withdrawals are always unlocked at 40% Cash / 60% Smart Compounding.";
+        botResponse = "Daily Growth ROI Pool (30%) pays 1.0% daily for the first 10 days, then 0.5% daily if you have fewer than 3 active directs (or 1.0% daily with 3+ directs) with Unlimited Earning! ROI withdrawals are always unlocked at 50% Cash / 50% Smart Compounding.";
       } else if (lower.includes("monoline") || lower.includes("single leg") || lower.includes("nexus") || lower.includes("15")) {
         botResponse = "Globaline Single Line Pool (25% of Balance Pools | 19.25% Net) pays system-wide yield with 50% Up + 50% Down reach based on package levels: $25 (5 Up+5 Down), $50 (7 Up+8 Down), $100 (10 Up+10 Down), $200 (12 Up+13 Down), $500 (15 Up+15 Down), and $1,000 (20 Up+20 Down Max).";
       } else if (lower.includes("velocity") || lower.includes("level") || lower.includes("unilevel") || lower.includes("generation") || lower.includes("13%") || lower.includes("matrix")) {
@@ -139,7 +139,7 @@ export default function Chatbot() {
       } else if (lower.includes("hard cap") || lower.includes("rebirth") || lower.includes("re-birth") || lower.includes("300%") || lower.includes("3x") || lower.includes("unlimited")) {
         botResponse = "Unlimited Earnings: All earnings from Daily Growth ROI, Velocity Matrix, Globaline, Cashback, and Spin Wheel have NO 200% or 300% cap — you can earn unlimited!";
       } else if (lower.includes("withdraw") || lower.includes("payout") || lower.includes("min") || lower.includes("5")) {
-        botResponse = "Global minimum withdrawal is $5 USDT. ROI withdrawals are always unlocked (40% Cash / 60% Re-invest). Working network earnings are locked until you have 3 direct referrals, unlocking at 70% Cash / 30% Re-invest.";
+        botResponse = "Global minimum withdrawal is $5 USDT. ROI withdrawals are always unlocked (50% Cash / 50% Re-invest). Working network earnings are locked until you have 3 direct referrals, unlocking at 70% Cash / 30% Re-invest.";
       } else if (lower.includes("security") || lower.includes("contract") || lower.includes("audit") || lower.includes("safety")) {
         botResponse = "TurboVault Global Protocol operates 100% on-chain with automated P2P distributions, immutable logic, and zero counterparty risk on BNB Chain.";
       } else {

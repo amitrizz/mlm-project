@@ -80,7 +80,7 @@ export const COMMUNITY_POOLS = [
       initialDays: 10,
       postDaysDailyRate: 0.5,
       directsRequiredForFullRate: 3,
-      withdrawalSplit: { cash: 40, reinvest: 60 },
+      withdrawalSplit: { cash: 50, reinvest: 50 },
       directsRequiredForWithdrawal: 0
     }
   },
@@ -226,8 +226,8 @@ export const WITHDRAWAL_RULES = {
   minWithdrawalUSD: 5,
   quantumRoi: {
     teamRequirement: 0,
-    cashPct: 40,
-    reinvestPct: 60
+    cashPct: 50,
+    reinvestPct: 50
   },
   workingNetwork: {
     requiredDirectsToUnlock: 3,

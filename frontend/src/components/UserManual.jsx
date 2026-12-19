@@ -28,7 +28,7 @@ export default function UserManual({ onConnectWallet }) {
     },
     {
       q: "How does the Daily Growth ROI Pool (30%) operate?",
-      a: "Unlimited passive income. You earn 1.0% daily for the first 10 days. After 10 days, if you have not completed 3 direct referrals, the rate adjusts to 0.5% daily (or stays 1.0% daily with 3+ active directs). ROI withdrawals are always unlocked with a 40% cash / 60% Smart Compounding ratio."
+      a: "Unlimited passive income. You earn 1.0% daily for the first 10 days. After 10 days, if you have not completed 3 direct referrals, the rate adjusts to 0.5% daily (or stays 1.0% daily with 3+ active directs). ROI withdrawals are always unlocked with a 50% cash / 50% Smart Compounding ratio."
     },
     {
       q: "What is the Globaline Single Line Pool (25%) with Dynamic Compression?",
@@ -48,7 +48,7 @@ export default function UserManual({ onConnectWallet }) {
     },
     {
       q: "What are the Withdrawal Rules and 30-Day Speed-Decay Engine?",
-      a: "Global minimum withdrawal is $5 USDT. ROI is unlocked without team conditions (40% Cash / 60% Reinvest). Working network income is locked until you achieve 3 active direct referrals, unlocking at 70% Cash / 30% Reinvest. If you have no direct in 30 days, payout speed temporarily drops from 50% to 10% until 1 direct is made."
+      a: "Global minimum withdrawal is $5 USDT. ROI is unlocked without team conditions (50% Cash / 50% Reinvest). Working network income is locked until you achieve 3 active direct referrals, unlocking at 70% Cash / 30% Reinvest. If you have no direct in 30 days, payout speed temporarily drops from 50% to 10% until 1 direct is made."
     }
   ];
 
@@ -152,7 +152,7 @@ export default function UserManual({ onConnectWallet }) {
               after 10 days, if you have fewer than 3 direct referrals, the rate becomes <strong>0.5% daily</strong> (or continues at <strong>1.0% daily</strong> with 3+ directs).
             </p>
             <div className="sdb-highlight glass-panel">
-              <strong>Withdrawal Terms:</strong> Always unlocked with ZERO direct sponsor requirement. 40% Cash Wallet + 60% Smart Compounding.
+              <strong>Withdrawal Terms:</strong> Always unlocked with ZERO direct sponsor requirement. 50% Cash Wallet + 50% Smart Compounding.
             </div>
           </div>
 
