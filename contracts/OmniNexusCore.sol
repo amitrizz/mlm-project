@@ -281,7 +281,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
             _creditEarnings(sponsor, directReward, false);
             emit VelocityCommissionPaid(_user, sponsor, directReward, 0);
         } else if (directReward > 0 && adminMasterWallet != address(0)) {
-            _creditEarnings(adminMasterWallet, directReward, false);
+            _creditAdminBreakage(directReward);
             emit VelocityCommissionPaid(_user, adminMasterWallet, directReward, 0);
         }
 
@@ -341,7 +341,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
                         _creditEarnings(up, perWallet, false);
                         emit GlobalineYieldPaid(_user, up, perWallet, uplineCount + 1, true);
                     } else {
-                        _creditEarnings(adminMasterWallet, perWallet, false);
+                        _creditAdminBreakage(perWallet);
                     }
                     uplineCount++;
                 }
@@ -349,7 +349,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         }
         if (uplineCount < 20) {
             uint256 breakage = (20 - uplineCount) * perWallet;
-            _creditEarnings(adminMasterWallet, breakage, false);
+            _creditAdminBreakage(breakage);
         }
 
         // Up to 20 Active Downlines (qualified according to package)
@@ -362,14 +362,14 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
                     _creditEarnings(down, perWallet, false);
                     emit GlobalineYieldPaid(_user, down, perWallet, downlineCount + 1, false);
                 } else {
-                    _creditEarnings(adminMasterWallet, perWallet, false);
+                    _creditAdminBreakage(perWallet);
                 }
                 downlineCount++;
             }
         }
         if (downlineCount < 20) {
             uint256 breakage = (20 - downlineCount) * perWallet;
-            _creditEarnings(adminMasterWallet, breakage, false);
+            _creditAdminBreakage(breakage);
         }
     }
 
@@ -465,7 +465,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
                     _creditEarnings(current, perUpLevel, false);
                     emit VelocityCommissionPaid(_user, current, perUpLevel, lvl + 1);
                 } else {
-                    _creditEarnings(adminMasterWallet, perUpLevel, false);
+                    _creditAdminBreakage(perUpLevel);
                 }
                 if (current != address(0)) {
                     current = users[current].referrer;
@@ -492,7 +492,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
                 if (nextCount == 0) {
                     uint256 remainingBreakage = (_downLevels - d) * perDownLevel;
-                    _creditEarnings(adminMasterWallet, remainingBreakage, false);
+                    _creditAdminBreakage(remainingBreakage);
                     break;
                 }
 
@@ -513,7 +513,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
                         _creditEarnings(downUser, perUser, false);
                         emit VelocityCommissionPaid(_user, downUser, perUser, d + 1);
                     } else {
-                        _creditEarnings(adminMasterWallet, perUser, false);
+                        _creditAdminBreakage(perUser);
                     }
                 }
 
@@ -535,7 +535,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         if (overrideBps > 0) {
             uint256 overrideUSD = (_distBase * overrideBps) / 10000;
             // Channeled to Master Admin Wallet as per protocol architecture
-            _creditEarnings(adminMasterWallet, overrideUSD, false);
+            _creditAdminBreakage(overrideUSD);
             emit DynamicOverridePaid(_sponsor, adminMasterWallet, overrideUSD, _directs);
         }
     }
@@ -644,16 +644,14 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         emit WheelSpun(msg.sender, prizeIndex, prizeAmountUSD);
     }
 
+    function _creditAdminBreakage(uint256 _amount) internal {
+        if (_amount > 0 && adminMasterWallet != address(0)) {
+            usdtToken.transfer(adminMasterWallet, _amount);
+        }
+    }
+
     function _creditEarnings(address _user, uint256 _amount, bool _isRoi) internal {
         if (_amount == 0 || _user == address(0)) return;
-
-        // Route Master Admin uplevel/breakage earnings straight to adminMasterWallet
-        if (_user == adminMasterWallet) {
-            if (adminMasterWallet != address(0)) {
-                usdtToken.transfer(adminMasterWallet, _amount);
-            }
-            return;
-        }
 
         // Unlimited Earning: credit full earned amount without 300% hard-cap
         User storage u = users[_user];
