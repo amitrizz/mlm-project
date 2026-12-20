@@ -576,22 +576,55 @@ export default function App() {
         const amtWei = ethers.parseUnits(amountUSD.toString(), 18);
         const readProvider = getReadProvider();
         const usdtRead = new ethers.Contract(addresses.usdt, ERC20_ABI, readProvider);
+        const coreRead = new ethers.Contract(coreAddr, SOVEREIGN_CORE_ABI, readProvider);
         const usdtContract = new ethers.Contract(addresses.usdt, ERC20_ABI, signer);
         const coreContract = new ethers.Contract(coreAddr, SOVEREIGN_CORE_ABI, signer);
 
+        // 1. Verify on-chain USDT balance before sending any tx
+        const balWei = await usdtRead.balanceOf(address).catch(() => null);
+        if (balWei !== null && balWei < amtWei) {
+          const have = Number(ethers.formatUnits(balWei, 18)).toFixed(2);
+          showToast(`Insufficient USDT balance ($${have} available, need $${amountUSD} USDT).`);
+          return;
+        }
+
+        // 2. Verify live registration state on-chain (avoid stale UI state causing "Already registered" revert)
+        let isRegisteredOnChain = Boolean(userData?.registered);
+        try {
+          const onChainUser = await coreRead.users(address);
+          isRegisteredOnChain = Boolean(onChainUser?.registered);
+        } catch (eReg) {}
+
+        // 3. Approve USDT if allowance is insufficient
         const currentAllowance = await usdtRead.allowance(address, coreAddr).catch(() => 0n);
         if (currentAllowance < amtWei) {
           showToast(`Step 1/2: Approving $${amountUSD} USDT...`);
-          const approveTx = await usdtContract.approve(coreAddr, amtWei, { gasLimit: 100000n });
+          const approveTx = await usdtContract.approve(coreAddr, amtWei, { gasLimit: 120000n });
           await waitForTxReceipt(approveTx.hash);
         }
 
-        showToast(`Step 2/2: ${userData?.registered ? 'Buying additional' : 'Activating'} $${amountUSD} USDT package...`);
+        showToast(`Step 2/2: ${isRegisteredOnChain ? 'Buying additional' : 'Activating'} $${amountUSD} USDT package...`);
         const sp = sponsor && ethers.isAddress(sponsor) ? sponsor : ethers.ZeroAddress;
-        const tx = userData?.registered
-          ? await coreContract.upgradePackage(amtWei, { gasLimit: 900000n })
+
+        // 4. Estimate gas first (with 25% buffer, fallback 1,500,000) so we catch exact revert reasons before submitting
+        let estGas = 1500000n;
+        try {
+          const rawEst = isRegisteredOnChain
+            ? await coreContract.upgradePackage.estimateGas(amtWei)
+            : await coreContract['registerAndActivate(address,uint256)'].estimateGas(sp, amtWei);
+          estGas = (rawEst * 125n) / 100n;
+          if (estGas < 500000n) estGas = 500000n;
+        } catch (estErr) {
+          console.error('Gas estimation revert:', estErr);
+          const reason = estErr?.reason || estErr?.shortMessage || estErr?.message || 'Transaction would revert on-chain';
+          showToast(`Cannot buy package: ${reason}`);
+          return;
+        }
+
+        const tx = isRegisteredOnChain
+          ? await coreContract.upgradePackage(amtWei, { gasLimit: estGas })
           : await coreContract['registerAndActivate(address,uint256)'](sp, amtWei, {
-              gasLimit: 900000n
+              gasLimit: estGas
             });
         await waitForTxReceipt(tx.hash);
         showToast(`🎉 Success! $${amountUSD} USDT Package Activated on BSC!`);
