@@ -1221,20 +1221,6 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'packages' && (
-              <PackagesHub
-                address={address}
-                isConnected={isConnected}
-                usdtBalance={usdtBalance}
-                userData={userData}
-                onBuyPackage={handleBuyPackage}
-                txLoading={txLoading}
-                onClaimFaucet={() => setIsFaucetModalOpen(true)}
-                faucetLoading={faucetLoading}
-                isTestnet={chainId === 97}
-              />
-            )}
-
             {activeTab === 'binary' && (
               <BinaryAndLevels
                 userData={userData}
