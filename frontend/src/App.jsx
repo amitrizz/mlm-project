@@ -421,6 +421,7 @@ export default function App() {
               totalWithdrawnUSD: Number(ethers.formatUnits(u.totalWithdrawnUSD || 0n, 18)),
               totalEarnedUSD: Number(ethers.formatUnits(u.totalEarnedUSD || 0n, 18)),
               registrationTime: Number(u.registrationTime || 0),
+              packageActivationTime: Number(u.packageActivationTime || u.registrationTime || 0),
               isHardCapped: Boolean(u.isHardCapped || (pkgUSD > 0 && Number(ethers.formatUnits(u.totalEarnedUSD || 0n, 18)) >= pkgUSD * 3)),
               rebirthCount: Number(u.rebirthCount || 0),
               isVipFastTrack: Boolean(u.isVipFastTrack || u.nexusQualified),

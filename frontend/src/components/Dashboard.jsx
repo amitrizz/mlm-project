@@ -353,6 +353,20 @@ export default function Dashboard({
           <div className="stat-sub-info">
             <span>Globaline Reach: <strong>{getGlobalineReach(activePkg).reach} (30%)</strong></span>
             <small>{activePkg > 0 ? `${getGlobalineReach(activePkg).total} Wallets Active Yielding` : 'Activate Package to Unlock'}</small>
+            {activePkg > 0 && (userData?.packageActivationTime || userData?.registrationTime) > 0 && (
+              <small style={{ color: '#94a3b8', display: 'block', marginTop: '2px' }}>
+                Bought on:{' '}
+                <strong style={{ color: '#e2e8f0' }}>
+                  {new Date((userData.packageActivationTime || userData.registrationTime) * 1000).toLocaleString(undefined, {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
+                </strong>
+              </small>
+            )}
           </div>
         </div>
 
