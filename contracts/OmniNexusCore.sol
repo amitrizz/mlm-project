@@ -274,10 +274,15 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
             usdtToken.transfer(adminMasterWallet, adminReserve);
         }
 
-        // 2. 13% Direct Reward (Credited to Sponsor's Working Wallet, or Admin Wallet if no sponsor)
+        // 2. 13% Direct Reward (Credited to Sponsor's Working Wallet only if package <= Sponsor's activePackageUSD; else Admin Wallet)
         uint256 directReward = (_amountUSD * DIRECT_REWARD_BPS) / 10000;
         address sponsor = users[_user].referrer;
-        if (directReward > 0 && sponsor != address(0) && !users[sponsor].isHardCapped) {
+        if (
+            directReward > 0 &&
+            sponsor != address(0) &&
+            !users[sponsor].isHardCapped &&
+            _amountUSD <= users[sponsor].activePackageUSD
+        ) {
             _creditEarnings(sponsor, directReward, false);
             emit VelocityCommissionPaid(_user, sponsor, directReward, 0);
         } else if (directReward > 0 && adminMasterWallet != address(0)) {
