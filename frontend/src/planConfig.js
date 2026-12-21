@@ -27,12 +27,12 @@ export const GENESIS_ADMIN_TRIANGLE = [
 
 // Sequential Packages ($25 to $1,000) — 50% Up + 50% Down of Level Depth
 export const PROTOCOL_PACKAGES = [
-  { val: 25, label: "$25 STARTER", tier: "Tier 1", roiCap: 50, hardCap3X: 75, monolineReach: "5 Up + 5 Down", maxDepth: 10 },
-  { val: 50, label: "$50 RUNNER", tier: "Tier 2", roiCap: 100, hardCap3X: 150, monolineReach: "7 Up + 8 Down", maxDepth: 15 },
-  { val: 100, label: "$100 PRO", tier: "Tier 3", roiCap: 200, hardCap3X: 300, monolineReach: "10 Up + 10 Down", maxDepth: 20 },
-  { val: 200, label: "$200 ELITE", tier: "Tier 4", roiCap: 400, hardCap3X: 600, monolineReach: "12 Up + 13 Down", maxDepth: 25 },
-  { val: 500, label: "$500 MASTER", tier: "Tier 5", roiCap: 1000, hardCap3X: 1500, monolineReach: "15 Up + 15 Down", maxDepth: 30 },
-  { val: 1000, label: "$1,000 TITAN VIP", tier: "Tier 6", roiCap: 2000, hardCap3X: 3000, monolineReach: "20 Up + 20 Down", maxDepth: 40 }
+  { val: 25, label: "STARTER PACK 🎖️", tier: "STARTER PACK 🎖️", color: "#38bdf8", roiCap: 50, hardCap3X: 75, monolineReach: "5 Up + 5 Down", maxDepth: 10 },
+  { val: 50, label: "BRONZE PRO", tier: "BRONZE PRO", color: "#fb923c", roiCap: 100, hardCap3X: 150, monolineReach: "7 Up + 8 Down", maxDepth: 15 },
+  { val: 100, label: "SILVER MATRIX", tier: "SILVER MATRIX", color: "#cbd5e1", roiCap: 200, hardCap3X: 300, monolineReach: "10 Up + 10 Down", maxDepth: 20 },
+  { val: 200, label: "GOLD ELITE", tier: "GOLD ELITE", color: "#ffd700", roiCap: 400, hardCap3X: 600, monolineReach: "12 Up + 13 Down", maxDepth: 25 },
+  { val: 500, label: "PLATINUM TITAN", tier: "PLATINUM TITAN", color: "#e2e8f0", roiCap: 1000, hardCap3X: 1500, monolineReach: "15 Up + 15 Down", maxDepth: 30 },
+  { val: 1000, label: "DIAMOND EMPEROR 👑", tier: "DIAMOND EMPEROR 👑", color: "#60a5fa", roiCap: 2000, hardCap3X: 3000, monolineReach: "20 Up + 20 Down", maxDepth: 40 }
 ];
 
 // Package-Wise Globaline Reach Tiers (50% Up + 50% Down According to Package)

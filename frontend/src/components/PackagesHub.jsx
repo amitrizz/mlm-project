@@ -83,7 +83,7 @@ export default function PackagesHub({
               onClick={() => setSelectedPkg(pkg.val)}
             >
               <div className="pkg-card-top">
-                <span className="p-tag">{pkg.tier}</span>
+                <span className="p-tag" style={{ color: pkg.color || '#38bdf8', fontWeight: 700, letterSpacing: '0.03em' }}>{pkg.tier}</span>
                 <span className="p-price gold-gradient-text">${pkg.val} USDT</span>
               </div>
               <strong className="p-levels">{pkg.monolineReach} · {pkg.maxDepth} Levels Depth</strong>
