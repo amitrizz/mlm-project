@@ -134,6 +134,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     event VelocityCommissionPaid(address indexed source, address indexed recipient, uint256 amountUSD, uint256 level);
     event MatrixPoolQueued(uint256 indexed queueId, address indexed user, uint256 amount, uint256 releaseTime, uint256 upLevels, uint256 downLevels);
     event MatrixPoolReleased(uint256 indexed queueId, address indexed user, uint256 amount);
+    event AdminPoolSwept(string poolName, uint256 amount, address indexed to);
     event DynamicOverridePaid(address indexed sponsor, address indexed admin, uint256 overrideUSD, uint256 directCount);
     event AdminMasterWalletUpdated(address indexed oldWallet, address indexed newWallet);
     event CashbackClaimed(address indexed user, uint256 refundUSD);
@@ -600,6 +601,32 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
         _creditEarnings(msg.sender, refund, false);
         emit CashbackClaimed(msg.sender, refund);
+    }
+
+    /**
+     * @notice Admin 1-click transfer of unused 72H Cashback Pool to adminMasterWallet
+     */
+    function sweepCashbackPoolToAdmin() external nonReentrant {
+        require(msg.sender == owner() || msg.sender == adminMasterWallet, "Unauthorized");
+        require(adminMasterWallet != address(0), "Invalid admin wallet");
+        uint256 amt = cashbackPool;
+        require(amt > 0, "Cashback pool is empty");
+        cashbackPool = 0;
+        require(usdtToken.transfer(adminMasterWallet, amt), "USDT transfer failed");
+        emit AdminPoolSwept("cashback", amt, adminMasterWallet);
+    }
+
+    /**
+     * @notice Admin 1-click transfer of Jackpot & Spin Pool to adminMasterWallet
+     */
+    function sweepJackpotPoolToAdmin() external nonReentrant {
+        require(msg.sender == owner() || msg.sender == adminMasterWallet, "Unauthorized");
+        require(adminMasterWallet != address(0), "Invalid admin wallet");
+        uint256 amt = fomoJackpotPool;
+        require(amt > 0, "Jackpot pool is empty");
+        fomoJackpotPool = 0;
+        require(usdtToken.transfer(adminMasterWallet, amt), "USDT transfer failed");
+        emit AdminPoolSwept("jackpot", amt, adminMasterWallet);
     }
 
     /**

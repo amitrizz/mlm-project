@@ -21,6 +21,7 @@ export const TURBOVAULT_CORE_ABI = [
   "event VelocityCommissionPaid(address indexed source, address indexed recipient, uint256 amountUSD, uint256 level)",
   "event MatrixPoolQueued(uint256 indexed queueId, address indexed user, uint256 amount, uint256 releaseTime, uint256 upLevels, uint256 downLevels)",
   "event MatrixPoolReleased(uint256 indexed queueId, address indexed user, uint256 amount)",
+  "event AdminPoolSwept(string poolName, uint256 amount, address indexed to)",
   "event DynamicOverridePaid(address indexed sponsor, address indexed admin, uint256 overrideUSD, uint256 directCount)",
   "event CashbackClaimed(address indexed user, uint256 refundUSD)",
   "event WheelSpun(address indexed user, uint256 prizeIndex, uint256 prizeAmountUSD)",
@@ -44,6 +45,8 @@ export const TURBOVAULT_CORE_ABI = [
   "function releasePendingMatrix(uint256 _queueId) external",
   "function releaseAllReadyMatrix(uint256 _maxBatch) external",
   "function setAdminMasterWallet(address _newWallet) external",
+  "function sweepCashbackPoolToAdmin() external",
+  "function sweepJackpotPoolToAdmin() external",
   "function getPendingMatrixCount() view returns (uint256)",
   "function pendingMatrixQueue(uint256) view returns (address user, uint256 amount, uint256 globalineAmount, uint256 releaseTime, uint256 upLevels, uint256 downLevels, bool distributed)",
 

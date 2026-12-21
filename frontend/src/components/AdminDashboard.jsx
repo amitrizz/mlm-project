@@ -116,6 +116,10 @@ export default function AdminDashboard({ showToast }) {
       const core = new ethers.Contract(coreAddr, OMNI_NEXUS_CORE_ABI, signer);
       const tx = fnName === 'matrix'
         ? await core.releaseAllReadyMatrix(20, { gasLimit: 1200000n })
+        : fnName === 'sweepCashback'
+        ? await core.sweepCashbackPoolToAdmin({ gasLimit: 250000n })
+        : fnName === 'sweepJackpot'
+        ? await core.sweepJackpotPoolToAdmin({ gasLimit: 250000n })
         : await core.settleFomoJackpot({ gasLimit: 800000n });
       showToast?.('Executing on-chain distribution...');
       await waitForTxReceipt(tx.hash);
@@ -634,6 +638,22 @@ export default function AdminDashboard({ showToast }) {
                     disabled={txPending || !isConnected}
                   >
                     Settle 24H Jackpot Round
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-dist-btn"
+                    onClick={() => handleRunDistribution('sweepCashback')}
+                    disabled={txPending || !isConnected || metrics.cashbackPoolUSD <= 0}
+                  >
+                    Transfer 72H Cashback (${metrics.cashbackPoolUSD.toFixed(2)}) to Admin
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-dist-btn"
+                    onClick={() => handleRunDistribution('sweepJackpot')}
+                    disabled={txPending || !isConnected || metrics.jackpotPoolUSD <= 0}
+                  >
+                    Transfer Jackpot (${metrics.jackpotPoolUSD.toFixed(2)}) to Admin
                   </button>
                   {address && (
                     <span className="admin-note">
