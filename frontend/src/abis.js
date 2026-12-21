@@ -45,7 +45,7 @@ export const TURBOVAULT_CORE_ABI = [
   "function releaseAllReadyMatrix(uint256 _maxBatch) external",
   "function setAdminMasterWallet(address _newWallet) external",
   "function getPendingMatrixCount() view returns (uint256)",
-  "function pendingMatrixQueue(uint256) view returns (address user, uint256 amount, uint256 releaseTime, uint256 upLevels, uint256 downLevels, bool distributed)",
+  "function pendingMatrixQueue(uint256) view returns (address user, uint256 amount, uint256 globalineAmount, uint256 releaseTime, uint256 upLevels, uint256 downLevels, bool distributed)",
 
   // View / Read functions
   "function users(address) view returns (bool registered, uint256 globalIndex, address referrer, uint256 activePackageUSD, uint256 totalPackageUSD, uint256 cumulativeDepositUSD, uint256 cumulativeReinvestUSD, uint256 registrationTime, uint256 packageActivationTime, uint256 directCount, uint256 directActiveCount, uint256 lastDirectTimestamp, uint256 directsIn30Days, bool cashbackClaimed, bool cashbackEligible, uint256 cashbackDirectsCount, uint256 roiAccruedUSD, uint256 lastRoiClaimTimestamp, uint256 boostEndTimestamp, uint256 claimableRoiUSD, uint256 claimableWorkingUSD, uint256 totalWithdrawnUSD, uint256 totalEarnedUSD, bool isHardCapped, uint256 rebirthCount, bool isVipFastTrack)",

@@ -112,10 +112,11 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     address[3] public topSponsors;       // Top 3 direct sponsors of current 24H round
     uint256[3] public topSponsorDirects;
 
-    // 10-Day Delayed Velocity Matrix Queue
+    // 10-Day Delayed Velocity Matrix & Globaline Queue
     struct PendingMatrix {
         address user;
         uint256 amount;
+        uint256 globalineAmount;
         uint256 releaseTime;
         uint256 upLevels;
         uint256 downLevels;
@@ -295,11 +296,8 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
         // Pool 1: 30% ROI Pool (200% Cap) - Reserve stays in contract for daily claim
 
-        // Pool 2: 30% Velocity Matrix Level Pool (Held for 10 days, then 50% Up / 50% Down)
+        // Pool 2 (30% Velocity Matrix) & Pool 3 (25% Globaline Grid) — Both held for 10 days, then distributed
         _queueVelocityMatrix(_user, _amountUSD, poolBase);
-
-        // Pool 3: 25% Globaline Single Line Pool
-        _distributeGlobalineGrid(_user, poolBase);
 
         // Pool 4: 10% Cashback (72-Hr Bonus)
         cashbackPool += (poolBase * 10) / 100;
@@ -328,9 +326,9 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         }
     }
 
-    function _distributeGlobalineGrid(address _user, uint256 _poolBase) internal {
-        uint256 globalinePool = (_poolBase * 25) / 100;
-        uint256 perWallet = globalinePool / 40;
+    function _distributeGlobalineGrid(address _user, uint256 _globalinePool) internal {
+        if (_globalinePool == 0) return;
+        uint256 perWallet = _globalinePool / 40;
         uint256 userIdx = users[_user].globalIndex; // 1-based
         uint256 uplineCount = 0;
         uint256 downlineCount = 0;
@@ -391,11 +389,12 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     }
 
     /**
-     * @dev Pool 2: Velocity Matrix Level Pool (30% of 77% Balance)
-     * Held for 10 days after purchase, then distributed 50% UP (fixed upline chain) + 50% DOWN (1/n per level)
+     * @dev Pool 2 (30% Velocity Matrix) & Pool 3 (25% Globaline Grid):
+     * Both held for 10 days after purchase, then distributed after 10 days
      */
     function _queueVelocityMatrix(address _user, uint256 _pkgUSD, uint256 _poolBase) internal {
         uint256 matrixPool = (_poolBase * MATRIX_POOL_BPS) / 10000;
+        uint256 globalinePool = (_poolBase * 25) / 100;
         (uint256 maxUp, uint256 maxDown) = getGlobalineReach(_pkgUSD);
         uint256 releaseTime = block.timestamp + 10 days;
 
@@ -403,6 +402,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         pendingMatrixQueue.push(PendingMatrix({
             user: _user,
             amount: matrixPool,
+            globalineAmount: globalinePool,
             releaseTime: releaseTime,
             upLevels: maxUp,
             downLevels: maxDown,
@@ -410,7 +410,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         }));
         userPendingMatrixIds[_user].push(qId);
 
-        emit MatrixPoolQueued(qId, _user, matrixPool, releaseTime, maxUp, maxDown);
+        emit MatrixPoolQueued(qId, _user, matrixPool + globalinePool, releaseTime, maxUp, maxDown);
 
         // Dynamic Infinity Override (4-10: 5%, 11-25: 7%, 26+: 10%)
         address sponsor = users[_user].referrer;
@@ -431,7 +431,8 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
         pm.distributed = true;
         _distributeMatrixUpDown(pm.user, pm.amount, pm.upLevels, pm.downLevels);
-        emit MatrixPoolReleased(_queueId, pm.user, pm.amount);
+        _distributeGlobalineGrid(pm.user, pm.globalineAmount);
+        emit MatrixPoolReleased(_queueId, pm.user, pm.amount + pm.globalineAmount);
     }
 
     function releaseAllReadyMatrix(uint256 _maxBatch) external nonReentrant {
@@ -441,7 +442,8 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
             if (!pm.distributed && block.timestamp >= pm.releaseTime) {
                 pm.distributed = true;
                 _distributeMatrixUpDown(pm.user, pm.amount, pm.upLevels, pm.downLevels);
-                emit MatrixPoolReleased(i, pm.user, pm.amount);
+                _distributeGlobalineGrid(pm.user, pm.globalineAmount);
+                emit MatrixPoolReleased(i, pm.user, pm.amount + pm.globalineAmount);
                 processed++;
             }
         }

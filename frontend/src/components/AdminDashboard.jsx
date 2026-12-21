@@ -56,7 +56,9 @@ export default function AdminDashboard({ showToast }) {
     totalUsers: 0,
     pendingMatrixTotal: 0,
     pendingMatrixUnreleased: 0,
-    pendingMatrixUSD: 0
+    pendingMatrixUSD: 0,
+    adminGlobalineReturnUSD: 0,
+    adminDirectRewardUSD: 0
   });
 
   const [usersList, setUsersList] = useState([]);
@@ -231,7 +233,7 @@ export default function AdminDashboard({ showToast }) {
       matrixItems.forEach((m) => {
         if (m && !m.distributed) {
           unreleasedCount++;
-          unreleasedUSD += Number(ethers.formatUnits(m.amount, 18));
+          unreleasedUSD += Number(ethers.formatUnits(m.amount || 0n, 18)) + Number(ethers.formatUnits(m.globalineAmount || 0n, 18));
         }
       });
 
@@ -350,13 +352,33 @@ export default function AdminDashboard({ showToast }) {
         const latestBlock = await provider.getBlockNumber();
         const fromBlock = Math.max(0, latestBlock - 4500);
 
-        const [regLogs, pkgLogs, withdrawLogs, wheelLogs, cashbackLogs] = await Promise.all([
+        const [regLogs, pkgLogs, withdrawLogs, wheelLogs, cashbackLogs, globalineAdminLogs, directAdminLogs] = await Promise.all([
           core.queryFilter(core.filters.Registered(), fromBlock, latestBlock).catch(() => []),
           core.queryFilter(core.filters.PackageActivated(), fromBlock, latestBlock).catch(() => []),
           core.queryFilter(core.filters.Withdrawn(), fromBlock, latestBlock).catch(() => []),
           core.queryFilter(core.filters.WheelSpun(), fromBlock, latestBlock).catch(() => []),
-          core.queryFilter(core.filters.CashbackClaimed(), fromBlock, latestBlock).catch(() => [])
+          core.queryFilter(core.filters.CashbackClaimed(), fromBlock, latestBlock).catch(() => []),
+          masterWallet && masterWallet !== ethers.ZeroAddress
+            ? core.queryFilter(core.filters.GlobalineYieldPaid(null, masterWallet), fromBlock, latestBlock).catch(() => [])
+            : Promise.resolve([]),
+          masterWallet && masterWallet !== ethers.ZeroAddress
+            ? core.queryFilter(core.filters.VelocityCommissionPaid(null, masterWallet), fromBlock, latestBlock).catch(() => [])
+            : Promise.resolve([])
         ]);
+
+        const adminGlobalineSum = globalineAdminLogs.reduce(
+          (sum, l) => sum + Number(ethers.formatUnits(l.args?.amountUSD || 0n, 18)),
+          0
+        );
+        const adminDirectSum = directAdminLogs
+          .filter((l) => Number(l.args?.level || 0) === 0)
+          .reduce((sum, l) => sum + Number(ethers.formatUnits(l.args?.amountUSD || 0n, 18)), 0);
+
+        setMetrics((prev) => ({
+          ...prev,
+          adminGlobalineReturnUSD: adminGlobalineSum,
+          adminDirectRewardUSD: adminDirectSum
+        }));
 
         const combined = [
           ...regLogs.map((l) => ({
@@ -665,6 +687,18 @@ export default function AdminDashboard({ showToast }) {
                   <span className="kpi-title">Stability / Spillover Pool</span>
                   <strong className="kpi-val">{fmtUSD(metrics.stabilityPoolUSD)}</strong>
                   <span className="kpi-note">Breakage &amp; overflow reserve</span>
+                </div>
+
+                <div className="admin-kpi-card glass-panel">
+                  <span className="kpi-title">Admin Globaline Return</span>
+                  <strong className="kpi-val cyan-text">{fmtUSD(metrics.adminGlobalineReturnUSD)}</strong>
+                  <span className="kpi-note">Globaline yield received by Admin</span>
+                </div>
+
+                <div className="admin-kpi-card glass-panel">
+                  <span className="kpi-title">Admin Direct 13% Return</span>
+                  <strong className="kpi-val gold-text">{fmtUSD(metrics.adminDirectRewardUSD)}</strong>
+                  <span className="kpi-note">Direct 13% &amp; excess pkg to Admin</span>
                 </div>
               </div>
 
