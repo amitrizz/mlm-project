@@ -22,6 +22,7 @@ export const TURBOVAULT_CORE_ABI = [
   "event MatrixPoolQueued(uint256 indexed queueId, address indexed user, uint256 amount, uint256 releaseTime, uint256 upLevels, uint256 downLevels)",
   "event MatrixPoolReleased(uint256 indexed queueId, address indexed user, uint256 amount)",
   "event AdminPoolSwept(string poolName, uint256 amount, address indexed to)",
+  "event AdminBreakageCredited(uint256 amountUSD, address indexed to)",
   "event DynamicOverridePaid(address indexed sponsor, address indexed admin, uint256 overrideUSD, uint256 directCount)",
   "event CashbackClaimed(address indexed user, uint256 refundUSD)",
   "event WheelSpun(address indexed user, uint256 prizeIndex, uint256 prizeAmountUSD)",

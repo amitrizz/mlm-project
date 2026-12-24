@@ -58,7 +58,8 @@ export default function AdminDashboard({ showToast }) {
     pendingMatrixUnreleased: 0,
     pendingMatrixUSD: 0,
     adminGlobalineReturnUSD: 0,
-    adminDirectRewardUSD: 0
+    adminDirectRewardUSD: 0,
+    adminBreakageUSD: 0
   });
 
   const [usersList, setUsersList] = useState([]);
@@ -356,7 +357,7 @@ export default function AdminDashboard({ showToast }) {
         const latestBlock = await provider.getBlockNumber();
         const fromBlock = Math.max(0, latestBlock - 4500);
 
-        const [regLogs, pkgLogs, withdrawLogs, wheelLogs, cashbackLogs, globalineAdminLogs, directAdminLogs] = await Promise.all([
+        const [regLogs, pkgLogs, withdrawLogs, wheelLogs, cashbackLogs, globalineAdminLogs, directAdminLogs, breakageAdminLogs] = await Promise.all([
           core.queryFilter(core.filters.Registered(), fromBlock, latestBlock).catch(() => []),
           core.queryFilter(core.filters.PackageActivated(), fromBlock, latestBlock).catch(() => []),
           core.queryFilter(core.filters.Withdrawn(), fromBlock, latestBlock).catch(() => []),
@@ -367,6 +368,9 @@ export default function AdminDashboard({ showToast }) {
             : Promise.resolve([]),
           masterWallet && masterWallet !== ethers.ZeroAddress
             ? core.queryFilter(core.filters.VelocityCommissionPaid(null, masterWallet), fromBlock, latestBlock).catch(() => [])
+            : Promise.resolve([]),
+          masterWallet && masterWallet !== ethers.ZeroAddress
+            ? core.queryFilter(core.filters.AdminBreakageCredited(null, masterWallet), fromBlock, latestBlock).catch(() => [])
             : Promise.resolve([])
         ]);
 
@@ -377,11 +381,16 @@ export default function AdminDashboard({ showToast }) {
         const adminDirectSum = directAdminLogs
           .filter((l) => Number(l.args?.level || 0) === 0)
           .reduce((sum, l) => sum + Number(ethers.formatUnits(l.args?.amountUSD || 0n, 18)), 0);
+        const totalBreakageSum = breakageAdminLogs.reduce(
+          (sum, l) => sum + Number(ethers.formatUnits(l.args?.amountUSD || 0n, 18)),
+          0
+        );
 
         setMetrics((prev) => ({
           ...prev,
           adminGlobalineReturnUSD: adminGlobalineSum,
-          adminDirectRewardUSD: adminDirectSum
+          adminDirectRewardUSD: adminDirectSum,
+          adminBreakageUSD: Math.max(0, totalBreakageSum - adminDirectSum)
         }));
 
         const combined = [
@@ -719,6 +728,12 @@ export default function AdminDashboard({ showToast }) {
                   <span className="kpi-title">Admin Direct 13% Return</span>
                   <strong className="kpi-val gold-text">{fmtUSD(metrics.adminDirectRewardUSD)}</strong>
                   <span className="kpi-note">Direct 13% &amp; excess pkg to Admin</span>
+                </div>
+
+                <div className="admin-kpi-card glass-panel">
+                  <span className="kpi-title">Admin Downstream Breakage</span>
+                  <strong className="kpi-val green-text">{fmtUSD(metrics.adminBreakageUSD)}</strong>
+                  <span className="kpi-note">Matrix/Globaline unfilled, 21st+ &amp; 17% to Admin</span>
                 </div>
               </div>
 

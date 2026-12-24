@@ -135,6 +135,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     event MatrixPoolQueued(uint256 indexed queueId, address indexed user, uint256 amount, uint256 releaseTime, uint256 upLevels, uint256 downLevels);
     event MatrixPoolReleased(uint256 indexed queueId, address indexed user, uint256 amount);
     event AdminPoolSwept(string poolName, uint256 amount, address indexed to);
+    event AdminBreakageCredited(uint256 amountUSD, address indexed to);
     event DynamicOverridePaid(address indexed sponsor, address indexed admin, uint256 overrideUSD, uint256 directCount);
     event AdminMasterWalletUpdated(address indexed oldWallet, address indexed newWallet);
     event CashbackClaimed(address indexed user, uint256 refundUSD);
@@ -327,12 +328,61 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
         }
     }
 
-    function _distributeGlobalineGrid(address _user, uint256 _globalinePool) internal {
+    function _getDownstreamSlotPct(uint256 _slotIdx) internal pure returns (uint256) {
+        if (_slotIdx == 0) return 20;      // 1st Direct: 20%
+        if (_slotIdx == 1) return 15;      // 2nd Direct: 15%
+        if (_slotIdx == 2) return 10;      // 3rd Direct: 10%
+        if (_slotIdx <= 5) return 5;       // 4th-6th Direct: 5% each
+        if (_slotIdx <= 14) return 2;      // 7th-15th Direct: 2% each
+        if (_slotIdx <= 19) return 1;      // 16th-20th Direct: 1% each
+        return 0;                          // 21st+ Direct: 0%
+    }
+
+    /**
+     * @dev Shared weighted direct downstream distribution (max 20 directs, capped by package _downLevels).
+     * 1st=20%, 2nd=15%, 3rd=10%, 4-6=5% each, 7-15=2% each, 16-20=1% each; 21st+ gets 0%.
+     * Any missing directs, locked slots, or unallocated remainder go to adminMasterWallet.
+     */
+    function _distributeWeightedDirectDownstream(
+        address _user,
+        uint256 _downShare,
+        uint256 _downLevels,
+        bool _isGlobaline
+    ) internal {
+        if (_downShare == 0) return;
+        uint256 maxSlots = _downLevels > 20 ? 20 : _downLevels;
+        address[] storage userDirects = directs[_user];
+        uint256 totalPaid = 0;
+
+        for (uint256 i = 0; i < maxSlots; i++) {
+            if (i >= userDirects.length) break;
+            uint256 pct = _getDownstreamSlotPct(i);
+            if (pct == 0) continue;
+            uint256 slotAmt = (_downShare * pct) / 100;
+            address downUser = userDirects[i];
+            if (slotAmt > 0 && downUser != address(0) && !users[downUser].isHardCapped) {
+                _creditEarnings(downUser, slotAmt, false);
+                totalPaid += slotAmt;
+                if (_isGlobaline) {
+                    emit GlobalineYieldPaid(_user, downUser, slotAmt, i + 1, false);
+                } else {
+                    emit VelocityCommissionPaid(_user, downUser, slotAmt, i + 1);
+                }
+            }
+        }
+
+        if (_downShare > totalPaid) {
+            _creditAdminBreakage(_downShare - totalPaid);
+        }
+    }
+
+    function _distributeGlobalineGrid(address _user, uint256 _globalinePool, uint256 _downLevels) internal {
         if (_globalinePool == 0) return;
-        uint256 perWallet = _globalinePool / 40;
+        uint256 upShare = _globalinePool / 2;
+        uint256 downShare = _globalinePool - upShare;
+        uint256 perUpWallet = upShare / 20;
         uint256 userIdx = users[_user].globalIndex; // 1-based
         uint256 uplineCount = 0;
-        uint256 downlineCount = 0;
 
         // Up to 20 Active Uplines (qualified according to package)
         if (userIdx > 1) {
@@ -342,39 +392,22 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
                     (uint256 maxUp, ) = getGlobalineReach(users[up].activePackageUSD);
                     uint256 dist = userIdx - i;
                     if (dist <= maxUp) {
-                        _creditEarnings(up, perWallet, false);
-                        emit GlobalineYieldPaid(_user, up, perWallet, uplineCount + 1, true);
+                        _creditEarnings(up, perUpWallet, false);
+                        emit GlobalineYieldPaid(_user, up, perUpWallet, uplineCount + 1, true);
                     } else {
-                        _creditAdminBreakage(perWallet);
+                        _creditAdminBreakage(perUpWallet);
                     }
                     uplineCount++;
                 }
             }
         }
         if (uplineCount < 20) {
-            uint256 breakage = (20 - uplineCount) * perWallet;
+            uint256 breakage = (20 - uplineCount) * perUpWallet;
             _creditAdminBreakage(breakage);
         }
 
-        // Up to 20 Active Downlines (qualified according to package)
-        for (uint256 i = userIdx + 1; i <= monolineUsers.length && downlineCount < 20; i++) {
-            address down = monolineUsers[i - 1];
-            if (users[down].activePackageUSD > 0 && !users[down].isHardCapped) {
-                (, uint256 maxDown) = getGlobalineReach(users[down].activePackageUSD);
-                uint256 dist = i - userIdx;
-                if (dist <= maxDown) {
-                    _creditEarnings(down, perWallet, false);
-                    emit GlobalineYieldPaid(_user, down, perWallet, downlineCount + 1, false);
-                } else {
-                    _creditAdminBreakage(perWallet);
-                }
-                downlineCount++;
-            }
-        }
-        if (downlineCount < 20) {
-            uint256 breakage = (20 - downlineCount) * perWallet;
-            _creditAdminBreakage(breakage);
-        }
+        // Downstream: Weighted Direct Referrals (1st..maxSlots up to 20)
+        _distributeWeightedDirectDownstream(_user, downShare, _downLevels, true);
     }
 
     /**
@@ -432,7 +465,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
 
         pm.distributed = true;
         _distributeMatrixUpDown(pm.user, pm.amount, pm.upLevels, pm.downLevels);
-        _distributeGlobalineGrid(pm.user, pm.globalineAmount);
+        _distributeGlobalineGrid(pm.user, pm.globalineAmount, pm.downLevels);
         emit MatrixPoolReleased(_queueId, pm.user, pm.amount + pm.globalineAmount);
     }
 
@@ -443,7 +476,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
             if (!pm.distributed && block.timestamp >= pm.releaseTime) {
                 pm.distributed = true;
                 _distributeMatrixUpDown(pm.user, pm.amount, pm.upLevels, pm.downLevels);
-                _distributeGlobalineGrid(pm.user, pm.globalineAmount);
+                _distributeGlobalineGrid(pm.user, pm.globalineAmount, pm.downLevels);
                 emit MatrixPoolReleased(i, pm.user, pm.amount + pm.globalineAmount);
                 processed++;
             }
@@ -481,53 +514,8 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
             }
         }
 
-        // 2. DOWN Side: 1/n per level where n = _downLevels, split equally among users in each level
-        if (_downLevels > 0) {
-            uint256 perDownLevel = downShare / _downLevels;
-            address[] memory currentLevel = new address[](1);
-            currentLevel[0] = _user;
-
-            for (uint256 d = 0; d < _downLevels; d++) {
-                // Count total children in next level (capped at 100 for gas safety)
-                uint256 nextCount = 0;
-                for (uint256 i = 0; i < currentLevel.length; i++) {
-                    nextCount += directs[currentLevel[i]].length;
-                    if (nextCount >= 100) {
-                        nextCount = 100;
-                        break;
-                    }
-                }
-
-                if (nextCount == 0) {
-                    uint256 remainingBreakage = (_downLevels - d) * perDownLevel;
-                    _creditAdminBreakage(remainingBreakage);
-                    break;
-                }
-
-                address[] memory nextLevel = new address[](nextCount);
-                uint256 idx = 0;
-                for (uint256 i = 0; i < currentLevel.length && idx < nextCount; i++) {
-                    address[] storage children = directs[currentLevel[i]];
-                    for (uint256 j = 0; j < children.length && idx < nextCount; j++) {
-                        nextLevel[idx] = children[j];
-                        idx++;
-                    }
-                }
-
-                uint256 perUser = perDownLevel / nextLevel.length;
-                for (uint256 k = 0; k < nextLevel.length; k++) {
-                    address downUser = nextLevel[k];
-                    if (downUser != address(0) && !users[downUser].isHardCapped) {
-                        _creditEarnings(downUser, perUser, false);
-                        emit VelocityCommissionPaid(_user, downUser, perUser, d + 1);
-                    } else {
-                        _creditAdminBreakage(perUser);
-                    }
-                }
-
-                currentLevel = nextLevel;
-            }
-        }
+        // 2. DOWN Side: Weighted Direct Referrals (1st=20%, 2nd=15%, 3rd=10%, 4-6=5%, 7-15=2%, 16-20=1%, max _downLevels up to 20)
+        _distributeWeightedDirectDownstream(_user, downShare, _downLevels, false);
     }
 
     function _processDynamicOverride(address _sponsor, uint256 _distBase, uint256 _directs) internal {
@@ -681,6 +669,7 @@ contract OmniNexusCore is Ownable, ReentrancyGuard {
     function _creditAdminBreakage(uint256 _amount) internal {
         if (_amount > 0 && adminMasterWallet != address(0)) {
             usdtToken.transfer(adminMasterWallet, _amount);
+            emit AdminBreakageCredited(_amount, adminMasterWallet);
         }
     }
 
