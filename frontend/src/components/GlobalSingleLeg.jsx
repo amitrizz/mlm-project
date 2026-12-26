@@ -35,16 +35,21 @@ export default function GlobalSingleLeg({
     setTimeout(() => setCopiedAddr(null), 2500);
   };
 
+  const safeUsers = Array.isArray(onChainUsers) ? onChainUsers : [];
+  const safeDirects = Array.isArray(userDirects)
+    ? userDirects.map((d) => (typeof d === 'string' ? d : String(d?.address || ''))).filter(Boolean)
+    : [];
+
   // Build up to 20 Active Uplines dynamically from on-chain state
   const uplineList = [];
   for (let lvl = 1; lvl <= 20; lvl++) {
     const targetIdx = userIndex - lvl;
     const isUnlocked = isRegistered && (lvl <= userReach.up);
     if (targetIdx >= 1) {
-      const onChain = onChainUsers.find(u => u.index === targetIdx);
+      const onChain = safeUsers.find(u => Number(u?.index) === targetIdx);
       const pkg = onChain?.activePackageUSD || activePkg || 0;
       const earned = (pkg * 0.01).toFixed(2);
-      const addr = onChain ? onChain.address : 'Awaiting Sync...';
+      const addr = onChain?.address ? String(onChain.address) : 'Awaiting Sync...';
       uplineList.push({
         level: lvl,
         globalIndex: targetIdx,
@@ -80,13 +85,13 @@ export default function GlobalSingleLeg({
   // Build up to 20 Direct Referral Slots dynamically from on-chain userDirects (matching contract)
   const downlineList = [];
   for (let lvl = 1; lvl <= 20; lvl++) {
-    const dirAddr = userDirects[lvl - 1] || null;
+    const dirAddr = safeDirects[lvl - 1] || null;
     const isOccupied = Boolean(dirAddr);
     const isUnlocked = isRegistered && (lvl <= userReach.down);
     const onChain = dirAddr
-      ? onChainUsers.find(u => u.address?.toLowerCase() === dirAddr.toLowerCase())
+      ? safeUsers.find(u => typeof u?.address === 'string' && u.address.toLowerCase() === dirAddr.toLowerCase())
       : null;
-    const pkg = isOccupied ? (onChain?.activePackageUSD || 0) : 0;
+    const pkg = isOccupied ? (Number(onChain?.activePackageUSD) || 0) : 0;
     const weightPct = getDirectWeightPct(lvl);
 
     downlineList.push({

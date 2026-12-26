@@ -40,7 +40,24 @@ export default function App() {
     window.location.hash === '#admin' ||
     new URLSearchParams(window.location.search).get('admin') === '1';
 
-  const [activeTab, setActiveTab] = useState(() => (isAdminRoute() ? 'admin' : 'manual'));
+  const [activeTab, setActiveTab] = useState(() => {
+    if (isAdminRoute()) return 'admin';
+    try {
+      const saved = localStorage.getItem('turbovault_active_tab');
+      if (saved && ['dashboard', 'packages', 'throne', 'singleLeg', 'leadership', 'manual'].includes(saved)) {
+        return saved;
+      }
+    } catch (e) {}
+    return 'manual';
+  });
+
+  useEffect(() => {
+    try {
+      if (activeTab && activeTab !== 'admin' && activeTab !== 'manual') {
+        localStorage.setItem('turbovault_active_tab', activeTab);
+      }
+    } catch (e) {}
+  }, [activeTab]);
   const [adminWallets, setAdminWallets] = useState([]);
   const [usdtBalance, setUsdtBalance] = useState('0.00');
   const [userData, setUserData] = useState(null);
@@ -316,7 +333,14 @@ export default function App() {
 
   useEffect(() => {
     if (isConnected && address) {
-      if (!isAdminRoute()) setActiveTab('dashboard');
+      if (!isAdminRoute() && activeTab === 'manual') {
+        try {
+          const saved = localStorage.getItem('turbovault_active_tab');
+          setActiveTab(saved && ['dashboard', 'packages', 'throne', 'singleLeg', 'leadership'].includes(saved) ? saved : 'dashboard');
+        } catch (e) {
+          setActiveTab('dashboard');
+        }
+      }
       loadBlockchainData();
 
       // Free 100 USDT is strictly for testing on BNB Testnet (chainId === 97)
