@@ -978,7 +978,7 @@ export default function App() {
                   onClick={() => { setActiveTab('leadership'); setMobileMenuOpen(false); }}
                 >
                   <img src="/header/trophy.png" alt="" />
-                  <span>Rewards</span>
+                  <span>Community Rewards</span>
                 </button>
               </li>
               <li>
@@ -987,16 +987,7 @@ export default function App() {
                   onClick={() => { setActiveTab('singleLeg'); setMobileMenuOpen(false); }}
                 >
                   <img src="/header/globe.png" alt="" />
-                  <span>Globaline Nexus Grid</span>
-                </button>
-              </li>
-              <li>
-                <button
-                  className={activeTab === 'binary' ? 'active' : ''}
-                  onClick={() => { setActiveTab('binary'); setMobileMenuOpen(false); }}
-                >
-                  <img src="/header/pyramid.png" alt="" />
-                  <span>Velocity Matrix (40 Levels)</span>
+                  <span>Global Line Single Lane</span>
                 </button>
               </li>
               <li>
@@ -1279,11 +1270,11 @@ export default function App() {
             <span>Globaline</span>
           </button>
           <button
-            className={`mbn-item ${activeTab === 'binary' ? 'active' : ''}`}
-            onClick={() => setActiveTab('binary')}
+            className={`mbn-item ${activeTab === 'leadership' ? 'active' : ''}`}
+            onClick={() => setActiveTab('leadership')}
           >
-            <Layers size={18} />
-            <span>Matrix</span>
+            <Award size={18} />
+            <span>Rewards</span>
           </button>
         </div>
       )}
