@@ -88,21 +88,6 @@ export default function LiveGlobalQueueStream({
           )}
         </div>
       </div>
-
-      {/* Real-Time P2P & Re-Birth Ticker */}
-      <div className="ticker-wrapper">
-        <div className="ticker-badge">
-          <Zap size={14} className="gold" /> ⚡ REAL-TIME P2P & RE-BIRTH TICKER
-        </div>
-        <div className="ticker-scroller">
-          {tickerItems.map(item => (
-            <div key={item.id} className="ticker-chip glass-panel">
-              <strong className="t-action">{item.action}</strong>
-              <span className="t-detail">{item.detail}</span>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
