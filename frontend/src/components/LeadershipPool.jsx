@@ -98,20 +98,6 @@ export default function LeadershipPool({
             <span className="ft-label">ROUND CLOSING IN:</span>
             <span className="ft-timer gold-gradient-text">{formatCountdown(fomoSeconds)}</span>
           </div>
-
-          <div className="rc-requirements glass-panel">
-            <h4>Settlement Architecture:</h4>
-            <ul>
-              <li>
-                <CheckCircle2 size={16} className="green" />
-                <span><strong>70% Pool Share:</strong> Split among last 50 paid users (~${(Number(buyersShare70) / 50).toFixed(1)} USDT each)</span>
-              </li>
-              <li>
-                <CheckCircle2 size={16} className="green" />
-                <span><strong>30% Pool Share:</strong> Split among top 3 direct sponsors</span>
-              </li>
-            </ul>
-          </div>
         </div>
 
         {/* Pool 4: 3-Direct Fast Cashback */}
