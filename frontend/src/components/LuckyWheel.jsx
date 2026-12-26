@@ -140,8 +140,7 @@ export default function LuckyWheel({
         </h3>
 
         <p style={{ color: "#94a3b8", fontSize: "0.88rem", marginBottom: "14px" }}>
-          Sponsor <strong>3 Directs</strong> = <strong>1 Free Wheel Spin</strong> · Pool Balance:{" "}
-          <strong className="gold-gradient-text">${Number(fomoJackpotUSD || 0).toLocaleString()} USDT</strong>
+          Sponsor <strong>3 Directs</strong> = <strong>1 Free Wheel Spin</strong>
         </p>
 
         <div style={{ display: "flex", justifyContent: "center", gap: "16px", marginBottom: "14px", flexWrap: "wrap" }}>
