@@ -113,7 +113,7 @@ export default function GlobalSingleLeg({
           <div className="sh-title-box">
             <span className="sh-pill gold-gradient-text">POOL 03 (30% LIVE P2P SPLIT)</span>
             <h2>GLOBAL LINE SINGLE LANE</h2>
-            <p>50% Up + 50% Down of Package Levels with Dynamic Compression ($25 = 5 Up/5 Down, $50 = 7 Up/8 Down, up to $1,000 = 20 Up/20 Down).</p>
+            <p>50% Uplines + 50% Direct Earns of Package Levels with Dynamic Compression ($25 = 5 Up/5 Directs, $50 = 7 Up/8 Directs, up to $1,000 = 20 Up/20 Directs).</p>
           </div>
           <div className="sh-stats-box">
             <div className="stat-mini">
@@ -124,7 +124,7 @@ export default function GlobalSingleLeg({
             </div>
             <div className="stat-mini">
               <span>Globaline Max Depth:</span>
-              <strong className="cyan-gradient-text">20 UP + 20 DOWN (40 WALLETS)</strong>
+              <strong className="cyan-gradient-text">20 UP + 20 DIRECTS (40 WALLETS)</strong>
             </div>
             <div className="stat-mini">
               <span>Dynamic Compression:</span>
@@ -137,7 +137,7 @@ export default function GlobalSingleLeg({
         <div className="package-depth-card glass-panel" style={{ marginTop: '1rem', marginBottom: '1rem' }}>
           <div className="pdc-header">
             <h4>📦 Package-Wise Globaline Reach Matrix (According to Package)</h4>
-            <small>Higher packages automatically unlock more active Uplines and Downlines:</small>
+            <small>Higher packages automatically unlock more active Uplines and Direct Earns:</small>
           </div>
           <div className="pdc-grid">
             {GLOBALINE_PACKAGE_TIERS.map((tier, idx) => {
@@ -164,8 +164,8 @@ export default function GlobalSingleLeg({
           </div>
           <div className="rule-sep">+</div>
           <div className="rule-badge-col">
-            <span className="r-tag gold">5 ACTIVE DOWNLINES (10%)</span>
-            <p>Earn 2% dividend on package activations and every auto-reinvestment from active members below you.</p>
+            <span className="r-tag gold">ACTIVE DIRECT EARNS (10%)</span>
+            <p>Earn weighted dividend on package activations and every auto-reinvestment from your direct referrals.</p>
           </div>
         </div>
       </div>
@@ -188,7 +188,7 @@ export default function GlobalSingleLeg({
           className={`subtab-btn ${activeSubView === 'downlines' ? 'active' : ''}`}
           onClick={() => setActiveSubView('downlines')}
         >
-          <ArrowDown size={16} /> Active Downlines ({userReach.down} / 20 Unlocked)
+          <ArrowDown size={16} /> Direct Earns ({userReach.down} / 20 Unlocked)
         </button>
       </div>
 
@@ -276,7 +276,7 @@ export default function GlobalSingleLeg({
           <div className="stream-section">
             <div className="section-title-strip gold-bg">
               <ArrowDown size={16} />
-              <span>20 DIRECT REFERRAL SLOTS (DOWNSTREAM WEIGHTED) · {userReach.down}/20 QUALIFIED</span>
+              <span>20 DIRECT EARNS SLOTS (DIRECT REFERRAL WEIGHTED) · {userReach.down}/20 QUALIFIED</span>
             </div>
             <div className="table-responsive">
               <table className="altruva-table">

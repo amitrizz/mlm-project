@@ -35,25 +35,25 @@ export const PROTOCOL_PACKAGES = [
   { val: 1000, label: "DIAMOND EMPEROR 👑", tier: "DIAMOND EMPEROR 👑", color: "#60a5fa", roiCap: 2000, hardCap3X: 3000, monolineReach: "20 Up + 20 Down", maxDepth: 40 }
 ];
 
-// Package-Wise Globaline Reach Tiers (50% Up + 50% Down According to Package)
+// Package-Wise Globaline Reach Tiers (50% Uplines + 50% Direct Earns According to Package)
 export const GLOBALINE_PACKAGE_TIERS = [
-  { pkg: 25, label: "$25 Package", up: 5, down: 5, total: 10, reach: "5 Up + 5 Down" },
-  { pkg: 50, label: "$50 Package", up: 7, down: 8, total: 15, reach: "7 Up + 8 Down" },
-  { pkg: 100, label: "$100 Package", up: 10, down: 10, total: 20, reach: "10 Up + 10 Down" },
-  { pkg: 200, label: "$200 Package", up: 12, down: 13, total: 25, reach: "12 Up + 13 Down" },
-  { pkg: 500, label: "$500 Package", up: 15, down: 15, total: 30, reach: "15 Up + 15 Down" },
-  { pkg: 1000, label: "$1,000 Package", up: 20, down: 20, total: 40, reach: "20 Up + 20 Down (Max)" }
+  { pkg: 25, label: "$25 Package", up: 5, down: 5, total: 10, reach: "5 Up + 5 Directs" },
+  { pkg: 50, label: "$50 Package", up: 7, down: 8, total: 15, reach: "7 Up + 8 Directs" },
+  { pkg: 100, label: "$100 Package", up: 10, down: 10, total: 20, reach: "10 Up + 10 Directs" },
+  { pkg: 200, label: "$200 Package", up: 12, down: 13, total: 25, reach: "12 Up + 13 Directs" },
+  { pkg: 500, label: "$500 Package", up: 15, down: 15, total: 30, reach: "15 Up + 15 Directs" },
+  { pkg: 1000, label: "$1,000 Package", up: 20, down: 20, total: 40, reach: "20 Up + 20 Directs (Max)" }
 ];
 
 export const getGlobalineReach = (pkgUSD) => {
   const pkg = Number(pkgUSD || 0);
-  if (pkg < 25) return { up: 0, down: 0, total: 0, reach: "0 Up + 0 Down (Inactive)" };
-  if (pkg < 50) return { up: 5, down: 5, total: 10, reach: "5 Up + 5 Down" };
-  if (pkg < 100) return { up: 7, down: 8, total: 15, reach: "7 Up + 8 Down" };
-  if (pkg < 200) return { up: 10, down: 10, total: 20, reach: "10 Up + 10 Down" };
-  if (pkg < 500) return { up: 12, down: 13, total: 25, reach: "12 Up + 13 Down" };
-  if (pkg < 1000) return { up: 15, down: 15, total: 30, reach: "15 Up + 15 Down" };
-  return { up: 20, down: 20, total: 40, reach: "20 Up + 20 Down" };
+  if (pkg < 25) return { up: 0, down: 0, total: 0, reach: "0 Up + 0 Directs (Inactive)" };
+  if (pkg < 50) return { up: 5, down: 5, total: 10, reach: "5 Up + 5 Directs" };
+  if (pkg < 100) return { up: 7, down: 8, total: 15, reach: "7 Up + 8 Directs" };
+  if (pkg < 200) return { up: 10, down: 10, total: 20, reach: "10 Up + 10 Directs" };
+  if (pkg < 500) return { up: 12, down: 13, total: 25, reach: "12 Up + 13 Directs" };
+  if (pkg < 1000) return { up: 15, down: 15, total: 30, reach: "15 Up + 15 Directs" };
+  return { up: 20, down: 20, total: 40, reach: "20 Up + 20 Directs" };
 };
 
 // Package Depth Matrix Table
