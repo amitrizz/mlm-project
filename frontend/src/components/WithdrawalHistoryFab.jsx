@@ -24,7 +24,7 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
         const latestBlock = await provider.getBlockNumber();
 
         const chunkSize = 9000;
-        const numChunks = 6; // ~54,000 blocks (~24+ hours on BSC)
+        const numChunks = 10; // ~90,000 blocks
         const chunkPromises = [];
 
         for (let i = 0; i < numChunks; i++) {
@@ -33,12 +33,12 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
           const fromBlock = Math.max(0, toBlock - chunkSize + 1);
           chunkPromises.push(
             Promise.all([
-              core.queryFilter(core.filters.Withdrawn(address), fromBlock, toBlock).catch(() => []),
-              core.queryFilter(core.filters.PackageActivated(address), fromBlock, toBlock).catch(() => []),
-              core.queryFilter(core.filters.VelocityCommissionPaid(null, address), fromBlock, toBlock).catch(() => []),
-              core.queryFilter(core.filters.GlobalineYieldPaid(null, address), fromBlock, toBlock).catch(() => []),
-              core.queryFilter(core.filters.CashbackClaimed(address), fromBlock, toBlock).catch(() => []),
-              core.queryFilter(core.filters.WheelSpun(address), fromBlock, toBlock).catch(() => []),
+              core.queryFilter(core.filters.Withdrawn(address), fromBlock, toBlock),
+              core.queryFilter(core.filters.PackageActivated(address), fromBlock, toBlock),
+              core.queryFilter(core.filters.VelocityCommissionPaid(null, address), fromBlock, toBlock),
+              core.queryFilter(core.filters.GlobalineYieldPaid(null, address), fromBlock, toBlock),
+              core.queryFilter(core.filters.CashbackClaimed(address), fromBlock, toBlock),
+              core.queryFilter(core.filters.WheelSpun(address), fromBlock, toBlock),
               usdt ? usdt.queryFilter(usdt.filters.Transfer(address, null), fromBlock, toBlock).catch(() => []) : Promise.resolve([]),
               usdt ? usdt.queryFilter(usdt.filters.Transfer(null, address), fromBlock, toBlock).catch(() => []) : Promise.resolve([])
             ])
@@ -180,7 +180,7 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
                 <History size={22} className="cyan" />
                 <div>
                   <h3>Transaction History</h3>
-                  <span className="gold-gradient-text">ON-CHAIN WITHDRAWALS &amp; ACTIVITY</span>
+                  <span className="gold-gradient-text">BNB BLOCKCHAIN WITHDRAWAL &amp; ACTIVITY</span>
                 </div>
               </div>
               <button className="wm-close-btn" onClick={() => setIsOpen(false)} aria-label="Close">
@@ -232,7 +232,7 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
               <div className="uh-empty">Loading withdrawal transactions...</div>
             ) : visibleItems.length === 0 ? (
               <div className="uh-empty">
-                No {filterTab === 'withdrawals' ? 'withdrawal ' : ''}transactions found in the last 54,000 blocks.
+                No {filterTab === 'withdrawals' ? 'withdrawal ' : ''}transactions found in the last 90,000 blocks.
               </div>
             ) : (
               <div className="admin-table-scroll" style={{ maxHeight: '55vh', overflowY: 'auto' }}>
