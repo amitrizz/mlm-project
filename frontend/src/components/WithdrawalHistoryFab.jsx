@@ -23,37 +23,69 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
         const usdt = addresses.usdt ? new ethers.Contract(addresses.usdt, ERC20_ABI, provider) : null;
         const latestBlock = await provider.getBlockNumber();
 
-        const chunkSize = 9000;
-        const numChunks = 10; // ~90,000 blocks
-        const chunkPromises = [];
+        const chunkSize = 5000;
+        const numChunks = 10; // ~50,000 blocks
+        const userLower = address.toLowerCase();
+        const allRawCoreLogs = [];
+        const usdtOutLogs = [];
+        const usdtInLogs = [];
 
-        for (let i = 0; i < numChunks; i++) {
-          const toBlock = latestBlock - i * chunkSize;
-          if (toBlock <= 0) break;
-          const fromBlock = Math.max(0, toBlock - chunkSize + 1);
-          chunkPromises.push(
-            Promise.all([
-              core.queryFilter(core.filters.Withdrawn(address), fromBlock, toBlock),
-              core.queryFilter(core.filters.PackageActivated(address), fromBlock, toBlock),
-              core.queryFilter(core.filters.VelocityCommissionPaid(null, address), fromBlock, toBlock),
-              core.queryFilter(core.filters.GlobalineYieldPaid(null, address), fromBlock, toBlock),
-              core.queryFilter(core.filters.CashbackClaimed(address), fromBlock, toBlock),
-              core.queryFilter(core.filters.WheelSpun(address), fromBlock, toBlock),
-              usdt ? usdt.queryFilter(usdt.filters.Transfer(address, null), fromBlock, toBlock).catch(() => []) : Promise.resolve([]),
-              usdt ? usdt.queryFilter(usdt.filters.Transfer(null, address), fromBlock, toBlock).catch(() => []) : Promise.resolve([])
-            ])
-          );
+        // Fetch in small batches of 2 chunks to avoid RPC rate-limits on eth_getLogs
+        for (let i = 0; i < numChunks; i += 2) {
+          const batch = [];
+          for (let j = i; j < Math.min(i + 2, numChunks); j++) {
+            const toBlock = latestBlock - j * chunkSize;
+            if (toBlock <= 0) continue;
+            const fromBlock = Math.max(0, toBlock - chunkSize + 1);
+            batch.push(
+              Promise.all([
+                provider.getLogs({ address: coreAddr, fromBlock, toBlock }).catch(() => []),
+                usdt && j < 4
+                  ? usdt.queryFilter(usdt.filters.Transfer(address, null), fromBlock, toBlock).catch(() => [])
+                  : Promise.resolve([]),
+                usdt && j < 4
+                  ? usdt.queryFilter(usdt.filters.Transfer(null, address), fromBlock, toBlock).catch(() => [])
+                  : Promise.resolve([]),
+              ])
+            );
+          }
+          const batchRes = await Promise.all(batch);
+          for (const [cLogs, uOut, uIn] of batchRes) {
+            allRawCoreLogs.push(...cLogs);
+            usdtOutLogs.push(...uOut);
+            usdtInLogs.push(...uIn);
+          }
         }
 
-        const chunkResults = await Promise.all(chunkPromises);
-        const withdrawLogs = chunkResults.flatMap((r) => r[0]);
-        const pkgLogs = chunkResults.flatMap((r) => r[1]);
-        const directLogs = chunkResults.flatMap((r) => r[2]);
-        const globalineLogs = chunkResults.flatMap((r) => r[3]);
-        const cashbackLogs = chunkResults.flatMap((r) => r[4]);
-        const wheelLogs = chunkResults.flatMap((r) => r[5]);
-        const usdtOutLogs = chunkResults.flatMap((r) => r[6]);
-        const usdtInLogs = chunkResults.flatMap((r) => r[7]);
+        const withdrawLogs = [];
+        const pkgLogs = [];
+        const directLogs = [];
+        const globalineLogs = [];
+        const cashbackLogs = [];
+        const wheelLogs = [];
+
+        for (const raw of allRawCoreLogs) {
+          try {
+            const parsed = core.interface.parseLog(raw);
+            if (!parsed) continue;
+            const item = { args: parsed.args, blockNumber: raw.blockNumber, transactionHash: raw.transactionHash };
+            if (parsed.name === 'Withdrawn' && String(parsed.args?.[0] || '').toLowerCase() === userLower) {
+              withdrawLogs.push(item);
+            } else if (parsed.name === 'PackageActivated' && String(parsed.args?.[0] || '').toLowerCase() === userLower) {
+              pkgLogs.push(item);
+            } else if (parsed.name === 'VelocityCommissionPaid' && String(parsed.args?.[1] || '').toLowerCase() === userLower) {
+              directLogs.push(item);
+            } else if (parsed.name === 'GlobalineYieldPaid' && String(parsed.args?.[1] || '').toLowerCase() === userLower) {
+              globalineLogs.push(item);
+            } else if (parsed.name === 'CashbackClaimed' && String(parsed.args?.[0] || '').toLowerCase() === userLower) {
+              cashbackLogs.push(item);
+            } else if (parsed.name === 'WheelSpun' && String(parsed.args?.[0] || '').toLowerCase() === userLower) {
+              wheelLogs.push(item);
+            }
+          } catch {
+            // ignore unknown logs
+          }
+        }
 
         const protocolTxHashes = new Set([
           ...withdrawLogs.map((l) => l.transactionHash),
@@ -232,7 +264,7 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
               <div className="uh-empty">Loading withdrawal transactions...</div>
             ) : visibleItems.length === 0 ? (
               <div className="uh-empty">
-                No {filterTab === 'withdrawals' ? 'withdrawal ' : ''}transactions found in the last 90,000 blocks.
+                No {filterTab === 'withdrawals' ? 'withdrawal ' : ''}transactions found in the last 50,000 blocks.
               </div>
             ) : (
               <div className="admin-table-scroll" style={{ maxHeight: '55vh', overflowY: 'auto' }}>
