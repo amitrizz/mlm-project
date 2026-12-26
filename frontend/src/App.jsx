@@ -904,11 +904,58 @@ export default function App() {
             )}
 
             <div className="wallet-connect-wrapper">
-              <ConnectButton
-                showBalance={false}
-                chainStatus="icon"
-                accountStatus={{ smallScreen: 'address', largeScreen: 'full' }}
-              />
+              <ConnectButton.Custom>
+                {({
+                  account,
+                  chain,
+                  openAccountModal,
+                  openChainModal,
+                  openConnectModal,
+                  mounted
+                }) => {
+                  const ready = mounted;
+                  const connected = ready && account && chain;
+                  if (!connected) {
+                    return (
+                      <button
+                        type="button"
+                        className="mobile-network-pill"
+                        onClick={openConnectModal}
+                      >
+                        Connect Wallet
+                      </button>
+                    );
+                  }
+                  return (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <button
+                        type="button"
+                        className={`mobile-network-pill ${chain.unsupported ? 'wrong' : ''}`}
+                        onClick={openChainModal}
+                        title="Switch Network"
+                      >
+                        {chain.hasIcon && chain.iconUrl && (
+                          <img
+                            alt={chain.name ?? 'Chain icon'}
+                            src={chain.iconUrl}
+                            style={{ width: 16, height: 16, borderRadius: '50%' }}
+                          />
+                        )}
+                        <span className="mnp-dot" />
+                        <span>{chain.unsupported ? 'Wrong Network' : (chain.id === 97 ? 'BSC Testnet' : chain.name)}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="mobile-network-pill desktop-only"
+                        onClick={openAccountModal}
+                        title="Wallet Account"
+                      >
+                        <span>{account.displayName}</span>
+                      </button>
+                    </div>
+                  );
+                }}
+              </ConnectButton.Custom>
             </div>
           </div>
         </div>

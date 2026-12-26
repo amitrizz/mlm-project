@@ -41,9 +41,9 @@ export default function GlobalSingleLeg({
     const isUnlocked = isRegistered && (lvl <= userReach.up);
     if (targetIdx >= 1) {
       const onChain = onChainUsers.find(u => u.index === targetIdx);
-      const pkg = activePkg || 50;
+      const pkg = onChain?.activePackageUSD || activePkg || 0;
       const earned = (pkg * 0.01).toFixed(2);
-      const addr = onChain ? onChain.address : `0x${((targetIdx * 7919) % 0xffffffff).toString(16).padStart(8, '0')}...${((targetIdx * 6271) % 0xffff).toString(16).padStart(4, '0')}`;
+      const addr = onChain ? onChain.address : 'Awaiting Sync...';
       uplineList.push({
         level: lvl,
         globalIndex: targetIdx,
@@ -57,6 +57,9 @@ export default function GlobalSingleLeg({
       uplineList.push({
         level: lvl,
         globalIndex: null,
+        address: '— No Upline (Genesis Top)',
+        packageUSD: 0,
+        earnedUSD: '0.00',
         isActive: false,
         isUnlocked
       });
@@ -67,20 +70,20 @@ export default function GlobalSingleLeg({
   const downlineList = [];
   for (let lvl = 1; lvl <= 20; lvl++) {
     const targetIdx = userIndex + lvl;
-    const isOccupied = totalUsers > 0 ? (targetIdx <= totalUsers) : (lvl <= 20);
+    const isOccupied = totalUsers > 0 && targetIdx <= totalUsers;
     const isUnlocked = isRegistered && (lvl <= userReach.down);
     const onChain = onChainUsers.find(u => u.index === targetIdx);
-    const pkg = activePkg || 50;
+    const pkg = isOccupied ? (onChain?.activePackageUSD || activePkg || 0) : 0;
     const earned = (pkg * 0.01).toFixed(2);
-    const addr = onChain 
-      ? onChain.address 
-      : (isOccupied ? `0x${((targetIdx * 8831) % 0xffffffff).toString(16).padStart(8, '0')}...${((targetIdx * 4423) % 0xffff).toString(16).padStart(4, '0')}` : null);
-    
+    const addr = onChain
+      ? onChain.address
+      : (isOccupied ? 'Syncing Wallet...' : 'Awaiting Next Join...');
+
     downlineList.push({
       level: lvl,
       globalIndex: targetIdx,
       address: addr,
-      packageUSD: isOccupied ? pkg : 0,
+      packageUSD: pkg,
       earnedUSD: isOccupied && isUnlocked ? earned : '0.00',
       isActive: isOccupied,
       isUnlocked
@@ -201,15 +204,20 @@ export default function GlobalSingleLeg({
                       <td><span className="lvl-badge upline-badge">▲ Level -{item.level}</span></td>
                       <td><strong>#{item.globalIndex || 'GENESIS'}</strong></td>
                       <td>
-                        <span className="addr-span" onClick={() => copyToClipboard(item.address, `up-${item.level}`)}>
-                          {item.address} {copiedAddr === `up-${item.level}` ? '✓' : ''}
+                        <span className="addr-span" onClick={() => item.isActive && copyToClipboard(item.address, `up-${item.level}`)}>
+                          {item.address && item.address.startsWith('0x') && item.address.length > 14
+                            ? `${item.address.slice(0, 6)}...${item.address.slice(-4)}`
+                            : item.address}{' '}
+                          {copiedAddr === `up-${item.level}` ? '✓' : ''}
                         </span>
                       </td>
                       <td><strong className="gold-gradient-text">${item.packageUSD} USDT</strong></td>
                       <td><strong className="green-txt">+{item.earnedUSD} USDT</strong></td>
                       <td>
-                        {item.isUnlocked ? (
-                          <span className="status-pill active">● Active Yielding (1%)</span>
+                        {!item.isActive ? (
+                          <span className="status-pill locked">— Genesis Top</span>
+                        ) : item.isUnlocked ? (
+                          <span className="status-pill active">● Active Yielding</span>
                         ) : (
                           <span className="status-pill locked"><Lock size={12} /> Locked (Upgrade Package)</span>
                         )}
@@ -230,7 +238,14 @@ export default function GlobalSingleLeg({
               <div>
                 <span className="uca-badge gold-gradient-text">★ YOUR ACTIVE POSITION ★</span>
                 <h3>Global Monoline ID #{userIndex}</h3>
-                <span className="uca-addr">{address || '0xUserWalletAddress...'}</span>
+                <span
+                  className="uca-addr"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => address && copyToClipboard(address, 'center')}
+                >
+                  {address ? `${address.slice(0, 6)}...${address.slice(-4)}` : '0xUser...Wallet'}{' '}
+                  {copiedAddr === 'center' ? '✓' : ''}
+                </span>
               </div>
             </div>
             <div className="uca-right">
@@ -266,17 +281,22 @@ export default function GlobalSingleLeg({
                       <td><span className="lvl-badge downline-badge">▼ Level +{item.level}</span></td>
                       <td><strong>#{item.globalIndex}</strong></td>
                       <td>
-                        <span className="addr-span" onClick={() => copyToClipboard(item.address, `down-${item.level}`)}>
-                          {item.address} {copiedAddr === `down-${item.level}` ? '✓' : ''}
+                        <span className="addr-span" onClick={() => item.isActive && copyToClipboard(item.address, `down-${item.level}`)}>
+                          {item.address && item.address.startsWith('0x') && item.address.length > 14
+                            ? `${item.address.slice(0, 6)}...${item.address.slice(-4)}`
+                            : item.address}{' '}
+                          {copiedAddr === `down-${item.level}` ? '✓' : ''}
                         </span>
                       </td>
                       <td><strong className="gold-gradient-text">${item.packageUSD} USDT</strong></td>
                       <td><strong className="green-txt">+{item.earnedUSD} USDT</strong></td>
                       <td>
-                        {item.isUnlocked ? (
-                          <span className="status-pill active">● Active Yielding (1%)</span>
-                        ) : (
+                        {!item.isUnlocked ? (
                           <span className="status-pill locked"><Lock size={12} /> Locked (Upgrade Package)</span>
+                        ) : item.isActive ? (
+                          <span className="status-pill active">● Active Yielding</span>
+                        ) : (
+                          <span className="status-pill" style={{ color: '#94a3b8', borderColor: 'rgba(148,163,184,0.3)' }}>○ Open Slot (Awaiting Join)</span>
                         )}
                       </td>
                     </tr>
