@@ -3,23 +3,23 @@ import { Award, Clock, TrendingUp, CheckCircle2, AlertCircle, RefreshCw, Sparkle
 import AltruvaLogo from './AltruvaLogo';
 import LuckyWheel from './LuckyWheel';
 
-export default function LeadershipPool({ 
-  userData, 
-  fomoJackpotUSD = 0, 
-  totalCompanyVolume = 0, 
-  onClaimLeadership, 
+export default function LeadershipPool({
+  userData,
+  fomoJackpotUSD = 0,
+  totalCompanyVolume = 0,
+  onClaimLeadership,
   onClaimCashback,
   onSpinWheel,
   showToast,
-  txLoading 
+  txLoading
 }) {
   const [fomoSeconds, setFomoSeconds] = useState(86400 * 0.72);
   const selfPkg = Number(userData?.activePackageUSD || userData?.totalPackageUSD || 100);
   const directCount = Number(userData?.directActiveCount || userData?.directCount || 0);
 
   // Dynamic FOMO Apocalypse Jackpot 5% pool from smart contract
-  const liveJackpot = Number(fomoJackpotUSD || 0) > 0 
-    ? Number(fomoJackpotUSD) 
+  const liveJackpot = Number(fomoJackpotUSD || 0) > 0
+    ? Number(fomoJackpotUSD)
     : (Number(totalCompanyVolume || 0) * 0.05);
   const buyersShare70 = (liveJackpot * 0.7).toFixed(2);
   const sponsorsShare30 = (liveJackpot * 0.3).toFixed(2);
@@ -47,9 +47,9 @@ export default function LeadershipPool({
       <div className="stream-header-card glass-panel">
         <div className="sh-top">
           <div className="sh-title-box">
-            <span className="sh-pill gold-gradient-text">POOLS 04 & 05 (15% OF 77% · 11.55% NET)</span>
-            <h2>CASHBACK & 1-IN-5 COUPON VAULT</h2>
-            <p>3-Direct Fast Cashback (10% / 7.70% Net) & 24-Hour Jackpot + 1-in-5 Coupon Vault (5% / 3.85% Net).</p>
+            <span className="sh-pill gold-gradient-text">POOLS 04 &amp; 05 · COMMUNITY REWARDS</span>
+            <h2>CASHBACK &amp; 1-IN-5 COUPON VAULT</h2>
+            <p>3-Direct Fast Cashback (10%) &amp; 24-Hour Jackpot + 1-in-5 Coupon Vault (5%).</p>
           </div>
           <div className="sh-stats-box">
             <div className="stat-mini">
@@ -104,7 +104,7 @@ export default function LeadershipPool({
             <ul>
               <li>
                 <CheckCircle2 size={16} className="green" />
-                <span><strong>70% Pool Share:</strong> Split among last 50 paid users (~${(Number(buyersShare70)/50).toFixed(1)} USDT each)</span>
+                <span><strong>70% Pool Share:</strong> Split among last 50 paid users (~${(Number(buyersShare70) / 50).toFixed(1)} USDT each)</span>
               </li>
               <li>
                 <CheckCircle2 size={16} className="green" />
@@ -121,12 +121,12 @@ export default function LeadershipPool({
               <span className="rank-roman">POOL 04</span>
               <h3>3-DIRECT FAST CASHBACK</h3>
             </div>
-            <div className="pool-pct-pill cyan-gradient-text">10% POOL (7.70% NET)</div>
+            <div className="pool-pct-pill cyan-gradient-text">10% CASHBACK POOL</div>
           </div>
 
           <div className="rc-pool-val">
             <span className="val-lbl">Your Instant Cashback:</span>
-            <strong className="cyan-gradient-text">${(selfPkg * 0.077).toFixed(2)} USDT (7.70%)</strong>
+            <strong className="cyan-gradient-text">${(selfPkg * 0.077).toFixed(2)} USDT (10% Pool)</strong>
           </div>
 
           <div className="rc-requirements glass-panel">
@@ -146,7 +146,7 @@ export default function LeadershipPool({
           <div className="rc-action-row">
             {userData?.cashbackClaimed ? (
               <div className="unqual-note" style={{ color: '#4dff94' }}>
-                <CheckCircle2 size={14} /> 7.70% Cashback Already Claimed into Working Wallet!
+                <CheckCircle2 size={14} /> 10% Cashback Already Claimed into Working Wallet!
               </div>
             ) : isCashbackQualified ? (
               <button
@@ -155,7 +155,7 @@ export default function LeadershipPool({
                 onClick={onClaimCashback}
                 disabled={txLoading}
               >
-                <Gift size={16} /> {txLoading ? 'Claiming...' : `Claim 7.70% Cashback ($${(selfPkg * 0.077).toFixed(2)} USDT)`}
+                <Gift size={16} /> {txLoading ? 'Claiming...' : `Claim 10% Cashback ($${(selfPkg * 0.077).toFixed(2)} USDT)`}
               </button>
             ) : (
               <div className="unqual-note">

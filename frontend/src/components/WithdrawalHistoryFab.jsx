@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { ethers } from 'ethers';
 import { X, RefreshCw, ExternalLink, History, ArrowDownToLine } from 'lucide-react';
 import addresses from '../addresses';
-import { SOVEREIGN_CORE_ABI } from '../abis';
+import { SOVEREIGN_CORE_ABI, ERC20_ABI } from '../abis';
 import { withReadProviders } from '../utils/readProvider';
 
 export default function WithdrawalHistoryFab({ address, isConnected, isTestnet = true }) {
@@ -20,18 +20,45 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
     try {
       const combined = await withReadProviders(async (provider) => {
         const core = new ethers.Contract(coreAddr, SOVEREIGN_CORE_ABI, provider);
+        const usdt = addresses.usdt ? new ethers.Contract(addresses.usdt, ERC20_ABI, provider) : null;
         const latestBlock = await provider.getBlockNumber();
-        const fromBlock = Math.max(0, latestBlock - 4500);
 
-        const [withdrawLogs, pkgLogs, directLogs, globalineLogs, cashbackLogs, wheelLogs] =
-          await Promise.all([
-            core.queryFilter(core.filters.Withdrawn(address), fromBlock, latestBlock).catch(() => []),
-            core.queryFilter(core.filters.PackageActivated(address), fromBlock, latestBlock).catch(() => []),
-            core.queryFilter(core.filters.VelocityCommissionPaid(null, address), fromBlock, latestBlock).catch(() => []),
-            core.queryFilter(core.filters.GlobalineYieldPaid(null, address), fromBlock, latestBlock).catch(() => []),
-            core.queryFilter(core.filters.CashbackClaimed(address), fromBlock, latestBlock).catch(() => []),
-            core.queryFilter(core.filters.WheelSpun(address), fromBlock, latestBlock).catch(() => [])
-          ]);
+        const chunkSize = 9000;
+        const numChunks = 6; // ~54,000 blocks (~24+ hours on BSC)
+        const chunkPromises = [];
+
+        for (let i = 0; i < numChunks; i++) {
+          const toBlock = latestBlock - i * chunkSize;
+          if (toBlock <= 0) break;
+          const fromBlock = Math.max(0, toBlock - chunkSize + 1);
+          chunkPromises.push(
+            Promise.all([
+              core.queryFilter(core.filters.Withdrawn(address), fromBlock, toBlock).catch(() => []),
+              core.queryFilter(core.filters.PackageActivated(address), fromBlock, toBlock).catch(() => []),
+              core.queryFilter(core.filters.VelocityCommissionPaid(null, address), fromBlock, toBlock).catch(() => []),
+              core.queryFilter(core.filters.GlobalineYieldPaid(null, address), fromBlock, toBlock).catch(() => []),
+              core.queryFilter(core.filters.CashbackClaimed(address), fromBlock, toBlock).catch(() => []),
+              core.queryFilter(core.filters.WheelSpun(address), fromBlock, toBlock).catch(() => []),
+              usdt ? usdt.queryFilter(usdt.filters.Transfer(address, null), fromBlock, toBlock).catch(() => []) : Promise.resolve([]),
+              usdt ? usdt.queryFilter(usdt.filters.Transfer(null, address), fromBlock, toBlock).catch(() => []) : Promise.resolve([])
+            ])
+          );
+        }
+
+        const chunkResults = await Promise.all(chunkPromises);
+        const withdrawLogs = chunkResults.flatMap((r) => r[0]);
+        const pkgLogs = chunkResults.flatMap((r) => r[1]);
+        const directLogs = chunkResults.flatMap((r) => r[2]);
+        const globalineLogs = chunkResults.flatMap((r) => r[3]);
+        const cashbackLogs = chunkResults.flatMap((r) => r[4]);
+        const wheelLogs = chunkResults.flatMap((r) => r[5]);
+        const usdtOutLogs = chunkResults.flatMap((r) => r[6]);
+        const usdtInLogs = chunkResults.flatMap((r) => r[7]);
+
+        const protocolTxHashes = new Set([
+          ...withdrawLogs.map((l) => l.transactionHash),
+          ...pkgLogs.map((l) => l.transactionHash)
+        ]);
 
         return [
           ...withdrawLogs.map((l) => ({
@@ -70,7 +97,7 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
             category: 'other',
             type: '72H Cashback',
             amount: Number(ethers.formatUnits(l.args?.refundUSD || 0n, 18)),
-            detail: '7.70% Fast Cashback',
+            detail: '10% Fast Cashback',
             blockNumber: l.blockNumber,
             txHash: l.transactionHash
           })),
@@ -81,7 +108,27 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
             detail: `Prize #${Number(l.args?.prizeIndex || 0) + 1}`,
             blockNumber: l.blockNumber,
             txHash: l.transactionHash
-          }))
+          })),
+          ...usdtInLogs
+            .filter((l) => !protocolTxHashes.has(l.transactionHash))
+            .map((l) => ({
+              category: 'other',
+              type: 'BSC USDT Received',
+              amount: Number(ethers.formatUnits(l.args?.value || 0n, 18)),
+              detail: `From ${String(l.args?.from || '').slice(0, 6)}...${String(l.args?.from || '').slice(-4)}`,
+              blockNumber: l.blockNumber,
+              txHash: l.transactionHash
+            })),
+          ...usdtOutLogs
+            .filter((l) => !protocolTxHashes.has(l.transactionHash))
+            .map((l) => ({
+              category: 'other',
+              type: 'BSC USDT Sent',
+              amount: Number(ethers.formatUnits(l.args?.value || 0n, 18)),
+              detail: `To ${String(l.args?.to || '').slice(0, 6)}...${String(l.args?.to || '').slice(-4)}`,
+              blockNumber: l.blockNumber,
+              txHash: l.transactionHash
+            }))
         ].sort((a, b) => b.blockNumber - a.blockNumber);
       });
 
@@ -115,20 +162,12 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
         aria-label="Withdrawal Transaction History"
         title="Withdrawal Transaction History"
       >
-        <span className="fab-inner-circle">
-          <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-            <line x1="32" y1="6" x2="32" y2="14" stroke="#38bdf8" strokeWidth="3.5" strokeLinecap="round" />
-            <circle cx="32" cy="5" r="4" fill="#22d3ee" />
-            <rect x="12" y="14" width="40" height="32" rx="14" fill="#f8fafc" />
-            <rect x="18" y="21" width="28" height="18" rx="8" fill="#0b132b" />
-            <path d="M23 28 Q26 25 29 28" stroke="#22d3ee" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-            <path d="M35 28 Q38 25 41 28" stroke="#22d3ee" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-            <path d="M27 33 Q32 37 37 33" stroke="#22d3ee" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-            <rect x="7" y="23" width="5" height="14" rx="2.5" fill="#94a3b8" />
-            <rect x="52" y="23" width="5" height="14" rx="2.5" fill="#94a3b8" />
-            <path d="M20 48 Q32 56 44 48" fill="#f8fafc" />
-            <circle cx="32" cy="53" r="3" fill="#22d3ee" />
-          </svg>
+        <span className="fab-inner-circle" style={{ overflow: 'hidden' }}>
+          <img
+            src="/bnb-fab.jpg"
+            alt="Transaction History"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%', display: 'block' }}
+          />
         </span>
       </button>
 
@@ -193,7 +232,7 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
               <div className="uh-empty">Loading withdrawal transactions...</div>
             ) : visibleItems.length === 0 ? (
               <div className="uh-empty">
-                No {filterTab === 'withdrawals' ? 'withdrawal ' : ''}transactions found in the last 4,500 blocks.
+                No {filterTab === 'withdrawals' ? 'withdrawal ' : ''}transactions found in the last 54,000 blocks.
               </div>
             ) : (
               <div className="admin-table-scroll" style={{ maxHeight: '55vh', overflowY: 'auto' }}>

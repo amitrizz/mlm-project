@@ -380,7 +380,9 @@ export default function App() {
             u = await legacyCore.users(address);
           }
           if (u && u.registered) {
-            const pkgUSD = Number(ethers.formatUnits(u.totalPackageUSD || u.activePackageUSD || 0n, 18));
+            const activeTierUSD = Number(ethers.formatUnits(u.activePackageUSD || 0n, 18));
+            const totalPkgUSD = Number(ethers.formatUnits(u.totalPackageUSD || u.activePackageUSD || 0n, 18));
+            const pkgUSD = activeTierUSD > 0 ? activeTierUSD : totalPkgUSD;
             const claimableTotal = Number(ethers.formatUnits(u.claimableEarnings || 0n, 18));
             let pendingRoi = 0;
             try {
@@ -410,7 +412,7 @@ export default function App() {
               globalIndex: Number(u.globalIndex),
               referrer: u.referrer,
               activePackageUSD: pkgUSD,
-              totalPackageUSD: pkgUSD,
+              totalPackageUSD: totalPkgUSD,
               cumulativeDepositUSD: Number(ethers.formatUnits(u.selfDepositUSD || u.cumulativeDepositUSD || 0n, 18)),
               cumulativeReinvestUSD: Number(ethers.formatUnits(u.selfReinvestUSD || u.cumulativeReinvestUSD || 0n, 18)),
               directCount: Number(u.directCount || 0),

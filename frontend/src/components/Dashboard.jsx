@@ -417,12 +417,12 @@ export default function Dashboard({
         <div className="cm-left">
           <div className="cm-badge-row">
             <span className="cm-badge gold"><Gift size={14} /> 3-DIRECT FAST CASHBACK (72H)</span>
-            <span className="cm-pill cyan-gradient-text">7.70% INSTANT CASHBACK MISSION</span>
+            <span className="cm-pill cyan-gradient-text">10% INSTANT CASHBACK MISSION</span>
           </div>
           <h3>Sponsor 3 Direct Active Members within 72 Hours</h3>
           <p>
             Complete this mission within 72 hours of your package activation to receive an immediate{' '}
-            <strong>7.70% instant cashback</strong>!
+            <strong>10% instant cashback</strong>!
           </p>
           <div className="cm-progress-row">
             <div className="cm-dots">
@@ -432,9 +432,9 @@ export default function Dashboard({
             </div>
             <span className="cm-status-txt">
               {userData?.cashbackClaimed
-                ? '✓ 7.70% Cashback Claimed into Working Wallet!'
+                ? '✓ 10% Cashback Claimed into Working Wallet!'
                 : directs >= 3
-                  ? '🎉 Mission Accomplished! 7.70% Cashback Claimable'
+                  ? '🎉 Mission Accomplished! 10% Cashback Claimable'
                   : `${directs}/3 Directs Verified`}
             </span>
           </div>
@@ -446,7 +446,7 @@ export default function Dashboard({
                 onClick={onClaimCashback}
                 disabled={txLoading}
               >
-                <Gift size={16} /> {txLoading ? 'Claiming...' : `Claim 7.70% Cashback ($${((activePkg || selectedPkg) * 0.077).toFixed(2)} USDT)`}
+                <Gift size={16} /> {txLoading ? 'Claiming...' : `Claim 10% Cashback ($${((activePkg || selectedPkg) * 0.077).toFixed(2)} USDT)`}
               </button>
             </div>
           )}
