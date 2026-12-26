@@ -53,8 +53,8 @@ export default function LeadershipPool({
           </div>
           <div className="sh-stats-box">
             <div className="stat-mini">
-              <span>Jackpot & 1-in-5 Coupon Vault (5%):</span>
-              <strong className="gold-gradient-text">${Number(liveJackpot).toLocaleString()} USDT</strong>
+              <span>Jackpot &amp; 1-in-5 Coupon Vault (5%):</span>
+              <strong className="gold-gradient-text">Active</strong>
             </div>
             <div className="stat-mini">
               <span>Next FOMO Settlement:</span>
