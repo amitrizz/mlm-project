@@ -701,9 +701,28 @@ export default function App() {
           const tx = await coreContract.withdrawRoi(amtWei, { gasLimit: 450000n });
           await waitForTxReceipt(tx.hash);
         } else {
-          showToast(`Processing $${amtUSD} Working withdrawal (70% Cash / 30% Reinvest)...`);
-          const tx = await coreContract.withdrawWorking(amtWei, { gasLimit: 450000n });
-          await waitForTxReceipt(tx.hash);
+          const workingAvail = Number(userData?.claimableWorkingUSD || 0);
+          if (amtUSD <= workingAvail + 0.0001) {
+            showToast(`Processing $${amtUSD} Working withdrawal (70% Cash / 30% Reinvest)...`);
+            const tx = await coreContract.withdrawWorking(amtWei, { gasLimit: 450000n });
+            await waitForTxReceipt(tx.hash);
+          } else {
+            if (workingAvail >= 5) {
+              showToast(`Step 1/2: Withdrawing $${workingAvail.toFixed(2)} Working Ledger (70/30)...`);
+              const tx1 = await coreContract.withdrawWorking(ethers.parseUnits(workingAvail.toFixed(6), 18), { gasLimit: 450000n });
+              await waitForTxReceipt(tx1.hash);
+            }
+            const remRoi = amtUSD - (workingAvail >= 5 ? workingAvail : 0);
+            if (remRoi >= 5) {
+              if (Number(userData?.pendingRoiUSD || 0) > 0.001) {
+                const claimTx = await coreContract.claimQuantumRoi({ gasLimit: 250000n });
+                await waitForTxReceipt(claimTx.hash);
+              }
+              showToast(`Step 2/2: Withdrawing $${remRoi.toFixed(2)} Quantum ROI (50/50)...`);
+              const tx2 = await coreContract.withdrawRoi(ethers.parseUnits(remRoi.toFixed(6), 18), { gasLimit: 450000n });
+              await waitForTxReceipt(tx2.hash);
+            }
+          }
         }
 
         showToast(`🎉 Withdrawal complete! Wallet credited and auto-reinvest completed!`);
@@ -1365,7 +1384,11 @@ export default function App() {
         onWithdraw={handleWithdraw}
         claimableRoi={userData?.claimableRoiUSD || 0}
         claimableWorking={userData?.claimableWorkingUSD || 0}
-        directCount={userData?.directActiveCount || userData?.directCount || 0}
+        directCount={Math.max(
+          Number(userData?.directActiveCount || 0),
+          Number(userData?.directCount || 0),
+          Array.isArray(userDirects) ? userDirects.length : 0
+        )}
         txLoading={txLoading}
       />
 

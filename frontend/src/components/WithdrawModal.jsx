@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, RefreshCw, Wallet, ArrowRight, ShieldCheck, AlertCircle, Lock, Unlock, Flame, Zap } from 'lucide-react';
 import AltruvaLogo from './AltruvaLogo';
 
@@ -11,13 +11,25 @@ export default function WithdrawModal({
   directCount = 3,
   txLoading 
 }) {
-  const [withdrawType, setWithdrawType] = useState('roi'); // 'roi' or 'working'
+  const [withdrawType, setWithdrawType] = useState(directCount >= 3 && claimableWorking > 0 ? 'working' : 'roi');
   const [withdrawAmount, setWithdrawAmount] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setWithdrawType(directCount >= 3 && Number(claimableWorking || 0) > 0 ? 'working' : 'roi');
+      setWithdrawAmount('');
+    }
+  }, [isOpen, directCount, claimableWorking]);
 
   if (!isOpen) return null;
 
-  const isWorkingUnlocked = directCount >= 3;
-  const currentBalance = withdrawType === 'roi' ? Number(claimableRoi || 0) : Number(claimableWorking || 0);
+  const isWorkingUnlocked = Number(directCount || 0) >= 3;
+  const roiBal = Number(claimableRoi || 0);
+  const workingBal = Number(claimableWorking || 0);
+  const totalClaimable = roiBal + workingBal;
+  const currentBalance = withdrawType === 'working'
+    ? (isWorkingUnlocked ? totalClaimable : 0)
+    : roiBal;
 
   // Split calculations based on TurboVault Global Protocol v4.4
   // ROI: 50% Cash / 50% Reinvest (always unlocked)
@@ -87,11 +99,14 @@ export default function WithdrawModal({
           {/* Balance & Ratio Strip */}
           <div className="wm-balance-strip glass-panel">
             <div className="bs-col">
-              <span>Selected Claimable Balance:</span>
-              <strong className="cyan-gradient-text">${currentBalance.toFixed(2)} USDT</strong>
+              <span>Total Claimable Sum:</span>
+              <strong className="cyan-gradient-text">${totalClaimable.toFixed(2)} USDT</strong>
+              <small style={{ color: '#94a3b8', fontSize: '0.72rem', display: 'block', marginTop: '2px' }}>
+                ROI: ${roiBal.toFixed(2)} · Working: ${workingBal.toFixed(2)}
+              </small>
             </div>
             <div className="bs-col right">
-              <span>Split Matrix:</span>
+              <span>Split Matrix ({directCount} Directs):</span>
               <strong className="gold-gradient-text">{cashPercent}% Cash / {reinvestPercent}% Re-Invest</strong>
             </div>
           </div>
