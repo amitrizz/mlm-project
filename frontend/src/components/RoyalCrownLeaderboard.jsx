@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { ethers } from 'ethers';
 import { 
   Award, Crown, Upload, Sparkles, Check, Users, TrendingUp, 
   Shield, Flame, ArrowUpRight, Camera, Image as ImageIcon, Zap, Trophy,
   ChevronRight, Copy, Layers
 } from 'lucide-react';
-import { ROYAL_RANKS, GENESIS_ADMIN_TRIANGLE } from '../planConfig';
+import addresses from '../addresses';
+import { SOVEREIGN_CORE_ABI } from '../abis';
+import { withReadProviders } from '../utils/readProvider';
 
 export default function RoyalCrownLeaderboard({ 
   address, 
@@ -22,6 +25,7 @@ export default function RoyalCrownLeaderboard({
   const [tableViewMode, setTableViewMode] = useState('table'); // 'table' or 'cards'
   const [isUploading, setIsUploading] = useState(false);
   const [copiedWallet, setCopiedWallet] = useState(null);
+  const [onChainProfiles, setOnChainProfiles] = useState([]);
 
   // Load custom royal avatar from localStorage if available
   useEffect(() => {
@@ -87,99 +91,157 @@ export default function RoyalCrownLeaderboard({
   // Real Dynamic Calculations from connected wallet & blockchain
   const userDirectCount = Number(userData?.directActiveCount || userData?.directCount || userDirects?.length || 0);
   const userEarnings = Number(userData?.totalEarnedUSD || 0);
-  const userPackage = Number(userData?.activePackageUSD || 0);
-  const protocolVolume = Number(totalCompanyVolume || 342800);
 
-  // Dynamic Leaders Computation
+  // Fetch real on-chain user profiles & compute real team volume for all registered users
+  useEffect(() => {
+    let cancelled = false;
+    const coreAddr = addresses.sovereignCore || addresses.altruvaCore;
+    if (!coreAddr || !Array.isArray(onChainUsers) || onChainUsers.length === 0) {
+      setOnChainProfiles([]);
+      return;
+    }
+
+    (async () => {
+      try {
+        const profiles = await withReadProviders(async (provider) => {
+          const core = new ethers.Contract(coreAddr, SOVEREIGN_CORE_ABI, provider);
+          const rows = await Promise.all(
+            onChainUsers.map(async (u) => {
+              if (!u?.address) return null;
+              try {
+                const info = await core.users(u.address);
+                return {
+                  index: Number(info.globalIndex || u.index || 0),
+                  address: u.address,
+                  referrer: String(info.referrer || ethers.ZeroAddress).toLowerCase(),
+                  activePackageUSD: Number(ethers.formatUnits(info.activePackageUSD || 0n, 18)),
+                  totalPackageUSD: Number(ethers.formatUnits(info.totalPackageUSD || info.activePackageUSD || 0n, 18)),
+                  directCount: Number(info.directActiveCount || info.directCount || 0),
+                  totalEarnedUSD: Number(ethers.formatUnits(info.totalEarnedUSD || 0n, 18)),
+                };
+              } catch {
+                return null;
+              }
+            })
+          );
+          return rows.filter(Boolean);
+        });
+
+        if (cancelled || !profiles) return;
+
+        // Build referral tree to compute real downline teamVolume for every user
+        const byAddr = new Map();
+        const childrenMap = new Map();
+        for (const p of profiles) {
+          const key = p.address.toLowerCase();
+          byAddr.set(key, p);
+          if (p.referrer && p.referrer !== ethers.ZeroAddress.toLowerCase() && p.referrer !== key) {
+            if (!childrenMap.has(p.referrer)) childrenMap.set(p.referrer, []);
+            childrenMap.get(p.referrer).push(key);
+          }
+        }
+
+        const getTeamVolume = (rootAddr) => {
+          let sum = 0;
+          const queue = [...(childrenMap.get(rootAddr) || [])];
+          const visited = new Set([rootAddr]);
+          while (queue.length > 0) {
+            const curr = queue.shift();
+            if (visited.has(curr)) continue;
+            visited.add(curr);
+            const node = byAddr.get(curr);
+            if (node) {
+              sum += node.totalPackageUSD || node.activePackageUSD || 0;
+            }
+            const nextChildren = childrenMap.get(curr) || [];
+            for (const c of nextChildren) {
+              if (!visited.has(c)) queue.push(c);
+            }
+          }
+          return Number(sum.toFixed(2));
+        };
+
+        const enriched = profiles.map((p) => ({
+          ...p,
+          teamVolume: getTeamVolume(p.address.toLowerCase()),
+        }));
+
+        enriched.sort((a, b) => {
+          if (b.directCount !== a.directCount) return b.directCount - a.directCount;
+          if (b.teamVolume !== a.teamVolume) return b.teamVolume - a.teamVolume;
+          if (b.totalEarnedUSD !== a.totalEarnedUSD) return b.totalEarnedUSD - a.totalEarnedUSD;
+          return a.index - b.index;
+        });
+
+        if (!cancelled) setOnChainProfiles(enriched);
+      } catch (err) {
+        console.warn('RoyalCrownLeaderboard on-chain fetch error:', err);
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [onChainUsers, userDirectCount, userEarnings]);
+
+  const rankTitles = [
+    "Emperor Sovereign Throne",
+    "Grand Crown Prince",
+    "Royal Grand Duke",
+    "Sovereign Marquis",
+    "Royal Commander",
+  ];
+
+  // Dynamic Leaders Computation from real on-chain profiles
   const leaders = useMemo(() => {
-    const baseLeaders = [
+    if (onChainProfiles.length > 0) {
+      return onChainProfiles.slice(0, 10).map((p, idx) => {
+        const isCurrent = Boolean(address && p.address.toLowerCase() === address.toLowerCase());
+        return {
+          rank: idx + 1,
+          title: rankTitles[idx] || "Royal Dignitary",
+          name: isCurrent ? `You (Member #${p.index})` : (p.index === 1 ? "Apex Master Genesis #1" : `Sovereign #${p.index}`),
+          fullWallet: p.address,
+          wallet: `${p.address.slice(0, 6)}...${p.address.slice(-4)}`,
+          directs: p.directCount,
+          teamVolume: p.teamVolume,
+          earnings: Number(p.totalEarnedUSD.toFixed(2)),
+          avatar: isCurrent ? userAvatar : null,
+          isCurrentUser: isCurrent,
+        };
+      });
+    }
+
+    if (isConnected && address && userData?.registered) {
+      return [
+        {
+          rank: 1,
+          title: "Emperor Sovereign Throne",
+          name: `You (Member #${Number(userData.globalIndex || 1)})`,
+          fullWallet: address,
+          wallet: `${address.slice(0, 6)}...${address.slice(-4)}`,
+          directs: userDirectCount,
+          teamVolume: 0,
+          earnings: Number(userEarnings.toFixed(2)),
+          avatar: userAvatar,
+          isCurrentUser: true,
+        },
+      ];
+    }
+
+    return [
       {
         rank: 1,
         title: "Emperor Sovereign Throne",
-        name: "Apex Master Genesis #1",
-        fullWallet: GENESIS_ADMIN_TRIANGLE[0]?.address || "0x89A38F7b3C4A51D1922cCd3c706f9A6811111111",
-        wallet: GENESIS_ADMIN_TRIANGLE[0]?.address ? `${GENESIS_ADMIN_TRIANGLE[0].address.slice(0, 6)}...${GENESIS_ADMIN_TRIANGLE[0].address.slice(-4)}` : "0x89A3...1111",
-        directs: 3,
-        teamVolume: Math.round(protocolVolume * 0.45),
-        earnings: Math.round(protocolVolume * 0.145),
+        name: "Awaiting On-Chain Sync...",
+        fullWallet: "",
+        wallet: "—",
+        directs: 0,
+        teamVolume: 0,
+        earnings: 0,
         avatar: null,
-        isCurrentUser: false
+        isCurrentUser: false,
       },
-      {
-        rank: 2,
-        title: "Grand Crown Prince",
-        name: onChainUsers[0]?.address ? `Titan ${onChainUsers[0].address.slice(0, 6)}...` : "Sovereign Titan #2",
-        fullWallet: onChainUsers[0]?.address || GENESIS_ADMIN_TRIANGLE[1]?.address || "0x44D2c398A4c9197c385A2Fa42eE4378722222222",
-        wallet: onChainUsers[0]?.address ? `${onChainUsers[0].address.slice(0, 6)}...${onChainUsers[0].address.slice(-4)}` : "0x44D2...2222",
-        directs: 31,
-        teamVolume: Math.round(protocolVolume * 0.28),
-        earnings: Math.round(protocolVolume * 0.082),
-        avatar: null,
-        isCurrentUser: false
-      },
-      {
-        rank: 3,
-        title: "Royal Grand Duke",
-        name: onChainUsers[1]?.address ? `Vanguard ${onChainUsers[1].address.slice(0, 6)}...` : "Vanguard Alpha #3",
-        fullWallet: onChainUsers[1]?.address || GENESIS_ADMIN_TRIANGLE[2]?.address || "0x98EE44B1D0f5e14d31B91738CaC88d4033333333",
-        wallet: onChainUsers[1]?.address ? `${onChainUsers[1].address.slice(0, 6)}...${onChainUsers[1].address.slice(-4)}` : "0x98EE...3333",
-        directs: 24,
-        teamVolume: Math.round(protocolVolume * 0.18),
-        earnings: Math.round(protocolVolume * 0.057),
-        avatar: null,
-        isCurrentUser: false
-      },
-      {
-        rank: 4,
-        title: "Sovereign Marquis",
-        name: onChainUsers[2]?.address ? `Dominator ${onChainUsers[2].address.slice(0, 6)}...` : "Matrix Dominator #4",
-        fullWallet: onChainUsers[2]?.address || "0x66C3B1289Ac82F109d77B51928C488d044444444",
-        wallet: onChainUsers[2]?.address ? `${onChainUsers[2].address.slice(0, 6)}...${onChainUsers[2].address.slice(-4)}` : "0x66C3...77B5",
-        directs: 18,
-        teamVolume: Math.round(protocolVolume * 0.11),
-        earnings: Math.round(protocolVolume * 0.037),
-        avatar: null,
-        isCurrentUser: false
-      },
-      {
-        rank: 5,
-        title: "Royal Commander",
-        name: onChainUsers[3]?.address ? `Knight ${onChainUsers[3].address.slice(0, 6)}...` : "Velocity Knight #5",
-        fullWallet: onChainUsers[3]?.address || "0x112A55C81987F299003c4731AA8921b055555555",
-        wallet: onChainUsers[3]?.address ? `${onChainUsers[3].address.slice(0, 6)}...${onChainUsers[3].address.slice(-4)}` : "0x112A...55C8",
-        directs: 14,
-        teamVolume: Math.round(protocolVolume * 0.075),
-        earnings: Math.round(protocolVolume * 0.026),
-        avatar: null,
-        isCurrentUser: false
-      }
     ];
-
-    // If connected user qualifies or has active package/directs, dynamically position them:
-    if (isConnected && address) {
-      const userItem = {
-        rank: userDirectCount >= 26 ? 1 : userDirectCount >= 11 ? 2 : userDirectCount >= 4 ? 3 : userDirectCount >= 1 ? 4 : 5,
-        title: userDirectCount >= 26 ? "Emperor Sovereign Throne" : userDirectCount >= 11 ? "Grand Crown Prince" : userDirectCount >= 4 ? "Royal Grand Duke" : "Royal Dignitary",
-        name: "You (Connected Wallet)",
-        fullWallet: address,
-        wallet: `${address.slice(0, 6)}...${address.slice(-4)}`,
-        directs: userDirectCount,
-        teamVolume: Math.max(userPackage * 3, userEarnings * 4),
-        earnings: userEarnings,
-        avatar: userAvatar,
-        isCurrentUser: true
-      };
-
-      if (userDirectCount >= 26) {
-        baseLeaders[0] = userItem;
-      } else {
-        const targetIdx = userItem.rank - 1;
-        baseLeaders[targetIdx] = userItem;
-      }
-    }
-
-    return baseLeaders;
-  }, [isConnected, address, userDirectCount, userEarnings, userPackage, protocolVolume, onChainUsers, userAvatar]);
+  }, [onChainProfiles, isConnected, address, userData, userDirectCount, userEarnings, userAvatar]);
 
   // Spotlight Emperor display
   const emperor = leaders[0];
