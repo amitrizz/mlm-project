@@ -346,12 +346,12 @@ export default function App() {
     return await provider.getSigner();
   };
 
-  const loadBlockchainData = async () => {
+  const loadBlockchainData = async (useReadRpc = false) => {
     if (!isConnected || !address) return;
     try {
-      const provider = walletClient
-        ? new ethers.BrowserProvider(walletClient)
-        : new ethers.JsonRpcProvider("https://bsc-testnet-rpc.publicnode.com");
+      const provider = useReadRpc || !walletClient
+        ? getReadProvider()
+        : new ethers.BrowserProvider(walletClient);
 
       // 1. Fetch USDT Balance
       if (addresses.usdt) {
@@ -630,7 +630,8 @@ export default function App() {
             });
         await waitForTxReceipt(tx.hash);
         showToast(`🎉 Success! $${amountUSD} USDT Package Activated on BSC!`);
-        await loadBlockchainData();
+        await new Promise((r) => setTimeout(r, 1200));
+        await loadBlockchainData(true);
       } else {
         // Fallback simulation state
         setUserData(prev => ({
