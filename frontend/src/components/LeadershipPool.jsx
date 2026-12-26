@@ -115,20 +115,6 @@ export default function LeadershipPool({
             <strong className="cyan-gradient-text">10% Pool</strong>
           </div>
 
-          <div className="rc-requirements glass-panel">
-            <h4>Mission Qualification:</h4>
-            <ul>
-              <li>
-                <CheckCircle2 size={16} className="green" />
-                <span>Active Package ≥ <strong>$25 USDT</strong> (Current: ${selfPkg})</span>
-              </li>
-              <li>
-                <CheckCircle2 size={16} className={isCashbackQualified ? 'green' : 'gray'} />
-                <span>Sponsor <strong>3 Direct Active Members</strong> within 72h ({directCount}/3 Verified)</span>
-              </li>
-            </ul>
-          </div>
-
           <div className="rc-action-row">
             {userData?.cashbackClaimed ? (
               <div className="unqual-note" style={{ color: '#4dff94' }}>
