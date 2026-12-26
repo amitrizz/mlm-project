@@ -147,11 +147,11 @@ export default function WithdrawModal({
                 <strong className="green-txt">+${cashCut.toFixed(2)} USDT</strong>
               </div>
               <div className="bb-row">
-                <span>Auto Re-Invested into 5 Pools ({reinvestPercent}%):</span>
+                <span>Auto Re-Invested into Your Daily Growth ROI Pool ({reinvestPercent}%):</span>
                 <strong className="cyan-txt">${reinvestCut.toFixed(2)} USDT</strong>
               </div>
               <small className="bb-note">
-                Auto-reinvestment maintains 15 up/down Monoline payouts and system compounding.
+                Auto-reinvestment compounds your personal Daily Growth ROI base (total package).
               </small>
             </div>
           )}
