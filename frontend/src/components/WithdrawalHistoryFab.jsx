@@ -7,7 +7,7 @@ import { withReadProviders } from '../utils/readProvider';
 
 export default function WithdrawalHistoryFab({ address, isConnected, isTestnet = true }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [filterTab, setFilterTab] = useState('withdrawals'); // 'withdrawals' | 'all'
+  const [filterTab, setFilterTab] = useState('all'); // 'all' | 'withdrawals'
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState([]);
 
@@ -134,14 +134,17 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
 
       {/* Withdrawal & Transaction History Modal */}
       {isOpen && (
-        <div className="modal-overlay" onClick={() => setIsOpen(false)}>
-          <div className="modal-card glass-panel history-fab-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <ArrowDownToLine size={18} className="cyan" />
-                <h3 style={{ margin: 0 }}>Withdrawal History</h3>
+        <div className="withdraw-modal-overlay" onClick={() => setIsOpen(false)}>
+          <div className="withdraw-modal-card glass-panel history-fab-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="wm-header">
+              <div className="wm-title-box">
+                <History size={22} className="cyan" />
+                <div>
+                  <h3>Transaction History</h3>
+                  <span className="gold-gradient-text">ON-CHAIN WITHDRAWALS &amp; ACTIVITY</span>
+                </div>
               </div>
-              <button className="close-btn" onClick={() => setIsOpen(false)} aria-label="Close">
+              <button className="wm-close-btn" onClick={() => setIsOpen(false)} aria-label="Close">
                 <X size={18} />
               </button>
             </div>
@@ -150,17 +153,17 @@ export default function WithdrawalHistoryFab({ address, isConnected, isTestnet =
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button
                   type="button"
+                  className={`uh-filter-btn ${filterTab === 'all' ? 'active' : ''}`}
+                  onClick={() => setFilterTab('all')}
+                >
+                  All Transactions
+                </button>
+                <button
+                  type="button"
                   className={`uh-filter-btn ${filterTab === 'withdrawals' ? 'active' : ''}`}
                   onClick={() => setFilterTab('withdrawals')}
                 >
                   Withdrawals
-                </button>
-                <button
-                  type="button"
-                  className={`uh-filter-btn ${filterTab === 'all' ? 'active' : ''}`}
-                  onClick={() => setFilterTab('all')}
-                >
-                  All Activity
                 </button>
               </div>
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
