@@ -62,19 +62,6 @@ export default function LeadershipPool({
             </div>
           </div>
         </div>
-
-        {/* 70/30 Rule */}
-        <div className="daily-rules-strip glass-panel">
-          <div className="rule-badge-col">
-            <span className="r-tag">70% LAST 50 PAID USERS</span>
-            <p>${buyersShare70} USDT split equally among the last 50 members who activated on-chain.</p>
-          </div>
-          <div className="rule-sep">+</div>
-          <div className="rule-badge-col">
-            <span className="r-tag cyan">30% TOP 3 SPONSORS</span>
-            <p>${sponsorsShare30} USDT shared among the top 3 direct sponsors of this 24-hour cycle.</p>
-          </div>
-        </div>
       </div>
 
       {/* 2 Special Pools Grid */}
