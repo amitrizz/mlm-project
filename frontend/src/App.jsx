@@ -836,32 +836,26 @@ export default function App() {
                   className={`nav-tab ${activeTab === 'singleLeg' ? 'active' : ''}`}
                   onClick={() => setActiveTab('singleLeg')}
                 >
-                  <Users size={15} /> Globaline Grid (30%)
-                </button>
-                <button
-                  className={`nav-tab ${activeTab === 'binary' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('binary')}
-                >
-                  <Layers size={15} /> Velocity Matrix (40 Levels)
+                  <Users size={15} /> Global Line
                 </button>
                 <button
                   className={`nav-tab ${activeTab === 'leadership' ? 'active' : ''}`}
                   onClick={() => setActiveTab('leadership')}
                 >
-                  <Flame size={15} /> Cashback Reward (15%)
+                  <Flame size={15} /> Community Rewards
                 </button>
                 <button
                   className={`nav-tab ${activeTab === 'manual' ? 'active' : ''}`}
                   onClick={() => setActiveTab('manual')}
                 >
-                  <BookOpen size={15} /> Protocol Blueprint
+                  <BookOpen size={15} /> Blueprint
                 </button>
                 {isAdminUser && (
                   <button
                     className={`nav-tab ${activeTab === 'admin' ? 'active' : ''}`}
                     onClick={() => setActiveTab('admin')}
                   >
-                    <ShieldCheck size={15} className="gold" /> Admin Panel
+                    <ShieldCheck size={15} className="gold" /> Admin
                   </button>
                 )}
               </>
