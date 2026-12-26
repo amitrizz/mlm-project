@@ -97,8 +97,6 @@ export default function LiveGlobalQueueStream({
         <div className="ticker-scroller">
           {tickerItems.map(item => (
             <div key={item.id} className="ticker-chip glass-panel">
-              <span className="t-wallet cyan-gradient-text">{item.wallet}</span>
-              <span className="t-arrow">👉</span>
               <strong className="t-action">{item.action}</strong>
               <span className="t-detail">{item.detail}</span>
             </div>
