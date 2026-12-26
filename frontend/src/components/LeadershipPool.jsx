@@ -91,7 +91,7 @@ export default function LeadershipPool({
 
           <div className="rc-pool-val">
             <span className="val-lbl">Current Round 24H Pot:</span>
-            <strong className="gold-gradient-text">${Number(liveJackpot).toLocaleString()} USDT</strong>
+            <strong className="gold-gradient-text">5% Pool</strong>
           </div>
 
           <div className="fomo-timer-widget glass-panel">
