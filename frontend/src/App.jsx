@@ -24,6 +24,7 @@ import LeadershipPool from './components/LeadershipPool';
 import RoyalCrownLeaderboard from './components/RoyalCrownLeaderboard';
 import AdminDashboard from './components/AdminDashboard';
 import WithdrawModal from './components/WithdrawModal';
+import WithdrawalHistoryFab from './components/WithdrawalHistoryFab';
 import FaucetModal from './components/FaucetModal';
 import LiveGlobalQueueStream from './components/LiveGlobalQueueStream';
 
@@ -1306,6 +1307,12 @@ export default function App() {
         claimableWorking={userData?.claimableWorkingUSD || 0}
         directCount={userData?.directActiveCount || userData?.directCount || 0}
         txLoading={txLoading}
+      />
+
+      <WithdrawalHistoryFab
+        address={address}
+        isConnected={isConnected}
+        isTestnet={chainId === 97}
       />
 
       {/* Footer */}

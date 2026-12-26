@@ -1,0 +1,232 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { ethers } from 'ethers';
+import { X, RefreshCw, ExternalLink, History, ArrowDownToLine } from 'lucide-react';
+import addresses from '../addresses';
+import { SOVEREIGN_CORE_ABI } from '../abis';
+import { withReadProviders } from '../utils/readProvider';
+
+export default function WithdrawalHistoryFab({ address, isConnected, isTestnet = true }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [filterTab, setFilterTab] = useState('withdrawals'); // 'withdrawals' | 'all'
+  const [loading, setLoading] = useState(false);
+  const [items, setItems] = useState([]);
+
+  const bscScanBase = isTestnet ? 'https://testnet.bscscan.com' : 'https://bscscan.com';
+
+  const loadHistory = useCallback(async () => {
+    const coreAddr = addresses.sovereignCore || addresses.altruvaCore;
+    if (!isConnected || !address || !coreAddr) return;
+    setLoading(true);
+    try {
+      const combined = await withReadProviders(async (provider) => {
+        const core = new ethers.Contract(coreAddr, SOVEREIGN_CORE_ABI, provider);
+        const latestBlock = await provider.getBlockNumber();
+        const fromBlock = Math.max(0, latestBlock - 4500);
+
+        const [withdrawLogs, pkgLogs, directLogs, globalineLogs, cashbackLogs, wheelLogs] =
+          await Promise.all([
+            core.queryFilter(core.filters.Withdrawn(address), fromBlock, latestBlock).catch(() => []),
+            core.queryFilter(core.filters.PackageActivated(address), fromBlock, latestBlock).catch(() => []),
+            core.queryFilter(core.filters.VelocityCommissionPaid(null, address), fromBlock, latestBlock).catch(() => []),
+            core.queryFilter(core.filters.GlobalineYieldPaid(null, address), fromBlock, latestBlock).catch(() => []),
+            core.queryFilter(core.filters.CashbackClaimed(address), fromBlock, latestBlock).catch(() => []),
+            core.queryFilter(core.filters.WheelSpun(address), fromBlock, latestBlock).catch(() => [])
+          ]);
+
+        return [
+          ...withdrawLogs.map((l) => ({
+            category: 'withdrawals',
+            type: l.args?.isRoiWithdrawal ? 'ROI Withdrawn' : 'Working Withdrawn',
+            amount: Number(ethers.formatUnits(l.args?.sentToWalletUSD || 0n, 18)),
+            detail: `Reinvested: $${Number(ethers.formatUnits(l.args?.reinvestedUSD || 0n, 18)).toFixed(2)}`,
+            blockNumber: l.blockNumber,
+            txHash: l.transactionHash
+          })),
+          ...pkgLogs.map((l) => ({
+            category: 'other',
+            type: l.args?.isRebirth ? 'Rebirth Package' : 'Package Activated',
+            amount: Number(ethers.formatUnits(l.args?.packageUSD || 0n, 18)),
+            detail: 'Activated on BSC',
+            blockNumber: l.blockNumber,
+            txHash: l.transactionHash
+          })),
+          ...directLogs.map((l) => ({
+            category: 'other',
+            type: Number(l.args?.level || 0) === 0 ? 'Direct 13% Reward' : `Matrix Level ${Number(l.args?.level)}`,
+            amount: Number(ethers.formatUnits(l.args?.amountUSD || 0n, 18)),
+            detail: `From ${String(l.args?.source || '').slice(0, 6)}...${String(l.args?.source || '').slice(-4)}`,
+            blockNumber: l.blockNumber,
+            txHash: l.transactionHash
+          })),
+          ...globalineLogs.map((l) => ({
+            category: 'other',
+            type: 'Globaline Yield',
+            amount: Number(ethers.formatUnits(l.args?.amountUSD || 0n, 18)),
+            detail: `Slot #${Number(l.args?.slot || 0)}`,
+            blockNumber: l.blockNumber,
+            txHash: l.transactionHash
+          })),
+          ...cashbackLogs.map((l) => ({
+            category: 'other',
+            type: '72H Cashback',
+            amount: Number(ethers.formatUnits(l.args?.refundUSD || 0n, 18)),
+            detail: '7.70% Fast Cashback',
+            blockNumber: l.blockNumber,
+            txHash: l.transactionHash
+          })),
+          ...wheelLogs.map((l) => ({
+            category: 'other',
+            type: 'Spin Wheel Win',
+            amount: Number(ethers.formatUnits(l.args?.prizeAmountUSD || 0n, 18)),
+            detail: `Prize #${Number(l.args?.prizeIndex || 0) + 1}`,
+            blockNumber: l.blockNumber,
+            txHash: l.transactionHash
+          }))
+        ].sort((a, b) => b.blockNumber - a.blockNumber);
+      });
+
+      setItems(combined || []);
+    } catch (e) {
+      console.warn('Could not load withdrawal history:', e);
+    } finally {
+      setLoading(false);
+    }
+  }, [address, isConnected]);
+
+  useEffect(() => {
+    if (isOpen) {
+      loadHistory();
+    }
+  }, [isOpen, loadHistory]);
+
+  if (!isConnected) return null;
+
+  const visibleItems = filterTab === 'withdrawals'
+    ? items.filter((it) => it.category === 'withdrawals')
+    : items;
+
+  return (
+    <>
+      {/* Floating Circular Glow Button */}
+      <button
+        type="button"
+        className="floating-history-fab"
+        onClick={() => setIsOpen(true)}
+        aria-label="Withdrawal Transaction History"
+        title="Withdrawal Transaction History"
+      >
+        <span className="fab-inner-circle">
+          <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+            <line x1="32" y1="6" x2="32" y2="14" stroke="#38bdf8" strokeWidth="3.5" strokeLinecap="round" />
+            <circle cx="32" cy="5" r="4" fill="#22d3ee" />
+            <rect x="12" y="14" width="40" height="32" rx="14" fill="#f8fafc" />
+            <rect x="18" y="21" width="28" height="18" rx="8" fill="#0b132b" />
+            <path d="M23 28 Q26 25 29 28" stroke="#22d3ee" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+            <path d="M35 28 Q38 25 41 28" stroke="#22d3ee" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+            <path d="M27 33 Q32 37 37 33" stroke="#22d3ee" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+            <rect x="7" y="23" width="5" height="14" rx="2.5" fill="#94a3b8" />
+            <rect x="52" y="23" width="5" height="14" rx="2.5" fill="#94a3b8" />
+            <path d="M20 48 Q32 56 44 48" fill="#f8fafc" />
+            <circle cx="32" cy="53" r="3" fill="#22d3ee" />
+          </svg>
+        </span>
+      </button>
+
+      {/* Withdrawal & Transaction History Modal */}
+      {isOpen && (
+        <div className="modal-overlay" onClick={() => setIsOpen(false)}>
+          <div className="modal-card glass-panel history-fab-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <ArrowDownToLine size={18} className="cyan" />
+                <h3 style={{ margin: 0 }}>Withdrawal History</h3>
+              </div>
+              <button className="close-btn" onClick={() => setIsOpen(false)} aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="uh-actions" style={{ justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  className={`uh-filter-btn ${filterTab === 'withdrawals' ? 'active' : ''}`}
+                  onClick={() => setFilterTab('withdrawals')}
+                >
+                  Withdrawals
+                </button>
+                <button
+                  type="button"
+                  className={`uh-filter-btn ${filterTab === 'all' ? 'active' : ''}`}
+                  onClick={() => setFilterTab('all')}
+                >
+                  All Activity
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                {address && (
+                  <a
+                    href={`${bscScanBase}/address/${address}#tokentxns`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="uh-scan-link"
+                  >
+                    BscScan <ExternalLink size={12} />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="uh-refresh-btn"
+                  onClick={loadHistory}
+                  disabled={loading}
+                >
+                  <RefreshCw size={13} className={loading ? 'spin' : ''} />
+                  {loading ? 'Loading...' : 'Refresh'}
+                </button>
+              </div>
+            </div>
+
+            {loading && visibleItems.length === 0 ? (
+              <div className="uh-empty">Loading withdrawal transactions...</div>
+            ) : visibleItems.length === 0 ? (
+              <div className="uh-empty">
+                No {filterTab === 'withdrawals' ? 'withdrawal ' : ''}transactions found in the last 4,500 blocks.
+              </div>
+            ) : (
+              <div className="admin-table-scroll" style={{ maxHeight: '55vh', overflowY: 'auto' }}>
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Activity</th>
+                      <th>Amount</th>
+                      <th>Details</th>
+                      <th>Tx</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleItems.map((item, idx) => (
+                      <tr key={`${item.txHash}-${idx}`}>
+                        <td><span className="ev-pill">{item.type}</span></td>
+                        <td className="gold-text">${item.amount.toFixed(2)}</td>
+                        <td>{item.detail}</td>
+                        <td>
+                          <a
+                            href={`${bscScanBase}/tx/${item.txHash}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            #{item.blockNumber} <ExternalLink size={12} />
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
