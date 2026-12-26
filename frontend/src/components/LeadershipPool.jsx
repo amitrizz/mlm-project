@@ -112,7 +112,7 @@ export default function LeadershipPool({
 
           <div className="rc-pool-val">
             <span className="val-lbl">Your Instant Cashback:</span>
-            <strong className="cyan-gradient-text">${(selfPkg * 0.077).toFixed(2)} USDT (10% Pool)</strong>
+            <strong className="cyan-gradient-text">10% Pool</strong>
           </div>
 
           <div className="rc-requirements glass-panel">
@@ -141,7 +141,7 @@ export default function LeadershipPool({
                 onClick={onClaimCashback}
                 disabled={txLoading}
               >
-                <Gift size={16} /> {txLoading ? 'Claiming...' : `Claim 10% Cashback ($${(selfPkg * 0.077).toFixed(2)} USDT)`}
+                <Gift size={16} /> {txLoading ? 'Claiming...' : 'Claim 10% Cashback'}
               </button>
             ) : (
               <div className="unqual-note">

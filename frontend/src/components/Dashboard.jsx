@@ -446,7 +446,7 @@ export default function Dashboard({
                 onClick={onClaimCashback}
                 disabled={txLoading}
               >
-                <Gift size={16} /> {txLoading ? 'Claiming...' : `Claim 10% Cashback ($${((activePkg || selectedPkg) * 0.077).toFixed(2)} USDT)`}
+                <Gift size={16} /> {txLoading ? 'Claiming...' : 'Claim 10% Cashback'}
               </button>
             </div>
           )}
