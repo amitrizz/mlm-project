@@ -14,6 +14,7 @@ export default function GlobalSingleLeg({
   totalUsers = 0,
   totalCompanyVolume = 0,
   onChainUsers = [],
+  userDirects = [],
   onNavigateTab,
   showToast 
 }) {
@@ -66,25 +67,34 @@ export default function GlobalSingleLeg({
     }
   }
 
-  // Build up to 20 Active Downlines dynamically from on-chain state
+  const getDirectWeightPct = (slot) => {
+    if (slot === 1) return 20;
+    if (slot === 2) return 15;
+    if (slot === 3) return 10;
+    if (slot <= 6) return 5;
+    if (slot <= 15) return 2;
+    if (slot <= 20) return 1;
+    return 0;
+  };
+
+  // Build up to 20 Direct Referral Slots dynamically from on-chain userDirects (matching contract)
   const downlineList = [];
   for (let lvl = 1; lvl <= 20; lvl++) {
-    const targetIdx = userIndex + lvl;
-    const isOccupied = totalUsers > 0 && targetIdx <= totalUsers;
+    const dirAddr = userDirects[lvl - 1] || null;
+    const isOccupied = Boolean(dirAddr);
     const isUnlocked = isRegistered && (lvl <= userReach.down);
-    const onChain = onChainUsers.find(u => u.index === targetIdx);
-    const pkg = isOccupied ? (onChain?.activePackageUSD || activePkg || 0) : 0;
-    const earned = (pkg * 0.01).toFixed(2);
-    const addr = onChain
-      ? onChain.address
-      : (isOccupied ? 'Syncing Wallet...' : 'Awaiting Next Join...');
+    const onChain = dirAddr
+      ? onChainUsers.find(u => u.address?.toLowerCase() === dirAddr.toLowerCase())
+      : null;
+    const pkg = isOccupied ? (onChain?.activePackageUSD || 0) : 0;
+    const weightPct = getDirectWeightPct(lvl);
 
     downlineList.push({
       level: lvl,
-      globalIndex: targetIdx,
-      address: addr,
+      globalIndex: onChain?.index || null,
+      address: dirAddr || 'Awaiting Direct...',
       packageUSD: pkg,
-      earnedUSD: isOccupied && isUnlocked ? earned : '0.00',
+      weightPct,
       isActive: isOccupied,
       isUnlocked
     });
@@ -256,30 +266,30 @@ export default function GlobalSingleLeg({
           </div>
         )}
 
-        {/* Downlines Section */}
+        {/* Directs Downstream Section */}
         {(activeSubView === 'monoline' || activeSubView === 'downlines') && (
           <div className="stream-section">
             <div className="section-title-strip gold-bg">
               <ArrowDown size={16} />
-              <span>20 ACTIVE DOWNLINE WALLETS (SYSTEM-WIDE YIELD) · {userReach.down}/20 QUALIFIED</span>
+              <span>20 DIRECT REFERRAL SLOTS (DOWNSTREAM WEIGHTED) · {userReach.down}/20 QUALIFIED</span>
             </div>
             <div className="table-responsive">
               <table className="altruva-table">
                 <thead>
                   <tr>
-                    <th>OFFSET</th>
-                    <th>GLOBAL MONOLINE ID</th>
-                    <th>WALLET ADDRESS</th>
+                    <th>DIRECT SLOT</th>
+                    <th>GLOBAL ID</th>
+                    <th>DIRECT WALLET</th>
                     <th>ACTIVE PACKAGE</th>
-                    <th>YOUR 1% DIVIDEND</th>
+                    <th>REWARD SHARE</th>
                     <th>STATUS</th>
                   </tr>
                 </thead>
                 <tbody>
                   {downlineList.map(item => (
                     <tr key={item.level} className={item.isUnlocked ? "unlocked-row" : "locked-row"}>
-                      <td><span className="lvl-badge downline-badge">▼ Level +{item.level}</span></td>
-                      <td><strong>#{item.globalIndex}</strong></td>
+                      <td><span className="lvl-badge downline-badge">▼ Direct #{item.level}</span></td>
+                      <td><strong>{item.globalIndex ? `#${item.globalIndex}` : '—'}</strong></td>
                       <td>
                         <span className="addr-span" onClick={() => item.isActive && copyToClipboard(item.address, `down-${item.level}`)}>
                           {item.address && item.address.startsWith('0x') && item.address.length > 14
@@ -289,14 +299,14 @@ export default function GlobalSingleLeg({
                         </span>
                       </td>
                       <td><strong className="gold-gradient-text">${item.packageUSD} USDT</strong></td>
-                      <td><strong className="green-txt">+{item.earnedUSD} USDT</strong></td>
+                      <td><strong className="green-txt">{item.weightPct}%</strong></td>
                       <td>
                         {!item.isUnlocked ? (
                           <span className="status-pill locked"><Lock size={12} /> Locked (Upgrade Package)</span>
                         ) : item.isActive ? (
                           <span className="status-pill active">● Active Yielding</span>
                         ) : (
-                          <span className="status-pill" style={{ color: '#94a3b8', borderColor: 'rgba(148,163,184,0.3)' }}>○ Open Slot (Awaiting Join)</span>
+                          <span className="status-pill" style={{ color: '#94a3b8', borderColor: 'rgba(148,163,184,0.3)' }}>○ Open Slot (Invite Direct)</span>
                         )}
                       </td>
                     </tr>

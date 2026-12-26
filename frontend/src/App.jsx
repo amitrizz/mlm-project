@@ -1249,6 +1249,7 @@ export default function App() {
                 totalUsers={totalUsers}
                 totalCompanyVolume={totalCompanyVolume}
                 onChainUsers={onChainUsers}
+                userDirects={userDirects}
                 onNavigateTab={setActiveTab}
                 showToast={showToast}
                 onClaimFaucet={() => setIsFaucetModalOpen(true)}
